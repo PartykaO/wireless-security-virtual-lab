@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Радіолабораторія · ТБЗЗ</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#122f46;font:16px/1.5 system-ui}main,nav{max-width:1120px;margin:auto;padding:18px}header{background:#102e46}nav,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav a{color:white;text-decoration:none;padding:7px 10px}nav a:first-child{margin-right:auto}nav a.on{background:#22516b;border-radius:7px;color:#99f5da}h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:8px 0}h2{font-size:19px;margin:0 0 8px}p{margin:8px 0 14px}section,aside{background:white;border:1px solid #d4e0e7;border-radius:14px;padding:18px;min-width:0}.grid{display:grid;grid-template-columns:1fr 305px;gap:14px;margin:16px 0}.screen{background:#092338;color:#dcf4ff}canvas{width:100%;display:block;height:300px}.screen b,small{color:#77ebcf}small{font-size:13px;letter-spacing:.05em}label{display:block;font-weight:600;margin:10px 0}input,button,textarea,.btn{font:inherit;padding:9px;border:1px solid #adc5d4;border-radius:7px;color:inherit;background:white}button,.btn{cursor:pointer;font-weight:600;text-decoration:none}button:hover,.btn:hover{border-color:#068879}.primary{background:#08776e;color:white;border-color:#08776e}input[type=range],textarea{width:100%;accent-color:#08776e}input[type=number]{width:82px}output{float:right;color:#006e66}#status{font-weight:600;color:#075f63}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid #dce5ec}th{background:#edf5f7}.scroll{overflow:auto}summary{cursor:pointer;color:#075f63}#stats{font:15px/1.7 monospace}#task{max-width:920px}#save{font-size:14px}a{color:#075f63}@media(max-width:760px){.grid{grid-template-columns:1fr}main,nav,section,aside{padding:11px}nav{gap:3px}canvas{height:235px}nav a:first-child{width:100%}}
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#0c1220;color:#f1f5ff;font:16px/1.5 system-ui}main,nav{max-width:1120px;margin:auto;padding:18px}header{background:#111b2d;border-bottom:1px solid #303d55}nav,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav a{color:white;text-decoration:none;padding:7px 10px}nav a:first-child{margin-right:auto}nav a.on{background:#24334d;border-radius:7px;color:#7edbdc}h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:8px 0}h2{font-size:19px;margin:0 0 8px}p{margin:8px 0 14px}section,aside{background:#151e30;border:1px solid #303d55;border-radius:14px;padding:18px;min-width:0}.grid{display:grid;grid-template-columns:1fr 305px;gap:14px;margin:16px 0}.screen{background:#0a1626;color:#dcf4ff}canvas{width:100%;display:block;height:400px}.screen b,small{color:#77ebcf}small{font-size:13px;letter-spacing:.05em}label{display:block;font-weight:600;margin:10px 0}input,button,textarea,.btn{font:inherit;padding:9px;border:1px solid #42516b;border-radius:9px;color:inherit;background:#101928}button,.btn{cursor:pointer;font-weight:600;text-decoration:none}button:hover,.btn:hover{background:#24314a}.primary{background:#a9b8ff;color:#131c32;border-color:transparent}button.primary:hover{background:#c0cbff}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid #7edbdc;outline-offset:2px}input[type=range],textarea{width:100%;accent-color:#7edbdc}input[type=number]{width:82px}output{float:right;color:#7edbdc}#status{font-weight:600;color:#7edbdc}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid #303d55}th{background:#1f2c44}.scroll{overflow:auto}summary{cursor:pointer;color:#7edbdc}#stats{font:15px/1.7 monospace}#task{max-width:920px}#save{font-size:14px}a{color:#7edbdc}@media(max-width:760px){.grid{grid-template-columns:1fr}main,nav,section,aside{padding:11px}nav{gap:3px}canvas{height:290px}nav a:first-child{width:100%}}
 </style>
 <header><nav><a href="./labs.html">← ТБЗЗ · Каталог робіт</a><a id="a5" href="?lab=5">05 / Радіоприймач</a><a id="a6" href="?lab=6">06 / Детектор</a></nav></header>
 <main><h1 id="title"></h1><p id="task"></p>
@@ -24,7 +24,7 @@ $('a'+lab).className='on';$('rx').hidden=D;$('det').hidden=!D;$('report').href='
 put('title',D?'Вибір порога детектора':'Віртуальний SDR-приймач');
 put('task',D?'Порівняйте щонайменше три пороги на тих самих 48 вікнах. Знайдіть найменшу вартість помилок серед цілих порогів від 0 до 24 дБ.':'Знайдіть стійкий пік на тлі коротких імпульсів. Змістіть його до центру з точністю ±10 кГц. Порівняйте перевантажений приймач і приймач без обмеження амплітуди.');
 put('mode',D?'МОНІТОРИНГ  /  48 ВІКОН':'RX  /  2 Мвиб/с  ·  FFT 256');
-put('help',D?'Після додавання виміру перегляньте журнал нижче. Контрольні мітки моделюють окрему перевірку дозволів. TP — правильна тривога, TN — правильна відсутність тривоги, FP — хибна тривога, FN — пропуск. Зі зростанням порога перевірте обидва типи помилок. Потужність сама по собі не встановлює авторизацію.':'Верхній графік — спектр у дБ відносно повної шкали (dBFS), нижній — історія спектра, нові рядки зверху. Жовтий колір означає вищий рівень. Крок FFT — 7,8125 кГц. Горизонтальна вісь — частота в МГц. Пунктир позначає центр. Кліпінг — частка комплексних відліків, де I або Q вийшли за межі шкали. Зміна налаштувань очищає історію. Файл .cf32 містить один кадр із 256 пар I, Q у форматі float32 little-endian. Це спрощена модель приймання без калібрування в дБм.');
+put('help',D?'Після додавання виміру перегляньте журнал нижче. Контрольні мітки моделюють окрему перевірку дозволів. TP — правильна тривога, TN — правильна відсутність тривоги, FP — хибна тривога, FN — пропуск. Зі зростанням порога перевірте обидва типи помилок. Потужність сама по собі не встановлює авторизацію.':'Верхній графік — спектр у дБ відносно повної шкали (dBFS), нижній — історія спектра, нові рядки зверху. Жовтий колір означає вищий рівень. Крок FFT — 7,8125 кГц. Горизонтальна вісь — частота в МГц. Пунктир позначає центр. Кліпінг — частка комплексних відліків, де I або Q вийшли за межі шкали. Після зміни налаштувань історію обчислено заново для попередніх кадрів. Файл .cf32 містить один кадр із 256 пар I, Q у форматі float32 little-endian. Це спрощена модель приймання без калібрування в дБм.');
 put('question',D?'Який поріг ви обрали? Які наслідки матимуть пропуски та як перевірити дозвіл незалежно?':'Як перевантаження вплинуло на спектр? Як перевірити, чи додатковий пік є артефактом приймання?');
 const cols=D?['Поріг, дБ','TP','TN','FP','FN','Вартість']:['Кадр','Центр, МГц','Підсилення, дБ','Пік, МГц','Зсув, кГц','Пік, dBFS','Кліпінг, %'];
 $('head').innerHTML='<tr>'+cols.map(s=>'<th>'+s+'</th>').join('')+'</tr>';
@@ -49,7 +49,7 @@ function fft(a,b){
  for(let m=2;m<=N;m*=2)for(let i=0;i<N;i+=m)for(let j=0;j<m/2;j++){let p=i+j,q=p+m/2,w=-2*Math.PI*j/m,c=Math.cos(w),s=Math.sin(w),u=c*a[q]-s*b[q],z=s*a[q]+c*b[q];a[q]=a[p]-u;b[q]=b[p]-z;a[p]+=u;b[p]+=z}
  return a.map((_,i)=>{let k=(i+128)%256;return 20*Math.log10(Math.hypot(a[k],b[k])/128+1e-10)})
 }
-function receive(){
+function receive(frame=globalFrame()){
  let f=+$('freq').value,g=+$('gain').value,r=rng(v*137+frame*197),a=[],b=[],count=0;
  samples=new DataView(new ArrayBuffer(8*N));
  for(let i=0;i<N;i++){
@@ -65,6 +65,9 @@ function receive(){
  put('fc',(f/1000).toFixed(3));put('db',g);put('stats',peak < -37?'Стійкий пік не підтверджено · поверніться до 433,920 МГц':'Пік '+score[3].toFixed(4)+' МГц · '+score[5]+' dBFS · кліпінг '+clip+' %');
  put('run',paused?'Пауза':'Кадр '+frame)
 }
+const globalFrame=()=>frame;
+const heat=(()=>{let s=[[0,4,6,30],[.25,10,28,110],[.45,8,120,180],[.62,40,200,140],[.8,245,220,60],[.92,240,90,30],[1,255,250,235]],t=[];for(let i=0;i<256;i++){let x=i/255,k=Math.max(1,s.findIndex(q=>q[0]>=x)),a=s[k-1],b=s[k],q=(x-a[0])/(b[0]-a[0]);t.push([1,2,3].map(c=>a[c]+(b[c]-a[c])*q))}return t})();
+const fall=document.createElement('canvas');fall.width=N;
 function draw(tick=true){
  let W=C.clientWidth,H=C.clientHeight,d=devicePixelRatio;C.width=W*d;C.height=H*d;ctx.scale(d,d);ctx.font='12px monospace';
  const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},txt=(s,x,y,c='#bed6e5')=>{ctx.fillStyle=c;ctx.fillText(s,x,y)};
@@ -75,10 +78,12 @@ function draw(tick=true){
  data.forEach(([a,b],i)=>{let z=L+B*i/48;box(z,14+h*(1-a/24),B/48-1,h*a/24,a>=t?'#53dcc3':'#648ab1');if(rows.length&&b)box(z,H-45,B/48-1,5,'#ffca66');if(i%8===0)txt(i+1,z,H-23)});
  box(L,14+h*(1-t/24),B,2,'#ff968c');txt(rows.length?'Жовта мітка — без дозволу':'Номер вікна',L,H-3,'#ffca66');return
  }
- receive();if(tick){history.unshift(x);history.length=Math.min(60,history.length)}
+ if(!history.length)for(let k=89;k>0;k--){receive(frame-k<0?frame-k+1000:frame-k);history.unshift(x)}
+ receive();if(tick||history.length<90){history.unshift(x);history.length=Math.min(90,history.length)}
  let f=score[1];[0,.5,1].forEach((p,i)=>txt((f-1+2*p).toFixed(3),L+p*(B-52),h+31));
  ctx.strokeStyle='#67ebce';ctx.beginPath();x.forEach((a,i)=>ctx.lineTo(L+B*i/N,14+h*Math.max(0,Math.min(1,-a/80))));ctx.stroke();
- let y=h+40;history.forEach((row,j)=>row.forEach((a,i)=>{let q=Math.max(0,Math.min(1,(a+80)/70));box(L+B*i/N,y+(H-y)*j/60,B/N+.5,(H-y)/60+.5,'hsl('+(225-q*180)+' 85% '+(9+q*55)+'%)')}));
+ let y=h+40;fall.height=90;let fg=fall.getContext('2d'),im=fg.createImageData(N,90);history.forEach((row,j)=>row.forEach((a,i)=>{let c=heat[Math.max(0,Math.min(255,Math.round((a+82)/72*255)))],o=(j*N+i)*4;im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=255}));
+ fg.putImageData(im,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(fall,L,y,B,H-y);
  for(let j=14;j<H;j+=8)box(L+B/2,j,1,4,'#ffffff99')
 }
 function render(){
