@@ -94,7 +94,7 @@ $('pause').onclick=()=>{paused=!paused;put('pause',paused?'Продовжити'
 $('record').onclick=()=>{if(rows.length>=100)return put('status','Журнал заповнений. Збережіть JSON.');if(rows.some(r=>r.join()==score.join()))return put('status','Такий вимір уже є. Змініть параметри.');rows.push(score);render();draw(false);save();put('status','Додано вимір № '+rows.length)};
 $('undo').onclick=()=>{rows.pop();render();draw(false);save();put('status','Останній вимір видалено')};
 $('note').oninput=save;
-function download(name,bytes,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function download(name,bytes,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('iq').onclick=()=>download('RX_v'+v+'_'+score[1]+'MHz_'+score[2]+'dB_frame'+frame+'.cf32',samples.buffer,'application/octet-stream');
 $('export').onclick=()=>download('TBZZ_LR0'+lab+'_radio_v'+v+'.json',JSON.stringify({type:'TBZZ_radio_v1',lab,variant:v,source:'synthetic',...(D?{FN_cost:cost,FP_cost:1,windows:data.map(([dB,b],i)=>({window:i+1,dB,unauthorized:b}))}:{sampleRateHz:2000000,fftSize:N}),measurements:rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]]))),conclusion:$('note').value},null,2),'application/json');
 let n=+params.get('v');if(!n)try{n=+localStorage.getItem('tbzz-radio-last')}catch{}init(Number.isInteger(n)&&n>0&&n<100?n:1);
