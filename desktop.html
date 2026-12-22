@@ -604,7 +604,7 @@ function toast(s){clearTimeout(noticeTimer);put('toast',s);$('toast').hidden=fal
 function safeSave(){if(!store('work.'+v,{note,answer,report,cases}))toast('Локальне збереження недоступне. Завантажте важливі файли на свій пристрій.')}
 const apps={},native=(id,name,ico,width,height,run,tags='')=>apps[id]={id,name,ico,width,height,run,tags};
 const web=(id,name,ico,url,lab=0,tags='')=>apps[id]={id,name,ico,url,lab,tags};
-const groups=[['Записи й прилади',['shark','spectrum','navmon']],['Робочий стіл',['cases','terminal','files','data','note','help']],['Лабораторні програми',['scope','packets','ble','lte','radio','detector','mod','wifi','iot','mobile']],['Курс',['labs','defense','report']]];
+const groups=[['Записи й прилади',['shark','spectrum','navmon']],['Робочий стіл',['cases','terminal','files','data','note','help']],['Лабораторні програми',['scope','packets','ble','lte','radio','detector','mod','wifi','iot','mobile']],['Курс',['labs','guide','defense','report']]];
 native('terminal','Термінал','terminal',555,334,terminal,'shell консоль');
 native('files','Мої файли','files',670,455,fileManager,'диск csv json');
 native('cases','Завдання','flag',690,620,caseApp,'розслідування практика кейс');
@@ -626,6 +626,7 @@ web('wifi','Захист Wi-Fi','wifi','wifi-security.html',2,'WLAN');
 web('iot','Безпека IoT','shield','iot-security.html',3,'RFID NFC LoRaWAN Zigbee');
 web('mobile','Мобільні мережі','lte','mobile-security.html',4,'GSM LTE 5G');
 web('defense','Кіберзахист','shield','cyber-defense.html?lab=1');
+web('guide','Інструкція · ЛР 1','help',()=>'guide.html?lab=1&v='+v,1,'як виконати кроки скриншоти');
 web('report','Редактор звітів','report','report-studio.html?lab=1',0,'звіт');
 const labNames=['','Параметри радіоканалу','Захист WLAN','Профілі пристроїв IoT','Стільникові мережі','Частота, смуга та модуляція','Виявлення передавача','Радіосигнатури БпЛА','Розпізнавання платформи','Цілісність навігаційних даних','Аудит захищеності'];
 const sections=['','guide','','','','','perimeter','signatures','flightlog','gnss','audit'];
@@ -633,6 +634,7 @@ const labID=n=>({2:'wifi',3:'iot',4:'mobile',5:'mod'})[n]||'lr'+n;
 for(let i=1;i<=10;i++){
   if(sections[i]) web('lr'+i,'ЛР '+i+' · '+labNames[i],'labs',()=> 'index.html'+(i>=6&&i<=9?'?case='+v:'')+'#'+sections[i],i);
   if(i>1){
+    web('guide'+i,'Інструкція · ЛР '+i,'help',()=>'guide.html?lab='+i+'&v='+v,i);
     web('report'+i,'Звіт · ЛР '+i,'report','report-studio.html?lab='+i,i);
     web('defense'+i,'Кіберзахист · ЛР '+i,'shield','cyber-defense.html?lab='+i,i);
   }
@@ -641,7 +643,7 @@ const byLab=(app,n)=>app+(n===1?'':n);
 function course(w){
   const total=labNames.slice(1).filter((_,i)=>labSteps(i+1).every(Boolean)).length;
   w.pane.innerHTML='<div class="pad"><div class="row"><h2>Лабораторні роботи</h2><span class="gap"></span><span class="tag '+(total?'ok':'')+'">Завершено '+total+' / 10</span></div><p>Позначки спільні з навчальним кабінетом. Це самооцінка, а не оцінка викладача.</p><div>'+
-    labNames.slice(1).map((name,i)=>{const n=i+1,st=labSteps(n);return '<div class="labRow"><span class="number">'+pad(n)+'</span><b>'+name+'</b><div class="row"><button data-app="'+labID(n)+'">Відкрити</button><button data-app="'+byLab('defense',n)+'">Захист</button><button data-app="'+byLab('report',n)+'">Звіт</button></div>'+
+    labNames.slice(1).map((name,i)=>{const n=i+1,st=labSteps(n);return '<div class="labRow"><span class="number">'+pad(n)+'</span><b>'+name+'</b><div class="row"><button data-app="'+labID(n)+'">Відкрити</button><button data-app="'+byLab('guide',n)+'">Інструкція</button><button data-app="'+byLab('defense',n)+'">Захист</button><button data-app="'+byLab('report',n)+'">Звіт</button></div>'+
     '<div class="steps3">'+stepNames.map((t,k)=>'<label><input type="checkbox" data-step="'+n+'-'+k+'" '+(st[k]?'checked':'')+' aria-label="ЛР '+n+': '+t+'">'+t+'</label>').join('')+'</div></div>'}).join('')+
     '</div><div class="row"><a href="./labs.html">До навчального кабінету</a><span class="gap"></span><a href="./illustrated-guide.pdf" target="_blank" rel="noopener">Практикум PDF ↗</a></div></div>';
   w.pane.onchange=e=>{
@@ -763,7 +765,7 @@ function launch(id){
   const top=id==='terminal'?Math.max(20,(H-height)*.39):(H-height)/2+delta*7-10;
   const el=document.createElement('section');el.className='window '+(id==='terminal'?'terminal':'');el.setAttribute('aria-label',a.name);
   el.innerHTML='<div class="titlebar">'+icon(a.ico)+'<strong>'+a.name+'</strong><div class="winBtns">'+
-    (a.url&&a.lab&&!/^(report|defense)/.test(a.id)?'<button data-app="'+byLab('report',a.lab)+'" title="Звіт до ЛР '+a.lab+'" aria-label="Звіт до ЛР '+a.lab+'">'+svg('report')+'</button>':'')+(a.url?winButton('pop','out','Відкрити окремо'):'')+winButton('minimize','min','Згорнути')+winButton('maximize','max','Розгорнути')+winButton('close','close','Закрити')+
+    (a.url&&a.lab&&!/^(report|defense|guide)/.test(a.id)?'<button data-app="'+byLab('guide',a.lab)+'" title="Інструкція до ЛР '+a.lab+'" aria-label="Інструкція до ЛР '+a.lab+'">'+svg('help')+'</button><button data-app="'+byLab('report',a.lab)+'" title="Звіт до ЛР '+a.lab+'" aria-label="Звіт до ЛР '+a.lab+'">'+svg('report')+'</button>':'')+(a.url?winButton('pop','out','Відкрити окремо'):'')+winButton('minimize','min','Згорнути')+winButton('maximize','max','Розгорнути')+winButton('close','close','Закрити')+
     '</div></div><div class="pane"></div><div class="size" aria-hidden="true"></div>';
   const pane=el.querySelector('.pane');pane.tabIndex=-1;
   w={el,pane,id,x:left,y:top,w:width,h:height,max:false};
@@ -870,6 +872,15 @@ function embed(w,a){
       const path=u.pathname.slice(rootURL.pathname.length);
       if(path==='desktop.html'){e.preventDefault();hideAll();return}
       if(path==='labs.html'){e.preventDefault();launch('labs');return}
+      if(path==='guide.html'){
+        const target=byLab('guide',clip(parseInt(u.searchParams.get('lab'),10)||a.lab||1,1,10));
+        if(target!==w.id){e.preventDefault();launch(target);if(u.hash){const g=windows.get(target);if(g.frame.contentDocument?.getElementById('out')?.childElementCount)g.frame.contentWindow.location.hash=u.hash;else g.anchor=u.hash}}
+        return;
+      }
+      if(a.id.startsWith('guide')){
+        const n=[...Array(10).keys()].map(i=>i+1).find(i=>{const x=appUrl(apps[labID(i)]);return x.pathname===u.pathname&&(x.hash===u.hash||!x.hash)})||(path==='index.html'&&u.hash==='#channel'?1:0);
+        if(n){e.preventDefault();launch(labID(n));return}
+      }
       if(path==='report-studio.html'||path==='cyber-defense.html'){
         const n=clip(parseInt(u.searchParams.get('lab'),10)||a.lab||1,1,10);
         const target=byLab(path==='report-studio.html'?'report':'defense',n);
@@ -885,6 +896,7 @@ function embed(w,a){
       if(dest&&dest.id!==w.id){e.preventDefault();launch(dest.id)}
     },true);
     dress(doc);syncVariant(w,true);
+    if(w.anchor){doc.getElementById(w.anchor.slice(1))?.scrollIntoView();w.anchor=''}
     if(w.pending){const f=w.pending;w.pending=null;sendSource(w,f)}
   });
   w.pane.append(frame);w.fv=v;
@@ -895,7 +907,7 @@ function dress(doc){
   st.textContent='.ws-top,.ws-return,main~footer{display:none!important}body>header:not(:has(nav)){padding-top:14px!important;padding-bottom:10px!important}body>header:not(:has(nav)) h1{font-size:clamp(20px,3vw,27px)!important;margin:4px 0!important}main{padding-top:12px}html{scrollbar-width:thin;scrollbar-color:#46597a transparent}';
   doc.head.append(st);
 }
-const ownVariant=a=>/^(lr1|lr10|labs|report\d*)$/.test(a.id);
+const ownVariant=a=>/^(lr1|lr10|labs|report\d*|guide\d*)$/.test(a.id);
 function applyButton(doc){return doc.getElementById('apply')?.closest('.panel')?.contains(doc.getElementById('variant'))?doc.getElementById('apply'):doc.getElementById('load')}
 function frameVariant(w){
   const a=apps[w.id];
