@@ -125,3 +125,16 @@ body.ws-legacy .result{color:#175c86}
 .ws-rubric p{margin:4px 0;color:#c2cee1}.ws-rubric summary{cursor:pointer;color:#dce7ff;font-weight:700}
 body.ws-report .optional-report{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:10px 14px}body.ws-report .optional-report summary{cursor:pointer;color:var(--cyan);font-weight:650}
 @media(max-width:650px){.ws-compact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 9px}.ws-compact select{width:100%}.ws-compact #legacyCaseInfo{grid-column:1/-1;font-size:12px}.ws-draft-status{display:block}.ws-draft-status button{display:block;margin-top:7px}.ws-full-nav summary{font-size:13px}.ws-return{padding-bottom:8px}.ws-top-inner{padding-block:9px}.ws-hero-main{padding:20px}}
+
+/* Consistent dark shell around light measurement surfaces. */
+body.ws-legacy{background:#0c1220}
+body.ws-legacy .ws-compact,body.ws-legacy .ws-full-nav{background:#151e30;color:#e8effd;border-color:#394960}
+body.ws-legacy .ws-compact select{background:#101928;color:#e8effd;border-color:#52617a}
+body.ws-legacy .ws-full-nav summary{color:#c4ceff}
+body.ws-legacy .ws-return a{color:#8fe5e5}
+body.ws-legacy .ws-draft-status{background:#17253a;color:#c2cee2;border-color:#394960}
+body.ws-legacy footer{color:#aebcd0}
+body.ws-legacy .panel{color:#172e40}
+body.ws-legacy .ws-compact label{font-size:12px}
+body.ws-legacy .ws-full-nav{margin-bottom:10px}
+@media(max-width:650px){body.ws-legacy header{padding-block:13px}body.ws-legacy header h1{font-size:23px;margin:7px 0}body.ws-legacy header small{font-size:10px}body.ws-legacy header p{font-size:12px}body.ws-legacy .ws-compact{padding:9px;grid-template-columns:minmax(100px,.7fr) minmax(0,1fr)}body.ws-legacy .ws-draft-status{font-size:11px;padding:8px;margin-bottom:8px}}
