@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="uk"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101e31">
+<title>Віртуальний комп’ютер · ТБЗЗ</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#f0f5ff;--muted:#b0bfd5;--cyan:#70eedb;--line:#34455e;--bg:#111d30;--panel:#18253a;--tray:87px;--bar:46px;color-scheme:dark;font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink)}
+body{margin:0;overflow:hidden;height:100vh;height:100dvh;background:#102444;display:flex;flex-direction:column}
+[hidden]{display:none!important}button,input,select,textarea{font:inherit;color:inherit}
+button,.return,.brand{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button{background:#20324a;border:1px solid #415570;padding:8px 13px;font-weight:600;border-radius:9px}
+button:hover{background:#314969}button:disabled{opacity:.55;cursor:default}
+button.primary{color:#062826;background:var(--cyan);border-color:transparent;font-weight:720}
+button.primary:hover{background:#a4fff3}
+button.iconbtn,.quiet{background:transparent;border-color:transparent;padding:6px 9px;border-radius:7px}
+button.iconbtn:hover,.quiet:hover{background:#abc9fe21}
+input,textarea,select{border:1px solid #445775;background:#0d1727;padding:9px 11px;max-width:100%;border-radius:8px}
+textarea{resize:vertical}::placeholder{color:#97a9c1;opacity:1}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+a{color:#95ecf2;text-underline-offset:3px}h1,h2,h3,p{margin:0}h2{font-size:19px;letter-spacing:-.02em}h3{font-size:15px}
+p{color:#c4d0e0;line-height:1.6}small,.muted{color:var(--muted);font-size:13px}
+svg{display:block}i{display:inline-flex;font-style:normal;align-items:center;justify-content:center}i svg{height:19px;width:19px;flex:none}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.gap{flex:1}
+#wall{position:fixed;inset:0;pointer-events:none;overflow:hidden}#wall>svg{width:100%;height:100%}
+#bar{height:var(--bar);flex:none;display:flex;align-items:center;gap:7px;padding:0 14px;background:#081324da;backdrop-filter:blur(24px);border-bottom:1px solid #afcce327;z-index:5;font-size:13px}
+#bar button,#bar a{background:transparent;border:none;padding:5px 9px;border-radius:7px;color:#f6faff;text-decoration:none;white-space:nowrap}
+#bar button:hover,#bar a:hover,#bar button[aria-expanded=true]{background:#c1dcff21}
+#bar .brand{font-size:15px;font-weight:750;letter-spacing:.06em;gap:7px;padding:3px 7px 3px 2px}
+.brand>svg{width:29px;height:29px}
+#active{font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b3c4dc}
+#bar #variant{color:#d4e0fc;border:1px solid #415572;font-weight:600;padding:4px 9px}
+.offline,#clock{display:flex;align-items:center;gap:7px;font-weight:540;font-variant-numeric:tabular-nums;padding-inline:8px}
+.offline{color:#b1dfec}.light{display:inline-flex;width:7px;height:7px;background:var(--cyan);border-radius:100%;box-shadow:0 0 9px #66eacd80}
+#stage{flex:1;min-height:0;isolation:isolate;position:relative}
+#shortcuts{position:absolute;top:15px;left:14px;bottom:6px;display:flex;flex-direction:column;flex-wrap:wrap;gap:4px;align-content:flex-start;max-width:100%}
+.shortcut{width:110px;min-height:91px;flex:none;border-radius:11px;display:flex;gap:7px;flex-direction:column;background:none;border-color:transparent;color:white;font-size:13px;font-weight:555;line-height:1.23;text-shadow:0 1px 4px #020f27;padding:8px 4px}
+.shortcut:hover,.shortcut:focus-visible{background:#97baf42b;border-color:#9abed235}
+.appicon{display:grid;place-items:center;width:45px;height:45px;flex:none;border-radius:12px;background:linear-gradient(150deg,var(--hi),var(--lo));color:var(--fg,#fff);box-shadow:inset 0 1px 1px #ffffff57,inset 0 -1px 1px #0004,0 3px 7px #010e233a}
+.appicon svg{width:66%;height:66%}
+#task{z-index:0;position:absolute;bottom:28px;right:3.2%;width:300px;max-width:35%;display:block;background:#0a1a30c4;border:1px solid #a0c9fb47;backdrop-filter:blur(24px);box-shadow:0 12px 55px #020d2529;padding:17px 19px;text-align:left;border-radius:18px}
+#task:hover{background:#152940ef;border-color:#c8fff498}
+#task .taskcap{font-size:11px;letter-spacing:.11em;color:var(--cyan);text-transform:uppercase}
+#task strong{display:block;font-size:18px;margin:6px 0;letter-spacing:-.02em}
+#task .info{font-size:13px;display:block;color:#d4dfef;font-weight:480}
+#task .spark{width:100%;height:40px;margin:7px 0}
+#task .row{color:#95f5ec;font-size:13px;justify-content:space-between}
+#tray{height:var(--tray);flex:none;position:relative;display:flex;justify-content:center;align-items:center;pointer-events:none;z-index:4}
+#dock{pointer-events:auto;max-width:calc(100% - 24px);overflow-x:auto;display:flex;align-items:center;gap:4px;padding:7px 9px 6px;border-radius:22px;border:1px solid #b7d5ff45;box-shadow:0 9px 38px #03102242;background:#0b1930c7;backdrop-filter:blur(28px);scrollbar-width:thin}
+#dock button{position:relative;flex:none;background:none;border:none;padding:2px 4px 8px;border-radius:13px;transition:transform .12s}
+#dock button:hover{background:#a7b8df25;transform:translateY(-2px)}
+#dock button.run:after{content:"";height:4px;width:4px;border-radius:5px;position:absolute;bottom:1px;background:#b5c4d8}
+#dock button.front:after{width:15px;background:var(--cyan)}
+#dock .sep{height:33px;width:1px;background:#acc9ff47;margin:0 3px;flex:none}
+#dock .appicon{width:42px;height:42px}
+#launcher,dialog{position:fixed;z-index:10;box-shadow:0 22px 100px #0009;border:1px solid #506277;background:#111e33fa;backdrop-filter:blur(27px);border-radius:20px;padding:18px;color:var(--ink)}
+#launcher{width:min(530px,calc(100% - 22px));top:calc(var(--bar) + 7px);left:12px;max-height:calc(100dvh - var(--bar) - 16px);display:flex;flex-direction:column;gap:10px}
+#find{width:100%}
+#results{overflow:auto;scrollbar-width:thin;padding:0 3px 4px}
+.groupTitle{font-size:11px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;color:var(--muted);padding:8px 0}
+.appgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.appgrid button,.single{background:transparent;border-color:transparent;justify-content:flex-start;text-align:left;gap:10px;padding:7px 8px;line-height:1.25}
+.appgrid button:hover,.single:hover{background:#30435e}.appgrid .appicon,.single .appicon{width:33px;height:33px;border-radius:9px}
+dialog{width:min(400px,calc(100% - 24px));padding:24px}dialog::backdrop{background:#01071280}
+dialog form{display:grid;gap:14px}
+#toast{position:fixed;z-index:12;right:14px;top:calc(var(--bar) + 10px);width:fit-content;max-width:min(380px,90%);overflow-wrap:anywhere;color:#e3fffb;background:#123943f7;border:1px solid #3a897f;padding:13px 16px;border-radius:10px;box-shadow:0 10px 32px #02091177;pointer-events:none}
+
+.window{position:absolute;display:flex;flex-direction:column;border-radius:15px;background:var(--bg);border:1px solid #5b7089;overflow:hidden;box-shadow:0 20px 60px #02091474,0 3px 10px #02091448;isolation:isolate;min-width:0}
+.window.live{border-color:#7491b3;box-shadow:0 24px 75px #02091484,0 3px 10px #02091450}
+.window.max{border-radius:0;border:0}
+.titlebar{display:flex;align-items:center;flex:none;gap:9px;height:40px;background:#1c2a41;padding:0 6px 0 12px;user-select:none;touch-action:none;cursor:move;font-size:13px;color:#c1d0e2}
+.live .titlebar{background:#23354f;color:#fff}
+.titlebar strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:620;flex:1}
+.titlebar .appicon{width:23px;height:23px;border-radius:6px}
+.winBtns{display:flex;gap:2px}
+.winBtns button{background:none;border:none;padding:7px 9px;border-radius:6px;color:#d2dff0}
+.winBtns button:hover{background:#495d77}.winBtns button:last-child:hover{background:#ba4962;color:white}
+.winBtns svg{width:16px;height:16px}
+.pane{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative}
+.pane:has(iframe){overflow:hidden;background:#0d1525}
+.pane iframe{width:100%;height:100%;border:0;display:block}
+.size{position:absolute;bottom:1px;right:1px;width:16px;height:16px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 48%,#7894af 49% 53%,transparent 54% 63%,#7894af 64% 69%,transparent 70%);opacity:.8}
+.max .size{display:none}body.moving iframe{pointer-events:none}body.moving{user-select:none}
+.pad{padding:20px;display:grid;gap:14px}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.toolbar .quiet,.toolbar button,.toolbar a{font-size:13px}
+.terminal{background:#081323f2}.terminal .pane{display:flex;flex-direction:column;overflow:hidden}
+.shell{font:14px/1.57 ui-monospace,'Cascadia Code','DejaVu Sans Mono',monospace;flex:1;overflow:auto;overscroll-behavior:contain;padding:17px 19px 9px;min-height:0;scrollbar-width:thin}
+.shell .output{white-space:pre-wrap;overflow-wrap:anywhere;color:#d1ddf2;margin:0 0 8px}
+.shell .mint,.mint{color:var(--cyan)}.shell .intro{font-weight:650;color:#c0c9ff}
+.command{display:flex;gap:8px;align-items:center}
+.prompt{color:#75ecd3;font-weight:600;white-space:nowrap}
+.command input{background:none;border:0;border-radius:0;flex:1;min-width:26px;font:inherit;color:#fff;outline:0;padding:4px 0;caret-color:var(--cyan)}
+.tips{padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #263850;background:#0d1c31}
+.tips button{background:#152943;color:#c8daf5;border:1px solid #304660;border-radius:6px;padding:5px 9px;font:12px/1.4 ui-monospace,monospace}
+.tips button:hover{color:#a2f9ed;border-color:#6bb8c5}
+.tips button:last-child{margin-left:auto;font-family:inherit}
+.file{display:flex;align-items:center;gap:12px;padding:10px 7px;border-bottom:1px solid var(--line)}
+.file .appicon{width:36px;height:36px;border-radius:9px}
+.item{flex:1;min-width:0;text-align:left;background:none;border:none;padding:3px;display:block;overflow-wrap:anywhere;font-size:14px}
+.item small{display:block;font-weight:400;padding-top:3px;font-size:12px}
+.fileActions{display:flex;gap:4px;flex-wrap:wrap}.fileActions button{font-size:12px;padding:7px 9px}
+.preview{white-space:pre-wrap;font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;padding:14px;background:#091526;border-radius:10px;max-height:390px;overflow:auto;margin:0}
+.notesPane{display:flex;flex-direction:column;height:100%;gap:13px;padding:15px}
+.notesPane textarea{flex:1;width:100%;resize:none;min-height:130px;padding:18px;font:16px/1.75 system-ui;color:#e9e7de;background:#101a2a}
+.line{border-top:1px solid var(--line)}
+.labRow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.labRow .number{font:600 14px ui-monospace,monospace;background:#203b52;color:#84e4dd;padding:8px;border-radius:9px}
+.labRow b{flex:1;min-width:150px}.labRow button{font-size:13px;padding:8px 10px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metrics div{border-left:2px solid #50738e;padding-left:11px;color:var(--muted);font-size:13px}.metrics strong{display:block;color:var(--ink);font-size:21px;letter-spacing:-.02em}
+.graph{background:#0b1729;border:1px solid #30435b;padding:12px;border-radius:12px}
+.graph svg{width:100%;cursor:crosshair;height:auto;display:block;font:12px system-ui}
+.graph input{min-width:0;width:100%;padding:0;accent-color:var(--cyan);cursor:pointer}
+.graph .detail{color:#ddedff;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px}
+.answer label,.answer>div{display:grid;gap:5px}
+.answer>div{display:flex;gap:10px;flex-wrap:wrap}
+.answer>div label{flex:1;min-width:114px;font-size:13px}
+.answer>div label:last-child{flex:2;min-width:198px}
+.answer input,.answer select{width:100%;min-width:0}
+.answer textarea{width:100%;margin-top:6px}
+.answer h3,.answer p{margin-bottom:9px}
+.answer .msg{font-size:13px;color:#ffdc92;margin-top:9px}
+.answer .complete{color:#91f1d8}
+.help section{display:grid;gap:6px}.help code,.pad code{color:#8ee7dd;padding:1px 4px;background:#233950;border-radius:4px}
+@media(max-width:940px){#active{display:none}#task{max-width:40%;width:260px;bottom:14px}#shortcuts{left:5px;top:9px}.shortcut{width:96px;min-height:79px;gap:5px;font-size:12px}.shortcut .appicon{width:39px;height:39px}}
+@media(max-width:710px),(max-height:500px){
+:root{--tray:68px;--bar:43px}
+#bar{padding:0 6px;gap:3px}#bar .offline,#active,#bar .return span,#clock span,.brand span{display:none}
+#bar button,#bar a,#bar #variant{padding:4px 6px}
+#bar .brand{padding-right:0}
+#clock{padding:0 3px}
+#dock{border-radius:17px;gap:1px;padding:4px 6px;max-width:calc(100% - 14px)}
+#dock .appicon{width:35px;height:35px;border-radius:10px}
+#dock button{padding:3px 3px 8px}
+#dock .sep{margin:0 2px}
+#shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:7px;inset:16px 8px auto;justify-items:center}
+.shortcut{width:100%;min-height:85px;max-width:125px;font-size:13px}
+.shortcut .appicon{width:43px;height:43px}
+#task{max-width:calc(100% - 22px);width:305px;bottom:25px;right:14px}
+.size,.maximize{display:none}.titlebar{cursor:default;gap:6px}
+.window{border-radius:0;border:0}
+.pad{padding:14px;gap:12px}.shell{padding:12px;font-size:13px}
+.tips{padding:8px;gap:5px}.tips button{font-size:12px;padding:5px}
+.appgrid{grid-template-columns:1fr 1fr}.appgrid button{font-size:12px;padding:6px 3px;gap:6px;overflow-wrap:anywhere}
+#launcher{padding:13px}
+.file{flex-wrap:wrap;gap:7px}.fileActions{width:100%;padding-left:40px}.metrics strong{font-size:17px}.metrics div{padding-left:6px;font-size:12px}
+}
+@media(max-height:660px){#task .spark{display:none}#task .row{margin-top:8px}#task{padding:12px 14px}.shortcut{min-height:67px;font-size:12px;gap:3px;padding:4px}.shortcut .appicon{width:34px;height:34px}}
+@media(max-width:415px){#menu span,#full{display:none}.appgrid .appicon{width:29px;height:29px}}
+@media(max-height:500px){#shortcuts{grid-template-columns:repeat(5,1fr)}#task{bottom:10px;left:12px;right:auto;width:310px;max-width:calc(100% - 22px)}#task .info{display:none}}
+@media(max-height:340px){#task{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.pane:focus{outline:none}
+
+</style>
+</head><body>
+<div id="wall" aria-hidden="true"></div>
+<header id="bar">
+ <a href="./labs.html" class="brand" title="До каталогу курсу"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ТБЗЗ</span></a>
+ <button id="menu" aria-expanded="false" aria-controls="launcher" aria-label="Програми"><i data-symbol="grid"></i><span>Програми</span></button>
+ <span id="active"></span>
+ <span class="gap"></span>
+ <span class="offline" title="Тільки навчальні дані"><span class="light"></span>Симуляція</span>
+ <button id="variant" title="Змінити варіант"></button>
+ <button id="full" class="iconbtn" aria-label="На весь екран" title="На весь екран"><i data-symbol="full"></i></button>
+ <time id="clock"></time>
+ <a href="./labs.html" class="return" title="Повернутися в кабінет" aria-label="До кабінету"><span>Кабінет</span><i data-symbol="exit"></i></a>
+</header>
+<main id="stage" aria-label="Робочий стіл">
+ <div id="shortcuts"></div>
+ <button id="task" data-app="scope" aria-label="Відкрити вправу з монітором каналу"></button>
+ <div id="windows"></div>
+</main>
+<div id="tray"><nav id="dock" aria-label="Панель програм"></nav></div>
+<section id="launcher" aria-label="Усі програми" hidden>
+ <div class="row"><h2>Програми</h2><span class="gap"></span><button class="quiet" data-app="help">Довідка</button><button id="dismiss" class="iconbtn" aria-label="Закрити меню"><i data-symbol="close"></i></button></div>
+ <input type="search" id="find" placeholder="Знайти програму або ЛР…" aria-label="Пошук програм" autocomplete="off">
+ <div id="results"></div>
+</section>
+<dialog id="chooser">
+ <form id="variants">
+  <h2>Варіант робочого столу</h2>
+  <label for="number">Введіть число від 1 до 99</label>
+  <input type="number" id="number" required min="1" max="99" step="1">
+  <p>Для кожного варіанта окремо зберігаються нотатки та дані вправи з радіоканалом. Нові запуски BLE, LTE, SDR, детектора й ЛР 6–9 отримають цей номер.</p>
+  <p>Відкриті прилади залишаються на своїх варіантах. В інших роботах виберіть номер у самій програмі.</p>
+  <div class="row"><button type="button" id="cancel">Скасувати</button><span class="gap"></span><button type="submit" class="primary">Відкрити варіант</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<noscript>Для роботи віртуального комп’ютера ввімкніть JavaScript. <a href="./labs.html">Каталог</a></noscript>
+<script>
+/* One-second, simulated channel observations. All applications use this same record. */
+const ChannelLab=(()=>{
+  const valid=v=>Number.isInteger(v)&&v>=1&&v<=99;
+  const causes=['Ослаблення сигналу','Зростання рівня шуму'];
+  function create(v){
+    if(!valid(v))throw new RangeError('Варіант 1–99');
+    let x=v*733+531;
+    const rnd=n=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return Math.floor(n*x/4294967296)};
+    // Permute the 180 possible long episodes without repeats across groups.
+    const code=(107*v+43)%180,index=Math.floor(code/60),cause=code%2;
+    const limit=9+rnd(8),base=-94+rnd(9);
+    const spans=[0,1,2].map(k=>({start:4+18*k+(k===index?Math.floor(code/10)%6:rnd(6)),duration:k===index?6+Math.floor(code/2)%5:2+rnd(3),effect:k===index?cause:1-cause}));
+    const trace=Array.from({length:60},(_,t)=>{
+      const section=spans.find(r=>t>=r.start&&t<r.start+r.duration);
+      let noise=base+rnd(3)-1,signal=base+limit+9+rnd(6)-2;
+      if(section){
+        const delta=limit-2-rnd(7);
+        if(section.effect===0)signal=noise+delta;else noise=signal-delta;
+      }
+      return {t,signal,noise,snr:signal-noise};
+    });
+    const csv=['time_s,signal_dBm,noise_dBm,snr_dB',...trace.map(a=>[a.t,a.signal,a.noise,a.snr].join(','))].join('\n');
+    return {v,limit,trace,csv};
+  }
+  function intervals(trace,limit){
+    const blocks=[];
+    let cur=null;
+    for(const r of trace){
+      if(r.snr>=limit){cur=null;continue}
+      if(!cur){cur={start:r.t,duration:0};blocks.push(cur)}
+      cur.duration++;
+    }
+    return blocks;
+  }
+  function problem(d){
+    const block=intervals(d.trace,d.limit).sort((a,b)=>b.duration-a.duration)[0];
+    const slice=d.trace.slice(block.start,block.start+block.duration);
+    const base=d.trace.slice(0,4);
+    const mean=(a,k)=>a.reduce((p,r)=>p+r[k],0)/a.length;
+    const loss=mean(base,'signal')-mean(slice,'signal');
+    const rise=mean(slice,'noise')-mean(base,'noise');
+    return {...block,cause:loss>rise?0:1,loss,rise};
+  }
+  function correct(d,a){
+    const b=problem(d);
+    return ['start','duration','cause'].every(k=>a[k]!==''&&a[k]!=null&&Number(a[k])===b[k]);
+  }
+  function stats(d){
+    const readings=d.trace.map(r=>r.snr);
+    return {min:Math.min(...readings),max:Math.max(...readings),mean:(readings.reduce((a,b)=>a+b,0)/readings.length).toFixed(1)};
+  }
+  function makeReport(d,a){
+    if(!correct(d,a))return null;
+    return {type:'TBZZ_PC_channel',lab:1,variant:d.v,source:'synthetic',version:1,
+      'Спостереження':[{'Поріг, дБ':d.limit,'Початок, с':+a.start,'Тривалість, с':+a.duration,'Причина у моделі':causes[+a.cause]}],
+      'Виміри':d.trace.map(r=>({'Час, с':r.t,'Сигнал, дБм':r.signal,'Шум, дБм':r.noise,'SNR, дБ':r.snr,'Нижче порога':Number(r.snr<d.limit)})),
+      conclusion:String(a.note||'').slice(0,2400)};
+  }
+  return {valid,create,intervals,problem,correct,stats,makeReport,causes};
+})();
+
+
+</script><script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v, C=ChannelLab;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),clip=(x,a,b)=>Math.max(a,Math.min(b,x));
+const glyph={
+ grid:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',
+ exit:'M10 4H4V20H10M10 12H21M16 7L21 12L16 17',
+ full:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
+ close:'M5 5L19 19M19 5L5 19',min:'M4 17H20',max:'M4 4H20V20H4Z',restore:'M7 7H20V20H7ZM4 16V4H16',
+ desk:'M3 4H21V17H3ZM8 21H16M12 17V21',out:'M13 4H20V11M20 4L10 14M9 5H4V20H19V15',
+ terminal:'M4 6L10 12L4 18M12 18H20',files:'M2 7Q2 5 4 5H9L11 7H20Q22 7 22 9V17Q22 20 19 20H5Q2 20 2 17ZM2 10H22',
+ scope:'M2 12H6L9 5L13 20L16 9L18 12H22',
+ packets:'M12 2L22 7L12 12L2 7ZM3 12L12 17L21 12M3 17L12 22L21 17',
+ ble:'M5 7L17 17L11 22V2L17 7L5 17',lte:'M4 19V17M9 19V13M14 19V9M19 19V5',
+ radio:'M12 11L8 21M12 11L16 21M9 18H15M8.5 7Q5 10 8.5 13M15.5 7Q19 10 15.5 13M5.3 4Q-.5 10 5.3 16M18.7 4Q24.5 10 18.7 16M12 9V11',
+ report:'M5 2H14L20 8V22H5ZM14 2V8H20M9 17V15M12 17V11M15 17V13',
+ note:'M5 4H19V20H5ZM9 2V6M15 2V6M9 10H15M9 14H14',
+ help:'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M9.3 9A2.7 2.7 0 1 1 13 11.6Q12 12 12 14M12 17H12.01',
+ labs:'M3 5Q8 3 12 6Q16 3 21 5V20Q16 18 12 21Q8 18 3 20ZM12 6V21',
+ shield:'M12 2L21 6V11C21 16 17 20 12 22C7 20 3 16 3 11V6ZM8 12L11 15L16 9',
+ detector:'M12 3A9 9 0 1 0 21 12M12 7A5 5 0 1 0 17 12M12 12L20 4',
+ wifi:'M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 20H12.05',
+ download:'M12 3V15M7 10L12 15L17 10M4 16V21H20V16',
+ next:'M4 12H20M14 6L20 12L14 18',save:'M4 4H17L20 7V20H4ZM8 4V10H15V4M8 20V14H16V20'
+};
+const palettes={grid:['#909eff','#5946cb'],files:['#60ccff','#2064c6'],packets:['#2cd1c6','#03769e'],terminal:['#344b62','#0a172a','#7dffe5'],ble:['#70b6ff','#235ee5'],lte:['#b28bff','#6540c4'],scope:['#44ead0','#067c79'],radio:['#ffaf6e','#d14d41'],report:['#86a7ff','#455cd4'],note:['#ffde76','#eb992c','#392a1d'],help:['#5688ae','#2e4e76'],labs:['#8c9cff','#6156cd'],shield:['#57c8fe','#3263bc'],detector:['#48bd98','#166857'],wifi:['#74c9fc','#2765bf'],desk:['#435e7e','#1c293c']};
+const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='lte'?3:1.85)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyph[k]+'"/></svg>';
+const icon=k=>{let [a,b,f]=palettes[k]||palettes.labs;return '<i class="appicon" style="--hi:'+a+';--lo:'+b+';--fg:'+(f||'white')+'">'+svg(k)+'</i>'};
+document.querySelectorAll('[data-symbol]').forEach(i=>i.innerHTML=svg(i.dataset.symbol));
+function wallpaper(){
+  let seed=398;
+  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  let art='<svg viewBox="0 0 1500 920" preserveAspectRatio="none" focusable="false"><defs>'+
+   '<linearGradient id="night" x2=".15" y2="1"><stop stop-color="#07132c"/><stop offset=".45" stop-color="#193659"/><stop offset=".82" stop-color="#5f73a0"/><stop offset="1" stop-color="#111d3a"/></linearGradient>'+
+   '<radialGradient id="aura"><stop stop-color="#b2f1d8"/><stop offset=".18" stop-color="#73d5c5"/><stop offset=".49" stop-color="#1f7da0" stop-opacity=".75"/><stop offset="1" stop-color="#1a4063" stop-opacity="0"/></radialGradient>'+
+   '<linearGradient id="mist"><stop stop-color="#627df4" stop-opacity="0"/><stop offset=".5" stop-color="#7ae8f5"/><stop offset="1" stop-color="#a3ffe4" stop-opacity="0"/></linearGradient>'+
+   '<linearGradient id="land" x2="0" y2="1"><stop stop-color="#112a46"/><stop offset="1" stop-color="#081226"/></linearGradient>'+
+   '</defs><rect width="1500" height="920" fill="url(#night)"/><ellipse cx="1125" cy="510" rx="814" ry="571" fill="url(#aura)"/>';
+  for(let i=0;i<430;i++){
+    const x=rnd()*1500,y=rnd()*472;
+    art+='<circle cx="'+x+'" cy="'+y+'" r="'+(.3+rnd()*1.25)+'" fill="#dafbff" opacity="'+(.17+.5*rnd())+'"/>';
+  }
+  for(let i=0;i<48;i++)art+='<path d="M-150 '+(269+i*7)+' Q300 '+(70+i*10)+' 728 '+(335+i*2)+' T1640 '+(209-i*3)+'" stroke="url(#mist)" stroke-width="1.4" fill="none" opacity="'+(0.04+Math.sin(i*Math.PI/48)*.055)+'"/>';
+  art+='<g fill="none" stroke="#c7fefa" stroke-width="1.2">';
+  for(const r of [37,76,126,188,265,353]) art+='<circle cx="1140" cy="286" r="'+r+'" opacity="'+(.32-r/1460)+'"/>';
+  art+='</g><path d="M0 700L0 520L172 385L225 412L385 302L497 407L615 355L730 432L813 375L1033 497L1283 379L1345 400L1462 306L1500 330V700Z" fill="#486795" opacity=".57"/>';
+  const mountain=(points,fill,rough)=>{
+    let d='M0 940';
+    for(let i=1;i<points.length;i++){
+      const [x0,y0]=points[i-1], [x1,y1]=points[i];
+      for(let x=x0;x<x1;x+=5)d+=' L'+x+' '+(y0+(y1-y0)*(x-x0)/(x1-x0)+(rnd()-.5)*rough).toFixed(1);
+    }
+    return '<path d="'+d+' L1500 '+points.at(-1)[1]+' V940Z" fill="'+fill+'"/>';
+  };
+  art+=mountain([[0,418],[133,520],[353,426],[516,500],[710,455],[845,512],[947,484],[1040,530],[1254,459],[1330,470],[1500,392]],'#31567e',12);
+  art+=mountain([[0,542],[90,513],[298,583],[423,535],[659,654],[913,522],[999,542],[1140,489],[1319,565],[1500,487]],'#1a4363',9);
+  art+='<g transform="translate(1140 286)" fill="none" stroke="#15364d" stroke-width="4" stroke-linejoin="round"><path d="M0 0V34L-29 212M0 34L29 212M-9 90H9M-17 138H17M-25 189H25M-9 90L17 138L-25 189M9 90L-17 138L25 189"/><path d="M-17 45H17M-17 37V57M17 37V57M-12 72H12" stroke-width="6"/><path d="M-5 47L-105 224M5 47L105 232" stroke-width="1.6"/><circle r="14" fill="#6efffa" opacity=".24" stroke="none"/><circle r="5" fill="#ebffff" stroke="none"/></g>';
+  art+=mountain([[0,577],[167,611],[267,582],[516,687],[700,720],[870,632],[943,595],[984,568],[1118,481],[1162,481],[1290,528],[1500,641]],'#153350',8);
+  art+='<path d="M0 570Q340 572 600 692T1180 656L1500 526V920H0Z" fill="url(#land)"/>';
+  for(let i=0;i<27;i++)art+='<path d="M-90 '+(665+i*10)+' Q220 '+(488+i*10)+' 640 '+(697+i*7)+' T1580 '+(580+i*9)+'" fill="none" stroke="#609fbe" stroke-width="1.3" opacity=".13"/>';
+  $('wall').innerHTML=art+'</svg>';
+}
+wallpaper();
+const rootURL=new URL('./',location.href),compact=()=>matchMedia('(max-width:710px),(max-height:500px)').matches;
+const params=new URLSearchParams(location.search),prefix='tbzz.pc.1.';
+let storageOK=true;
+function read(key,def){try{return JSON.parse(localStorage.getItem(prefix+key)??'null')??def}catch{return def}}
+function store(key,val){try{localStorage.setItem(prefix+key,JSON.stringify(val));return true}catch{storageOK=false;return false}}
+let v=[Number(params.get('v')),read('v',1),1].find(C.valid),data=C.create(v),answer={},note='',report=null;
+const files=new Map(),windows=new Map();
+let z=1,active='',noticeTimer,moving=null;
+function toast(s){clearTimeout(noticeTimer);put('toast',s);$('toast').hidden=false;noticeTimer=setTimeout(()=>$('toast').hidden=true,4200)}
+function safeSave(){if(!store('work.'+v,{note,answer,report}))toast('Локальне збереження недоступне. Завантажте важливі файли на свій пристрій.')}
+const apps={},native=(id,name,ico,width,height,run,tags='')=>apps[id]={id,name,ico,width,height,run,tags};
+const web=(id,name,ico,url,lab=0,tags='')=>apps[id]={id,name,ico,url,lab,tags};
+const groups=[['Робочий стіл',['terminal','files','note','help']],['Лабораторні програми',['scope','packets','ble','lte','radio','detector','mod','wifi','iot','mobile']],['Курс',['labs','defense','report']]];
+native('terminal','Термінал','terminal',555,334,terminal,'shell консоль');
+native('files','Мої файли','files',670,455,fileManager,'диск csv json');
+native('note','Нотатки','note',520,412,notepad,'блокнот записник');
+native('help','Довідка','help',570,500,manual);
+native('scope','Монітор каналу','scope',790,716,monitor,'SNR завдання 1');
+native('labs','Лабораторні роботи','labs',780,620,course,'курс лр');
+web('packets','Аналізатор пакетів','packets','packet-analyzer-v2.html',2,'Wireshark Wi-Fi кадри PCAP');
+web('ble','Сканер BLE','ble',()=> 'instruments.html?lab=3&v='+v,3,'Bluetooth');
+web('lte','Хендовер LTE','lte',()=> 'instruments.html?lab=4&v='+v,4,'стільники');
+web('radio','SDR-приймач','radio',()=> 'radio.html?lab=5&v='+v,5,'спектрограма радіо HackRF');
+web('detector','Детектор','detector',()=> 'radio.html?lab=6&v='+v,6,'поріг');
+web('mod','Модуляція SDR','scope','sdr-modulation.html',5);
+web('wifi','Захист Wi-Fi','wifi','wifi-security.html',2,'WLAN');
+web('iot','Безпека IoT','shield','iot-security.html',3,'RFID NFC LoRaWAN Zigbee');
+web('mobile','Мобільні мережі','lte','mobile-security.html',4,'GSM LTE 5G');
+web('defense','Кіберзахист','shield','cyber-defense.html?lab=1');
+web('report','Редактор звітів','report','report-studio.html?lab=1',0,'звіт');
+const labNames=['','Параметри радіоканалу','Захист WLAN','Профілі пристроїв IoT','Стільникові мережі','Частота, смуга та модуляція','Виявлення передавача','Радіосигнатури БпЛА','Розпізнавання платформи','Цілісність навігаційних даних','Аудит захищеності'];
+const sections=['','guide','','','','','perimeter','signatures','flightlog','gnss','audit'];
+const labID=n=>({2:'wifi',3:'iot',4:'mobile',5:'mod'})[n]||'lr'+n;
+for(let i=1;i<=10;i++){
+  if(sections[i]) web('lr'+i,'ЛР '+i+' · '+labNames[i],'labs',()=> 'index.html'+(i>=6&&i<=9?'?case='+v:'')+'#'+sections[i],i);
+  if(i>1){
+    web('report'+i,'Звіт · ЛР '+i,'report','report-studio.html?lab='+i,i);
+    web('defense'+i,'Кіберзахист · ЛР '+i,'shield','cyber-defense.html?lab='+i,i);
+  }
+}
+const byLab=(app,n)=>app+(n===1?'':n);
+function course(w){
+  w.pane.innerHTML='<div class="pad"><h2>Практикум ТБЗЗ</h2><p>Оберіть роботу, експеримент із кіберзахисту або звіт. Перевірте номер варіанта в самій програмі. Для ЛР 10 передбачено 30 варіантів.</p><div>'+
+    labNames.slice(1).map((name,i)=>{const n=i+1;return '<div class="labRow"><span class="number">'+pad(n)+'</span><b>'+name+'</b><div class="row"><button data-app="'+labID(n)+'">Відкрити</button><button data-app="'+byLab('defense',n)+'">Захист</button><button data-app="'+byLab('report',n)+'">Звіт</button></div></div>'}).join('')+
+    '</div><div class="row"><a href="./labs.html">До навчального кабінету</a><span class="gap"></span><a href="./illustrated-guide.pdf" target="_blank" rel="noopener">Практикум PDF ↗</a></div></div>';
+}
+
+
+const pinned=['terminal','files','scope','packets','ble','lte','radio','note','report'];
+function dock(){
+  const button=(id,k,name,attrs,cls='')=>'<button class="'+cls+'" title="'+esc(name)+'" aria-label="'+esc(name)+'" '+attrs+'>'+icon(k)+'</button>';
+  const items=[...new Set([...(compact()?['terminal','files','scope','labs','note']:pinned),...windows.keys()])];
+  $('dock').innerHTML=button('grid','grid','Усі програми','data-toggle="menu"')+'<span class="sep"></span>'+
+    items.map(id=>button(id,apps[id].ico,apps[id].name,'data-switch="'+id+'"',windows.has(id)?'run'+(active===id?' front':''):'')).join('')+
+    '<span class="sep"></span>'+button('desk','desk','Показати робочий стіл','data-toggle="desktop"');
+  put('active',apps[active]?.name||'Робочий стіл');
+  const current=$('dock').querySelector('.front');if(current)current.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function shortcuts(){
+  const ids=['files','labs','packets','radio','note','terminal'];
+  $('shortcuts').innerHTML=ids.map(id=>'<button class="shortcut" data-app="'+id+'">'+icon(apps[id].ico)+'<span>'+apps[id].name+'</span></button>').join('');
+}
+function programs(){
+  const q=$('find').value.trim().toLocaleLowerCase('uk');
+  let content='';
+  for(const [title,ids] of [...groups,...(q?[['Роботи',labNames.slice(1).map((_,i)=>labID(i+1))]]:[])]){
+    let matches=ids.map(id=>{
+      const a=apps[id],lab=title==='Роботи',label=lab?'ЛР '+a.lab+' · '+labNames[a.lab]:a.name;
+      if(![label,lab?'':a.tags,lab?'':a.id].join(' ').toLocaleLowerCase('uk').includes(q))return '';
+      return '<button data-app="'+id+'">'+icon(a.ico)+'<span>'+label+'</span></button>';
+    }).join('');
+    if(matches)content+='<div class="groupTitle">'+title+'</div><div class="appgrid">'+matches+'</div>';
+  }
+  $('results').innerHTML=content||'<p>Збігів немає. Спробуйте «BLE» або «ЛР 3».</p>';
+}
+function menu(open=$('launcher').hidden){
+  $('launcher').hidden=!open;$('menu').setAttribute('aria-expanded',String(open));
+  if(open){$('find').value='';programs();$('find').focus()}
+}
+$('menu').onclick=()=>menu();$('dismiss').onclick=()=>menu(false);
+$('find').oninput=programs;
+$('find').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click()};
+function place(w){
+  const W=$('stage').clientWidth,H=$('stage').clientHeight,full=compact()||w.max;
+  w.w=clip(w.w,Math.min(344,W),W);w.h=clip(w.h,Math.min(216,H),H);
+  w.x=clip(w.x,0,W-w.w);w.y=clip(w.y,0,H-w.h);
+  w.el.classList.toggle('max',full);
+  Object.assign(w.el.style,{left:(full?0:w.x)+'px',top:(full?0:w.y)+'px',width:(full?W:w.w)+'px',height:(full?H:w.h)+'px'});
+}
+function focusWin(w,focus=true){
+  if(!w)return;
+  w.el.hidden=false;w.el.style.zIndex=++z;
+  for(const a of windows.values())a.el.classList.toggle('live',a===w);
+  if(active!==w.id){active=w.id;dock()}
+  if(focus){if(w.focus)w.focus();else w.pane.focus({preventScroll:true})}
+}
+function hideAll(){
+  for(let w of windows.values())w.el.hidden=true;
+  active='';dock();
+}
+function nextWin(){
+  let top=[...windows.values()].filter(w=>!w.el.hidden).sort((a,b)=>+b.el.style.zIndex-+a.el.style.zIndex)[0];
+  if(top)focusWin(top);else{active='';dock()}
+}
+function removeWin(w,close){
+  if(close){
+    w.cleanup?.();w.el.remove();windows.delete(w.id);
+  }else w.el.hidden=true;
+  nextWin();dock();
+}
+function maximize(w){
+  if(compact())return;
+  w.max=!w.max;place(w);
+  const b=w.el.querySelector('.maximize'),text=w.max?'Відновити розмір':'Розгорнути';
+  b.innerHTML=svg(w.max?'restore':'max');b.title=text;b.setAttribute('aria-label',text);
+}
+function drag(e,w,resizing){
+  if(compact()||w.max||e.button!==0||e.target.closest('button'))return;
+  e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);
+  moving={w,resizing,x:e.clientX,y:e.clientY,l:w.x,t:w.y,width:w.w,height:w.h,ptr:e.pointerId};
+  document.body.classList.add('moving');
+}
+window.addEventListener('pointermove',e=>{
+  if(!moving||moving.ptr!==e.pointerId)return;
+  let {w,x,y,l,t,width,height,resizing}=moving;
+  if(resizing){w.w=Math.min(width+e.clientX-x,$('stage').clientWidth-l);w.h=Math.min(height+e.clientY-y,$('stage').clientHeight-t)}
+  else{w.x=l+e.clientX-x;w.y=t+e.clientY-y}
+  place(w);
+});
+function release(){moving=null;document.body.classList.remove('moving')}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,release);
+function winButton(cls,k,title){return '<button class="'+cls+'" title="'+title+'" aria-label="'+title+'">'+svg(k)+'</button>'}
+function launch(id){
+  const a=apps[id];if(!a){toast('Такої програми немає.');return}
+  menu(false);
+  let w=windows.get(id);
+  if(w){focusWin(w);return w}
+  const W=$('stage').clientWidth,H=$('stage').clientHeight,delta=windows.size%4;
+  const width=Math.min(a.width||Math.max(W*.88,900),W-18),height=Math.min(a.height||H-26,H-18);
+  const left=id==='terminal'?Math.max(120,Math.min(W*.15,(W-width)/2)):Math.max(10,(W-width)/2-22+delta*16);
+  const top=id==='terminal'?Math.max(20,(H-height)*.39):(H-height)/2+delta*7-10;
+  const el=document.createElement('section');el.className='window '+(id==='terminal'?'terminal':'');el.setAttribute('aria-label',a.name);
+  el.innerHTML='<div class="titlebar">'+icon(a.ico)+'<strong>'+a.name+'</strong><div class="winBtns">'+
+    (a.url?winButton('pop','out','Відкрити окремо'):'')+winButton('minimize','min','Згорнути')+winButton('maximize','max','Розгорнути')+winButton('close','close','Закрити')+
+    '</div></div><div class="pane"></div><div class="size" aria-hidden="true"></div>';
+  const pane=el.querySelector('.pane');pane.tabIndex=-1;
+  w={el,pane,id,x:left,y:top,w:width,h:height,max:false};
+  windows.set(id,w);$('windows').append(el);place(w);
+  el.addEventListener('pointerdown',()=>{if(active!==id) focusWin(w,false)},true);
+  el.addEventListener('focusin',()=>{if(active!==id)focusWin(w,false)});
+  const title=el.querySelector('.titlebar');
+  title.onpointerdown=e=>drag(e,w,false);
+  title.ondblclick=e=>{if(!e.target.closest('button'))maximize(w)};
+  el.querySelector('.size').onpointerdown=e=>drag(e,w,true);
+  el.querySelector('.minimize').onclick=()=>removeWin(w,false);
+  el.querySelector('.close').onclick=()=>removeWin(w,true);
+  el.querySelector('.maximize').onclick=()=>maximize(w);
+  if(a.url)embed(w,a);else a.run(w);
+  focusWin(w);
+  return w;
+}
+function switchWin(id){
+  if(active===id&&windows.has(id))removeWin(windows.get(id),false);
+  else launch(id);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-app],[data-switch],[data-toggle]');if(!b)return;
+  if(b.dataset.app)launch(b.dataset.app);
+  else if(b.dataset.switch)switchWin(b.dataset.switch);
+  else if(b.dataset.toggle==='menu')menu();
+  else {menu(false);if(active)hideAll();else{let back=[...windows.values()].sort((a,b)=>+b.el.style.zIndex-+a.el.style.zIndex)[0];if(back)focusWin(back)}}
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#launcher,#menu,[data-toggle=menu]'))menu(false)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+window.addEventListener('resize',()=>{for(const w of windows.values())place(w);dock()});
+window.addEventListener('blur',()=>{release();setTimeout(()=>{const f=document.activeElement;for(let w of windows.values())if(w.frame===f){menu(false);focusWin(w,false)}},0)});
+
+
+const fileExt=name=>name.toLowerCase().split('.').pop();
+const reportName=()=>'PHY_PC_v'+pad(v)+'.json';
+function documents(){
+  const list=new Map([['channel.csv',{text:data.csv,info:'Виміри за 60 с · варіант '+v,lab:1}],
+    ['notes.txt',{text:note,info:'Особисті нотатки · варіант '+v}],
+    ['readme.txt',{text:instructions(),info:'Як виконати вправу'}]]);
+  if(report)list.set(reportName(),{text:JSON.stringify(report,null,2),info:'Результат монітора · збережено',lab:1});
+  for(const [name,entry] of files)list.set(name,entry);
+  return list;
+}
+function saveFile(name){
+  const f=documents().get(name);if(!f)return;
+  const blob=new Blob([f.text],{type:({'json':'application/json','csv':'text/csv','txt':'text/plain'}[fileExt(name)]||'text/plain')+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function refreshFiles(){const w=windows.get('files');if(w)fileManager(w)}
+function appUrl(a){return new URL(typeof a.url==='function'?a.url():a.url,rootURL)}
+function knownLab(filename,fallback,raw){
+  if(fileExt(filename)==='json'){
+    try {let r=JSON.parse(raw);if(r.type==='TBZZ_report_draft'||r.origin==='imported')return 0;
+    if(Number.isInteger(r.lab)&&r.lab<=10&&r.lab>0)return r.lab;}catch{return 0}
+  }
+  const n=filename.match(/^(?:TBZZ_)?(?:CYBER_)?LR0?([1-9]|10)(?:_|\.|$)/i);
+  if(n)return +n[1];
+  const group=filename.match(/^(PHY|WLAN|IoT|MOB|TBZZ_analyzer)_/i);
+  return group?({phy:1,wlan:2,tbzz_analyzer:2,iot:3,mob:4})[group[1].toLowerCase()]:fallback;
+}
+async function copyGenerated(a,anchor){
+  const name=anchor.download;
+  if(!/^[\w.-]{1,140}\.(json|csv|txt)$/i.test(name)||!anchor.href.startsWith('blob:'+location.origin+'/')||a.id.startsWith('report'))return;
+  try{
+    const blob=await (await fetch(anchor.href)).blob();
+    if(blob.size>1048576)return;
+    const raw=await blob.text();
+    const lab=knownLab(name,a.lab,raw);
+    if(!lab||!raw)return;
+    if(files.get(name)?.text===raw)return;
+    if(files.size>=32){toast('Пам’ять сесії заповнена. Копію завантажено звичайним способом.');return}
+    let unique=name,n=1;
+    while(documents().has(unique))unique=name.replace(/(\.\w+)$/,'_'+(++n)+'$1');
+    files.set(unique,{text:raw,lab,info:a.name+' · до оновлення сторінки'});
+    refreshFiles();toast('У «Моїх файлах» є копія '+unique);
+  }catch{/* The original browser download remains available. */}
+}
+function embed(w,a){
+  const frame=document.createElement('iframe');w.frame=frame;
+  frame.title=a.name;
+  const url=appUrl(a);
+  frame.src=url.href;
+  w.el.querySelector('.pop').onclick=()=>window.open(url.href,'_blank','noopener');
+  frame.addEventListener('load',()=>{
+    let doc;
+    try{doc=frame.contentDocument;if(!doc||!doc.URL.startsWith(rootURL.href))return}catch{return}
+    frame.contentWindow.addEventListener('focus',()=>{if(!w.el.hidden&&windows.has(w.id))focusWin(w,false)});
+    doc.addEventListener('pointerdown',()=>{menu(false);if(active!==w.id)focusWin(w,false)},true);
+    doc.addEventListener('click',e=>{
+      const link=e.target.closest?.('a[href]');if(!link||e.defaultPrevented)return;
+      if(link.hasAttribute('download')){copyGenerated(a,link);return}
+      if(e.ctrlKey||e.metaKey||e.shiftKey||link.target==='_blank')return;
+      const u=new URL(link.href);
+      if(u.origin!==rootURL.origin||!u.href.startsWith(rootURL.href))return;
+      const path=u.pathname.slice(rootURL.pathname.length);
+      if(path==='desktop.html'){e.preventDefault();hideAll();return}
+      if(path==='labs.html'){e.preventDefault();launch('labs');return}
+      if(path==='report-studio.html'||path==='cyber-defense.html'){
+        const n=clip(parseInt(u.searchParams.get('lab'),10)||a.lab||1,1,10);
+        const target=byLab(path==='report-studio.html'?'report':'defense',n);
+        if(target!==w.id){e.preventDefault();launch(target)}
+        return;
+      }
+      if(path==='instruments.html'||path==='radio.html'){
+        const target=path==='instruments.html'?(u.searchParams.get('lab')==='4'?'lte':'ble'):(u.searchParams.get('lab')==='6'?'detector':'radio');
+        if(target!==w.id){e.preventDefault();launch(target)}
+        return;
+      }
+      const dest=Object.values(apps).find(b=>b.url&&appUrl(b).href===u.href);
+      if(dest&&dest.id!==w.id){e.preventDefault();launch(dest.id)}
+    },true);
+    if(w.pending){const f=w.pending;w.pending=null;sendSource(w,f)}
+  });
+  w.pane.append(frame);
+}
+function sendSource(w,f){
+  const doc=w.frame?.contentDocument,chooser=doc?.getElementById('files'),target=doc?.getElementById('lab');
+  if(!chooser||!target||+target.value!==f.lab){
+    toast('У редакторі виберіть ЛР '+f.lab+' і додайте файл через «Додати файли».');return;
+  }
+  try{
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([f.text],f.name,{type:fileExt(f.name)==='json'?'application/json':'text/plain'}));
+    chooser.files=transfer.files;
+    chooser.dispatchEvent(new Event('change',{bubbles:true}));
+    chooser.scrollIntoView({block:'center'});
+    toast('Передано до редактора ЛР '+f.lab+'. Перевірте повідомлення біля «Додати файли».');
+  }catch{toast('Завантажте файл на свій пристрій і виберіть його в редакторі звітів.')}
+}
+function toReport(name){
+  const f=documents().get(name);if(!f?.lab)return;
+  const w=launch(byLab('report',f.lab)),request={...f,name};
+  if(w.frame.contentDocument?.getElementById('files'))sendSource(w,request);
+  else w.pending=request;
+}
+function openDoc(name){
+  if(name==='channel.csv')launch('scope');
+  else if(name==='notes.txt')launch('note');
+  else if(name==='readme.txt')launch('help');
+  else{const w=launch('files');fileManager(w,name)}
+}
+function fileManager(w,preview=''){
+  const docs=documents(),selected=docs.get(preview);
+  const tools=name=>'<div class="fileActions">'+(docs.get(name).lab?'<button data-attach="'+esc(name)+'">До звіту ЛР '+docs.get(name).lab+'</button>':'')+
+    '<button data-down="'+esc(name)+'" aria-label="Завантажити '+esc(name)+'" title="Завантажити на свій пристрій"><i>'+svg('download')+'</i>Зберегти</button></div>';
+  if(selected){
+    w.pane.innerHTML='<div class="pad"><div class="toolbar"><button data-back>← Назад</button><strong>'+esc(preview)+'</strong></div>'+
+      tools(preview)+'<pre class="preview"></pre></div>';
+    w.pane.querySelector('pre').textContent=selected.text.slice(0,30000)+(selected.text.length>30000?'\n… Для повного перегляду завантажте файл.':'');
+  }else{
+    let html='<div class="pad"><div class="row"><h2>Мої файли</h2><span class="gap"></span><small>Варіант '+v+' · /home/student</small></div><div>';
+    for(const [name,f] of docs){
+      html+='<div class="file">'+icon(name==='notes.txt'?'note':name==='channel.csv'?'scope':name==='readme.txt'?'help':'report')+
+      '<button class="item" data-open="'+esc(name)+'">'+esc(name)+'<small>'+esc(f.info)+'</small></button>'+tools(name)+'</div>';
+    }
+    w.pane.innerHTML=html+'</div><small>«Зберегти» завантажує файл на ваш пристрій. Копії експортів BLE, LTE й частини інших приладів доступні до оновлення сторінки. Звичайні завантаження залишаються у браузері.</small></div>';
+  }
+  w.pane.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const a=b.dataset;
+    if(a.open)openDoc(a.open);
+    if(a.down)saveFile(a.down);
+    if(a.attach)toReport(a.attach);
+    if('back' in a)fileManager(w);
+  };
+}
+function notepad(w){
+  w.pane.innerHTML='<div class="notesPane"><div class="toolbar"><b>notes.txt</b><span class="gap"></span><small>Варіант '+v+'</small></div>'+
+    '<textarea aria-label="Нотатки" placeholder="Порівняйте виміри, запишіть спостереження та висновок…" maxlength="18000"></textarea>'+
+    '<div class="toolbar"><small></small><span class="gap"></span><button>Завантажити TXT</button></div></div>';
+  const field=w.pane.querySelector('textarea'),status=w.pane.querySelector('.toolbar:last-child small');
+  const update=()=>status.textContent=storageOK?'Локально · '+note.length+' симв.':'Завантажте текст перед виходом';
+  field.value=note;update();
+  field.oninput=()=>{note=field.value;safeSave();update()};
+  w.pane.querySelector('button').onclick=()=>saveFile('notes.txt');
+  w.focus=()=>field.focus();
+}
+
+
+function instructions(){
+  return 'Варіант '+v+'. Відкрийте channel.csv у моніторі каналу.\n'+
+    'Знайдіть найдовшу серію, у якій SNR < '+data.limit+' дБ. Вкажіть початок, тривалість та причину. Порівняйте сигнал і шум з першими чотирма секундами.\n'+
+    'Кожен рядок відповідає одній секунді. SNR у дБ дорівнює різниці рівнів сигналу та шуму в дБм.\n'+
+    'Після самоперевірки збережіть результат, відкрийте «Мої файли» та передайте JSON до звіту ЛР 1. Вправа доповнює основну роботу.';
+}
+function manual(w){
+  w.pane.innerHTML='<div class="pad help"><h2>Як працювати за віртуальним комп’ютером</h2>'+
+    '<section><h3>1. Запустіть програму</h3><p>Натисніть піктограму один раз. У меню «Програми» є всі інструменти. Відкрийте «Лабораторні роботи», щоб обрати одну з десяти ЛР. Перевірте варіант усередині кожної програми.</p><div class="row"><button data-app="labs">Роботи</button><button data-app="terminal">Термінал</button></div></section>'+
+    '<section><h3>2. Спробуйте вправу з каналом</h3><p>'+esc(instructions())+'</p><p>У терміналі введіть <code>head channel.csv</code>, <code>stats</code> або <code>plot</code>. Для переліку команд введіть <code>help</code>.</p><div><button data-app="scope" class="primary">До вправи</button></div></section>'+
+    '<section><h3>3. Упорядкуйте вікна</h3><p>Перетягуйте вікно за заголовок, змінюйте розмір за правий нижній кут. Подвійне натискання на заголовок розгортає вікно. На вузькому екрані вікна займають увесь стіл. Панель унизу перемикає й згортає програми.</p></section>'+
+    '<section><h3>4. Збережіть роботу</h3><p>Нотатки та чернетка вправи залишаються в цьому браузері, якщо сховище доступне. Для іншого комп’ютера завантажте файли. У редакторі звітів можна додати JSON, CSV або TXT із завантажень. Звіт у ВНС подайте самостійно.</p>'+
+    '<div class="row"><button data-app="files">Мої файли</button><button data-app="report">Звіти</button></div></section>'+
+    '<section><h3>Межі симуляції</h3><p>Це браузерний навчальний стіл. Термінал розуміє тільки перелічені навчальні команди, працює з віртуальними файлами й не має доступу до командної оболонки пристрою, радіоефіру чи мереж. На спільному комп’ютері не записуйте особистих даних.</p></section></div>';
+}
+const cmdList=['help','ls','pwd','whoami','date','variant','clear','history','head','cat','stats','snr','plot','open','apps','lab','report'];
+function run(line){
+  const [name,...args]=line.trim().split(/\s+/),op=name.toLowerCase(),arg=args.join(' '),docs=documents();
+  if(!cmdList.includes(op))return 'Невідома навчальна команда. Введіть help.';
+  if(op==='help')return [
+    'ls                      перелік файлів',
+    'head channel.csv        перші рядки CSV',
+    'cat notes.txt           вміст файлу',
+    'stats [channel.csv]     статистика SNR',
+    'snr [поріг]             інтервали SNR нижче порога',
+    'plot                    монітор каналу',
+    'apps                    перелік програм',
+    'open ble                запустити програму',
+    'open channel.csv        відкрити файл',
+    'lab 3  /  report 3      робота чи звіт (1–10)',
+    'variant, pwd, whoami, date, history, clear',
+    '↑ ↓  історія команд · Tab  доповнення'].join('\n');
+  if(op==='whoami')return 'student';
+  if(op==='pwd')return '/home/student';
+  if(op==='ls')return [...docs.keys()].join('   ');
+  if(op==='date')return new Date().toLocaleString('uk-UA');
+  if(op==='variant')return 'Варіант '+v+' · поріг SNR '+data.limit+' дБ. Зміна у верхній панелі.';
+  if(op==='head'||op==='cat'){
+    const f=docs.get(arg);if(!f)return 'Вкажіть назву файлу з переліку ls.';
+    return (op==='head'?f.text.split('\n').slice(0,7).join('\n'):f.text.slice(0,16000)+(f.text.length>16000?'\n… Повний файл у «Моїх файлах».':''))||'Файл порожній.';
+  }
+  if(op==='stats'){
+    if(arg&&arg!=='channel.csv')return 'Приклад: stats channel.csv';
+    const r=C.stats(data);return 'channel.csv · 60 вимірів · крок 1 с\nSNR, дБ   мін. '+r.min+'   середнє '+r.mean+'   макс. '+r.max+'\nПоріг варіанта '+data.limit+' дБ. Введіть snr або plot.';
+  }
+  if(op==='snr'){
+    const limit=arg?Number(arg):data.limit;
+    if(!Number.isInteger(limit)||limit<0||limit>40)return 'Діапазон порога 0–40 дБ. Приклад: snr 12';
+    const rows=C.intervals(data.trace,limit);
+    return 'SNR < '+limit+' дБ · секунди включно\n'+(rows.map(b=>'  '+pad(b.start)+'–'+pad(b.start+b.duration-1)+' с   '+b.duration+' с').join('\n')||'Таких інтервалів немає.')+'\nДля порівняння сигналу та шуму введіть plot.';
+  }
+  if(op==='apps')return groups.flatMap(g=>g[1]).map(k=>k.padEnd(11)+' '+apps[k].name).join('\n');
+  if(op==='open'&&docs.has(arg)){openDoc(arg);return 'Відкрито '+arg}
+  let id;
+  if(op==='plot')id='scope';
+  else if(op==='lab'||op==='report'){
+    if(!/^([1-9]|10)$/.test(arg))return 'Вкажіть номер роботи від 1 до 10.';
+    id=op==='lab'?labID(+arg):byLab('report',+arg);
+  }else if(op==='open'&&Object.hasOwn(apps,arg))id=arg;
+  if(id){launch(id);return 'Відкрито · '+apps[id].name}
+  return 'Використайте apps або ls, потім open і назву.';
+}
+function terminal(w){
+  const prompt='<span class="prompt">student@tbzz:~$</span>';
+  w.pane.innerHTML='<div class="shell"><div class="transcript" role="log" aria-live="polite"></div>'+
+    '<form class="command">'+prompt+'<input aria-label="Команда" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="250" placeholder="Введіть команду…"></form></div>'+
+    '<div class="tips">'+['ls','head channel.csv','stats','plot','help'].map(k=>'<button data-cmd="'+k+'">'+k+'</button>').join('')+'<button data-app="scope">До вправи ↗</button></div>';
+  const field=w.pane.querySelector('input'),out=w.pane.querySelector('.transcript'),shell=w.pane.querySelector('.shell');
+  let history=[],idx=0;
+  function line(txt,style=''){
+    const div=document.createElement('div');div.className='output '+style;div.textContent=txt;
+    out.append(div);if(out.children.length>90)out.firstChild.remove();
+  }
+  function intro(){
+    out.replaceChildren();history=[];idx=0;
+    line('ТБЗЗ  /  Навчальний термінал    ·    Варіант '+pad(v),'intro');
+    line('Визначте, коли погіршився радіозв’язок.\nФайл channel.csv  ·  60 с  ·  поріг SNR '+data.limit+' дБ');
+    line('head channel.csv   переглянути виміри\nstats              обчислити показники\nplot               відкрити графік\nhelp               усі команди','mint');
+  }
+  function execute(input){
+    const cmd=input.trim();field.value='';if(!cmd)return;
+    history.push(cmd);history=history.slice(-75);idx=history.length;
+    if(cmd==='clear'){out.replaceChildren();field.focus();return}
+    const div=document.createElement('div');div.innerHTML=prompt;div.append(' '+cmd);out.append(div);
+    line(cmd==='history'?history.map((x,i)=>i+1+'  '+x).join('\n'):run(cmd));
+    shell.scrollTop=shell.scrollHeight;if(active===w.id)field.focus();
+  }
+  field.onkeydown=e=>{
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      e.preventDefault();idx=clip(idx+(e.key==='ArrowUp'?-1:1),0,history.length);field.value=history[idx]||'';
+    }else if(e.key==='Tab'&&!e.shiftKey&&field.value.trim()){
+      const split=field.value.split(' '),stem=split.pop();
+      const options=(!split.length?cmdList:[...documents().keys(),...(split[0]==='open'?Object.keys(apps):[])]).filter(w=>w.startsWith(stem));
+      if(options.length===1&&options[0]!==stem){e.preventDefault();field.value=[...split,options[0]].join(' ')}
+    }
+  };
+  field.form.onsubmit=e=>{e.preventDefault();execute(field.value)};
+  w.pane.querySelector('.tips').onclick=e=>{if(e.target.dataset.cmd)execute(e.target.dataset.cmd)};
+  shell.onclick=()=>{if(!window.getSelection().toString())field.focus()};
+  intro();w.focus=()=>field.focus({preventScroll:true});w.variant=intro;
+}
+
+
+function monitor(w){
+  w.cleanup?.();w.pane.innerHTML='<div class="pad"><div class="row"><h2>Якість радіоканалу</h2><span class="gap"></span><small>Варіант '+v+' · channel.csv</small><button id="getCSV">Зберегти CSV</button></div>'+
+    '<p>Знайдіть найдовший інтервал, коли SNR нижче <b>'+data.limit+' дБ</b>. Кожен відлік триває 1 с. Порівняйте рівні сигналу та шуму з першими чотирма відліками.</p>'+
+    '<div class="graph"><div class="toolbar"><b class="mint">SNR, дБ</b><span class="gap"></span><label>Поріг, дБ <input id="threshold" type="number" min="0" max="40" step="1" value="'+data.limit+'" style="width:70px;padding:5px"></label>'+
+    '<button id="defaultLevel" class="quiet">Початковий</button></div><div id="curve"></div>'+
+    '<input id="position" type="range" min="0" max="59" value="0" aria-label="Секунда спостереження">'+
+    '<div class="detail" id="inspect"></div></div>'+
+    '<div class="metrics" id="metrics"></div>'+
+    '<form class="answer" id="solution"><h3>Ваш висновок для порога '+data.limit+' дБ</h3><p>У терміналі команда <code>snr</code> показує межі інтервалів. Щоб перевірити причину зміни, пересуньте повзунок на графіку.</p>'+
+    '<div><label>Початок, с<input id="start" inputmode="numeric" type="number" min="0" max="59" required></label><label>Тривалість, с<input id="duration" type="number" inputmode="numeric" min="1" max="60" required></label>'+
+    '<label>Основна причина<select id="cause" required><option value="">Оберіть причину</option><option value="0">Ослаблення сигналу</option><option value="1">Зростання рівня шуму</option></select></label></div>'+
+    '<textarea id="explanation" rows="2" aria-label="Обґрунтування" placeholder="Поясніть рішення на основі двох вимірів. Що ще варто перевірити?" maxlength="2400"></textarea>'+
+    '<div class="row"><button class="primary" type="submit">Перевірити й зберегти</button><button type="button" id="send">До звіту ЛР 1</button><button type="button" id="saveResult">Завантажити JSON</button></div><p role="status" id="feedback" class="msg"></p></form>'+
+    '<details><summary>Як читати дані</summary><p>Відношення сигнал/шум (SNR) у дБ обчислюємо як різницю рівнів сигналу й шуму в дБм. За сталої потужності сигналу зростання шуму знижує SNR. Штрихова лінія показує поріг. Помаранчеві ділянки позначають відліки строго нижче за нього. Наприклад, відліки 7, 8 і 9 утворюють інтервал тривалістю 3 с. Цей дослід використовує спрощену модель і не встановлює наміру чи джерела завади.</p></details></div>';
+  const threshold=$('threshold'),position=$('position'),trace=data.trace,feedback=$('feedback');
+  let angle,offset;
+  function pointer(){
+    const t=+position.value,r=trace[t];
+    $('cursorLine').setAttribute('transform','translate('+angle(t)+' 0)');
+    put('inspect',t+' с   ·   Сигнал '+r.signal+' дБм   ·   Шум '+r.noise+' дБм   ·   SNR '+r.snr+' дБ');
+    position.setAttribute('aria-valuetext',$('inspect').textContent);
+  }
+  function graph(){
+    const width=Math.max(245,Math.floor($('curve').clientWidth)),right=width-12,delta=(right-32)/59;
+    const limit=threshold.value!==''&&threshold.validity.valid?+threshold.value:data.limit;
+    const height=width<430?212:239,X=j=>32+j*delta,Y=r=>126-r*2.8,P=r=>height-26-(r+100)*(height-175)/51;
+    const text=(x,y,t,a='end',clr='#afc2de')=>'<text x="'+x+'" y="'+y+'" fill="'+clr+'" text-anchor="'+a+'">'+t+'</text>';
+    const strip=(y,c,dashed=false)=>'<path d="M32 '+y+' H'+right+'" stroke="'+c+'" '+(dashed?'stroke-dasharray="5 3"':'')+'/>';
+    const series=(f,color)=>'<polyline fill="none" stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" points="'+trace.map((r,i)=>X(i)+','+f(r)).join(' ')+'"/>';
+    angle=X;offset=delta;
+    const spans=C.intervals(trace,limit);
+    let g='';
+    for(const a of spans)g+='<rect x="'+(X(a.start)-delta/2)+'" y="10" width="'+(delta*a.duration)+'" height="'+(height-31)+'" fill="#ffac5b" opacity=".125"/>';
+    for(const n of [0,10,20,30,40])g+=strip(Y(n),'#273e57')+text(24,Y(n)+4,n);
+    g+=strip(Y(limit),'#ffc06f',true)+series(r=>Y(r.snr),'#6ce9d5');
+    g+=text(30,144,'Сигнал, дБм','start','#a2b9ff')+text(right,144,'Шум, дБм','end','#ffca87');
+    for(const n of [-60,-90])g+=strip(P(n),'#243651')+text(26,P(n)+3,n);
+    g+=series(r=>P(r.signal),'#a2b9ff')+series(r=>P(r.noise),'#ffca87');
+    for(let t of (width<440?[0,15,30,45,59]:[0,10,20,30,40,50,59]))g+=text(X(t),height-4,t,'middle');
+    g+=text(23,height-4,'с')+'<g id="cursorLine"><path d="M0 6 V'+(height-20)+'" stroke="white" stroke-width="1.2"/><path d="M-4 5h8L0 10Z" fill="white"/></g>';
+    $('curve').innerHTML='<svg role="img" aria-label="Сигнал, шум і SNR протягом 60 секунд" viewBox="0 0 '+width+' '+height+'">'+g+'</svg>';pointer();
+    $('metrics').innerHTML=[[limit+' дБ','Поріг графіка'],[spans.length,'Інтервалів'],[spans.reduce((sum,a)=>sum+a.duration,0)+' с','Разом нижче порога']].map(([n,label])=>'<div><strong>'+n+'</strong>'+label+'</div>').join('');
+  }
+  $('curve').onclick=e=>{position.value=clip(Math.round((e.clientX-$('curve').getBoundingClientRect().left-32)/offset),0,59);pointer()};
+  position.oninput=pointer;threshold.oninput=graph;threshold.onchange=()=>{if(!threshold.value||!threshold.validity.valid){threshold.value=data.limit;graph()}};
+  $('defaultLevel').onclick=()=>{threshold.value=data.limit;graph()};
+  $('getCSV').onclick=()=>saveFile('channel.csv');
+  for(const k of ['start','duration','cause'])$(k).value=answer[k]??'';
+  $('explanation').value=answer.note||'';
+  function buttons(ok){$('send').disabled=$('saveResult').disabled=!ok}
+  buttons(!!report&&C.correct(data,answer)&&report.conclusion===answer.note);
+  if(!$('send').disabled){feedback.classList.add('complete');feedback.textContent='Ваш результат збережено в «Моїх файлах».'}
+  function update(){
+    answer={start:$('start').value,duration:$('duration').value,cause:$('cause').value,note:$('explanation').value};
+    buttons(false);feedback.textContent=report?'Після змін перевірте відповідь повторно. Збережений файл містить попередній результат.':'';
+    feedback.classList.remove('complete');safeSave();
+  }
+  $('solution').oninput=update;
+  $('solution').onsubmit=e=>{
+    e.preventDefault();update();
+    const b=C.problem(data);
+    if(!C.correct(data,answer)){
+      feedback.textContent=+answer.start!==b.start?'Перевірте першу секунду найдовшого інтервалу нижче '+data.limit+' дБ.':
+        +answer.duration!==b.duration?'Урахуйте обидві межі інтервалу. Кожен відлік триває одну секунду.':'Зіставте зміну сигналу та шуму з першими 4 секундами.';
+      return;
+    }
+    report=C.makeReport(data,answer);safeSave();buttons(true);refreshFiles();task();
+    feedback.classList.add('complete');
+    feedback.textContent='Правильно. У цьому інтервалі сигнал змінився на '+(-b.loss).toFixed(1)+' дБ, шум на '+b.rise.toFixed(1)+' дБ порівняно з першими чотирма секундами. Файл '+reportName()+' є у «Моїх файлах».';
+    toast('Перевірено · '+reportName()+' створено');
+  };
+  $('send').onclick=()=>toReport(reportName());$('saveResult').onclick=()=>saveFile(reportName());
+  graph();const observer=new ResizeObserver(()=>{if($('curve')&&!w.el.hidden)graph()});observer.observe(w.pane);w.cleanup=()=>observer.disconnect();
+}
+function task(){
+  const points=data.trace.map((r,i)=>(i*4.2)+','+(38-r.snr*1.13)).join(' ');
+  $('task').innerHTML='<span class="taskcap">'+(report?'✓ Результат збережено':'Стартова вправа  ·  ЛР 01')+'</span><strong>Якість радіоканалу</strong>'+
+    '<svg class="spark" viewBox="0 0 248 41" aria-hidden="true" preserveAspectRatio="none"><path d="M0 '+(38-data.limit*1.13)+'H248" stroke="#ffc77c" stroke-dasharray="4 4" opacity=".85"/><polyline points="'+points+'" fill="none" stroke="#74efdb" stroke-width="1.8" stroke-linejoin="round"/></svg>'+
+    '<span class="info">Коли SNR опускається нижче '+data.limit+' дБ і що змінюється в цей час?</span><span class="row" style="margin-top:10px">Відкрити монітор <i>'+svg('next')+'</i></span>';
+}
+function setVariant(n){
+  v=n;data=C.create(v);store('v',v);
+  if(params.has('v'))try{params.set('v',v);history.replaceState(null,'','?'+params.toString())}catch{}
+  let draft=read('work.'+v,{})||{};
+  note=typeof draft.note==='string'?draft.note.slice(0,18000):'';
+  answer=draft.answer&&typeof draft.answer==='object'?draft.answer:{};
+  report=draft.report?.type==='TBZZ_PC_channel'&&draft.report.variant===v?draft.report:null;
+  put('variant','Варіант '+pad(v));task();
+  for(let w of windows.values()){
+    if(w.id==='terminal')w.variant();
+    else if(['note','files','scope','help'].includes(w.id))apps[w.id].run(w);
+  }
+  if(!storageOK)toast('Чернетки доступні тільки на час роботи. Завантажте результати перед виходом.');
+}
+$('variant').onclick=()=>{$('number').value=v;$('chooser').showModal();$('number').select()};
+$('cancel').onclick=()=>$('chooser').close();
+$('variants').onsubmit=e=>{
+  e.preventDefault();const x=+$('number').value;if(!C.valid(x))return;
+  $('chooser').close();if(x===v)return;
+  setVariant(x);toast('Варіант '+v+' · відкриті прилади зберегли попередні налаштування.');
+};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Повноекранний режим недоступний у цьому браузері.')}};
+if(!document.fullscreenEnabled)$('full').hidden=true;
+document.addEventListener('fullscreenchange',()=>{const t=document.fullscreenElement?'Вийти з повноекранного режиму':'На весь екран';$('full').title=t;$('full').setAttribute('aria-label',t)});
+function clock(){const d=new Date();put('clock',pad(d.getHours())+':'+pad(d.getMinutes()));$('clock').title=d.toLocaleDateString('uk-UA',{dateStyle:'full'})}
+clock();setInterval(clock,10000);
+shortcuts();dock();setVariant(v);
+const start=params.get('app');
+if(start&&Object.hasOwn(apps,start))launch(start);
+else if(!compact()&&$('stage').clientWidth>950)launch('terminal');
+})();
+
+</script></body></html>
