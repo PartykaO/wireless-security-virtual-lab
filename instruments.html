@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Віртуальні прилади · ТБЗЗ</title>
+<link rel="stylesheet" href="./design-system.css?v=1.1" media="screen">
+<style>
+/* Reuse the course header and palette. Keep the instrument usable offline. */
+:root{color-scheme:dark;--bg:#0c1220;--text:#f1f5ff;--muted:#adbad0;--accent:#a9b8ff;--line:#303d55;--cyan:#7edbdc;--gold:#ffd18c;--panel:#151e30;--surface:#1b263b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);margin:0;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,footer,.ws-top-inner{max-width:1260px;margin:auto;padding-inline:clamp(14px,3vw,34px)}
+.ws-top-inner,.ws-brand,.ws-links,.row,#legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ws-top-inner{padding-block:12px;justify-content:space-between}.ws-brand svg{width:35px}.ws-brand small{display:block}
+.ws-brand,.ws-links a{text-decoration:none}.ws-links a{padding:7px 9px}
+a{color:var(--cyan);text-underline-offset:3px}button,textarea,input{font:inherit;accent-color:var(--cyan)}
+button,textarea,input[type=number]{background:#101928;color:inherit;border:1px solid #455773;border-radius:9px;padding:9px 12px}
+button{cursor:pointer;font-weight:650;min-height:39px}button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--accent);color:#101928;font-weight:750}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:10px;z-index:3;background:var(--bg);padding:12px}
+.ws-kicker,.tag{letter-spacing:.09em;color:var(--accent);font-size:12px;font-weight:700;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3vw,39px);letter-spacing:-.035em;line-height:1.18;margin-top:6px}
+h2{font-size:20px}h3{font-size:15px}
+.intro,.split{justify-content:space-between}.intro{padding-top:24px;gap:16px}
+#pick{font-size:14px;font-weight:600}#variant{width:74px}#saved{font-weight:400;font-size:12px;margin-top:4px}
+.muted,.tip,footer{color:var(--muted)}#brief{color:#cbd8ed;margin:10px 0 18px;font-size:16px;max-width:100ch}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,340px);gap:16px;align-items:stretch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0;margin:0;padding:clamp(14px,2vw,22px)}
+.monitor{background:#111c30}.monitor h2{font-size:18px}
+#readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+#readings div{padding:2px 0 2px 13px;border-left:2px solid #3b526c;font-size:13px;color:#c1cee4}
+#readings strong{display:block;font-size:clamp(19px,2vw,25px);font-weight:650;letter-spacing:-.025em;color:var(--text)}
+#readings div:first-child{border-color:var(--cyan)}
+#readings div:first-child strong{color:var(--cyan)}
+.graph{width:100%;margin:10px 0 0;cursor:crosshair}#graph svg{display:block;width:100%;height:auto;font:12px system-ui,sans-serif}
+#legend{color:#c5d2e4;gap:4px 16px;font-size:13px}#legend span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:16px;display:inline-block;border-top:3px solid}
+.time{display:flex;align-items:center;gap:12px;padding:10px 0 12px}.time button{padding:4px 8px;min-height:34px;min-width:36px;color:var(--cyan);font-size:14px}
+#cursor{width:100%;min-width:0;cursor:pointer;height:26px;accent-color:var(--cyan)}#time{white-space:nowrap;font-weight:650;font-size:14px}
+.inspector{background:#0c1627;padding:13px 15px;border:1px solid #293d56;border-radius:11px;font-size:14px}
+#quality{font-size:13px;color:var(--cyan)}#inspect{margin-top:7px}
+.values{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:4px 12px;align-items:center;font-size:13px}
+.values span,.values b{overflow-wrap:anywhere}.values span{color:#b8c8df}.values b{font-weight:600;font-family:ui-monospace,Consolas,monospace}
+.values .dim{color:#97a6be}.metrics{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:650;margin:4px 0 6px}.metrics+p{color:#cedaf0}
+.setup{display:flex;flex-direction:column}
+.smallBtn{min-height:32px;font-size:13px;padding:5px 8px}
+label{cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--cyan);margin:0}
+.switch,#redact label{display:flex;align-items:center;gap:10px;padding:5px 0}
+.switch{padding:14px 0;border-bottom:1px solid var(--line);font-weight:600}
+fieldset{border:0;margin:14px 0 0;padding:0;min-width:0}legend{padding:0 0 6px;color:#c1cee5;font-size:14px;font-weight:650}
+.choices{display:flex;gap:4px}.choices label{position:relative;flex:1}
+.choices input{width:100%;height:100%;position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.choices span{display:block;font-size:14px;font-weight:640;color:#d8e3f7;border:1px solid #42516b;padding:7px 2px;text-align:center;border-radius:8px}
+.choices :checked+span{background:#263f53;color:#9bf6ee;border-color:#71ccd3}
+.choices :focus-visible+span{outline:2px solid white;outline-offset:2px}
+.tip,#limits{font-size:14px;margin-top:12px}#limits{color:#dce6fb}
+.add{margin-top:auto;padding-top:14px}#diagnosis{border-left:2px solid var(--gold);padding:4px 0 4px 11px;color:#ffe0ac;font-size:14px}
+#diagnosis.ok{border-color:var(--cyan);color:var(--cyan)}
+#record{width:100%;margin-top:15px;min-height:44px}#status{font-size:13px;color:var(--cyan);min-height:1.5em;margin-top:6px}
+.task,#journal{margin:16px 0}#steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;gap:16px;margin:16px 0;list-style:none;font-size:14px}
+#steps li{display:flex;gap:10px;align-items:flex-start;color:#d5e0f2}#steps b{display:grid;place-items:center;min-width:25px;height:25px;border-radius:50%;background:#273650;color:#c6d3ed}
+#steps .done b{background:var(--cyan);color:var(--bg)}
+details{color:#c5d0e3;border-top:1px solid var(--line);padding-top:11px;font-size:14px}summary{color:var(--cyan);cursor:pointer;font-weight:650}details p{margin:11px 0;max-width:105ch}
+.scroll{overflow:auto}table{border-collapse:collapse;font-size:14px;white-space:nowrap;width:100%;margin:12px 0}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:7px 9px}th{color:#b9c9e3}tr.current{background:#213649}
+td:last-child{text-align:right}td button{color:var(--cyan)}td button+button{margin-left:6px;color:var(--muted)}
+#empty,.question{display:block;margin:14px 0;font-size:14px}.question{font-weight:650}
+textarea{width:100%;resize:vertical;font-size:15px}textarea::placeholder{color:#9daec6}
+.reports{margin:12px 0;gap:10px 22px}footer{padding-block:10px 26px;font-size:13px}
+@media(max-width:900px){.bench{grid-template-columns:1fr}#steps{grid-template-columns:1fr}#redact{display:flex;gap:4px 14px;flex-wrap:wrap}}
+@media(max-width:540px){.ws-links{gap:1px}.ws-links a{font-size:12px;padding:7px 5px}.intro{gap:12px;padding-top:18px}#readings div{padding:0 0 0 5px;font-size:12px}#readings{gap:5px}.panel{padding:12px}#brief{font-size:14px}#legend{font-size:12px}.values{font-size:12px;gap:6px 4px;grid-template-columns:1fr 1fr 1fr}.inspector{padding:10px}.row{gap:6px}.time{gap:7px}.tag{font-size:11px}#redact{display:block}.reports>a{font-size:14px}}
+@media print{body{color-scheme:light}body,.panel,.inspector{background:white!important;color:black!important}*{color:black!important}nav,form,.time,.add,button,.reports,.tip,.skip,.ws-top{display:none!important}.bench{display:block}.panel{break-inside:avoid}.graph{print-color-adjust:exact;background:#111c30}.setup{display:none}table{white-space:normal;font-size:10px}td,th{padding:3px}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#bench">До приладу</a>
+<div class="ws-top"><div class="ws-top-inner"><a class="ws-brand" href="./labs.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Лабораторія бездротової безпеки<small>Львівська політехніка · ТБЗЗ</small></span></a>
+<nav class="ws-links" aria-label="Навігація">
+<a href="./labs.html">Каталог</a><a href="?lab=3" id="link3">Сканер BLE</a><a href="?lab=4" id="link4">Хендовер LTE</a><a href="./report-studio.html" id="reportTop">Звіти ↗</a>
+</nav></div></div>
+<main>
+<noscript>Щоб працювати на стенді, увімкніть JavaScript у браузері.</noscript>
+<div class="intro row">
+  <div><div class="ws-kicker" id="kicker"></div><h1 id="heading"></h1></div>
+  <form id="pick">
+    <div class="row"><label for="variant">Варіант <span class="muted">1–99</span></label>
+    <input id="variant" type="number" required min="1" max="99" step="1" value="1">
+    <button type="submit">Відкрити</button></div>
+    <div id="saved" class="muted"></div>
+  </form>
+</div>
+<p id="brief"></p>
+<div class="bench" id="bench">
+ <section class="panel monitor">
+  <div class="row split"><h2 id="screenTitle"></h2><span class="tag" id="device"></span></div>
+  <div id="readings"></div>
+  <div class="graph" id="graph"></div>
+  <div id="legend"></div>
+  <div class="time">
+    <button id="play" aria-label="Відтворити" title="Відтворити">▶</button>
+    <input id="cursor" type="range" aria-label="Момент спостереження" min="0" step="1" value="0" max="11">
+    <output id="time" for="cursor"></output>
+  </div>
+  <div class="inspector">
+   <div class="row split"><h3 id="frame"></h3><span id="quality"></span></div>
+   <div id="inspect"></div>
+  </div>
+ </section>
+ <aside class="panel setup">
+  <div class="row split"><h2>Налаштування</h2><button id="reset" class="smallBtn" title="Відновити початкові параметри, зберігши журнал">Початкові</button></div>
+  <div id="bleSettings" hidden>
+   <label class="switch"><input type="checkbox" id="rotate">Змінювати адресу кожні 4 с</label>
+   <fieldset><legend>Інтервал оголошень, мс</legend>
+   <div class="choices" id="period"></div></fieldset>
+   <fieldset><legend>Вилучити з оголошення</legend>
+    <div id="redact"></div>
+   </fieldset>
+   <p class="tip">Два датчики однієї серії мають спільні поля. На цьому стенді різні значення в трьох полях даних позначають інвентарні коди. Залиште тільки спільні поля.</p>
+  </div>
+  <div id="lteSettings" hidden>
+   <label class="switch"><input type="checkbox" id="check">Лише дозволені стільники</label>
+   <fieldset><legend>Запас рівня сигналу, дБ</legend>
+   <div class="choices" id="margin"></div></fieldset>
+   <fieldset><legend>Послідовних відліків</legend>
+   <div class="choices" id="count"></div></fieldset>
+   <p class="tip">Зміна стільника можлива, коли перевага одного й того ж сусіда перевищує запас протягом заданої кількості відліків поспіль. Крок становить 1 с.</p>
+   <p id="limits"></p>
+  </div>
+  <div class="add">
+    <div id="diagnosis"></div>
+    <button id="record" class="primary">+ Додати дослід</button>
+    <p class="msg" id="status" role="status"></p>
+  </div>
+ </aside>
+</div>
+<section class="panel task">
+ <div class="row split"><h2>Завдання</h2><span class="tag" id="total"></span></div>
+ <ol id="steps"></ol>
+ <details id="guide"><summary>Як працює модель і що означають показники</summary>
+  <div id="explain3" hidden>
+   <p>BLE (Bluetooth Low Energy) дає змогу пристроям надсилати короткі оголошення. Тут ви налаштовуєте датчик А та бачите, які його повідомлення приймає віртуальний сканер. Для датчика Б наведено окремий контрольний запис із початковими налаштуваннями.</p>
+   <p>Кожен стовпчик відповідає чотирьом секундам. Висота показує кількість прийнятих оголошень. Щоб перевірити окреме вікно, виберіть його на графіку або пересуньте повзунок. У таблиці наведені декодовані поля. Адреси умовні. Спільні значення визначають серію, різні значення даних містять постійний код приладу.</p>
+   <p>Модель перевіряє рівень сигналу в моменти надсилання. Повідомлення враховується, якщо рівень не нижчий за чутливість сканера. Вікно зараховується, коли отримано хоча б одне оголошення. Довший інтервал зменшує кількість спроб за 48 с. Енергоспоживання, випадкові затримки, фізичні канали й робота ключів у цій вправі не моделюються.</p>
+   <p>Навіть за зміни адреси постійний код у даних може залишати пристрій упізнаваним. Вилучення цих кодів усуває лише перевірені в моделі ознаки. Воно не гарантує анонімності.</p>
+   <a href="https://www.bluetooth.com/de/download/bluetooth-security-and-privacy-best-practices-guide/#page=49" target="_blank" rel="noopener">Bluetooth SIG · Security and Privacy Best Practices Guide, § 4.17 ↗</a>
+  </div>
+  <div id="explain4" hidden>
+   <p>Хендовер — передавання активного з’єднання від одного стільника до іншого. RSRP — потужність прийнятих опорних сигналів. Від’ємне значення ближче до нуля відповідає сильнішому сигналу. Виберіть секунду на графіку або пересуньте повзунок, щоб розібрати одне рішення.</p>
+   <p>Щосекунди стенд обирає найсильнішого доступного сусіда. За однакових рівнів першим розглядається стільник за абеткою. За зміни кандидата відлік починається заново. Якщо запас не перевищено, лічильник обнуляється. Після переходу оцінюється сигнал уже нового стільника.</p>
+   <p>Швидке повернення — зворотний перехід не пізніше ніж через 4 с після попереднього переходу. Навчальна вартість дорівнює кількості переходів плюс 3 за кожне швидке повернення і 2 за кожну секунду слабкого сигналу. Спочатку виконують вимогу допуску, а тоді мінімізують вартість. Можливі рівноцінні рішення.</p>
+   <p>У LTE подія A3 стосується звітування про вимірювання. Рішення про хендовер ухвалює мережа. Стенд поєднує ці етапи, спрощує часові умови та додає незалежний список допуску. Потужність сигналу не підтверджує справжності стільника. Вихід за межі списку сам по собі не доводить атаки.</p>
+   <a href="https://www.etsi.org/deliver/etsi_TS/136300_136399/136331/13.13.00_60/ts_136331v131300p.pdf#page=142" target="_blank" rel="noopener">3GPP TS 36.331, § 5.5.4.4 ↗</a> ·
+   <a href="https://www.etsi.org/deliver/etsi_ts/136300_136399/136300/14.07.00_60/ts_136300v140700p.pdf#page=101" target="_blank" rel="noopener">3GPP TS 36.300, рис. 10.1.2.1.1-1 ↗</a>
+  </div>
+ </details>
+</section>
+<section class="panel" id="journal">
+ <div class="row split"><h2>Журнал дослідів <span id="amount"></span></h2><span id="journalVariant" class="muted"></span></div>
+ <p class="muted" id="empty">Додайте перший дослід із початковими параметрами. Надалі кожен рядок можна відкрити для повторної перевірки.</p>
+ <div id="tableWrap" class="scroll" hidden><table><thead id="columns"></thead><tbody id="rows"></tbody></table></div>
+ <label class="question" for="note" id="question"></label>
+ <textarea id="note" maxlength="3000" rows="3" placeholder="Порівняйте щонайменше два рядки журналу. Підкріпіть рішення числами."></textarea>
+ <div class="row reports"><button class="primary" id="export" disabled>Завантажити JSON</button><a id="report" href="./report-studio.html">Відкрити редактор звітів ↗</a><a href="" id="primaryLab">Основна робота ↗</a></div>
+ <p class="tip" id="howto"></p>
+</section>
+</main>
+<footer>ТБЗЗ · Національний університет «Львівська політехніка» · Синтетичні дані. Прилад працює у браузері без доступу до радіомодулів.</footer>
+<script>
+/* Deterministic, offline educational models. Durations refer to simulated time. */
+const LabModel = (() => {
+  const periods = [250,500,1000,2000], margins = [0,2,4,6,8], counts = [1,2,3,4];
+  const fields = ['Локальне ім’я','Дані служби','Дані виробника'];
+  function random(seed){
+    let s=seed>>>0;
+    return () => {
+      s=(s+0x6D2B79F5)>>>0;
+      let t=Math.imul(s^(s>>>15),1|s);
+      t=(t+Math.imul(t^(t>>>7),61|t))^t;
+      return ((t^(t>>>14))>>>0)/4294967296;
+    };
+  }
+  const range = (n,fn) => Array.from({length:n},(_,i)=>fn(i));
+  const byte = n => n.toString(16).toUpperCase().padStart(2,'0');
+  function sensor(v) {
+    const rand=random(v*773), kind=Math.floor(rand()*3), identifiers=1+Math.floor(rand()*6);
+    const group=[['Air','CO2','R2'],['Room','Temp','R3'],['Gate','Open','R1']][kind];
+    const fieldSet = n => group.map((g,i)=> identifiers & (1<<i) ? g+'-'+byte((n*97+i*59)%256)+byte(n):g);
+    const required=10+Math.floor(rand()*3);
+    const floor=-89-Math.floor(rand()*6), mean=floor+Math.floor(rand()*12)-6;
+    // At every possible send time the channel is drawn once, then reused for all settings.
+    const windows=range(12,i=>{
+      const levels=range(16,()=>mean+Math.round(rand()*24-12));
+      const prefix=range(4,()=>byte(Math.floor(rand()*256))).join(':');
+      return {levels,rot:'0B:'+prefix+':'+byte(i+1)};
+    });
+    // Each variant has at least one feasible period, including in a very weak channel.
+    for(const w of windows) if(w.levels.every(r=>r<floor))
+      w.levels[1+2*Math.floor(rand()*8)]=floor+1;
+    return {v,identifiers,required,floor,windows,main:fieldSet(v),control:fieldSet(v+128),
+            fixed:'CE:41:0D:52:9A:'+byte(v),controlAddr:'DC:22:8B:34:57:'+byte(v)};
+  }
+  function scan(scene,c) {
+    const stride=c.period/250;
+    const trace=scene.windows.map((w,i)=>{
+      const levels=w.levels.filter((r,k)=>k%stride===0);
+      const good=levels.filter(r=>r>=scene.floor);
+      return {i,tx:levels.length,rx:good.length,peak:good.length?Math.max(...good):null,
+        address:good.length?(c.rotate?w.rot:scene.fixed):null,
+        values:scene.main.map((val,j)=>good.length && !(c.omit & (1<<j))?val:null)};
+    });
+    const received=trace.filter(t=>t.rx), clear=scene.identifiers & ~c.omit;
+    return {trace,windows:received.length,tx:trace.length*trace[0].tx,
+      rx:trace.reduce((n,t)=>n+t.rx,0),addresses:new Set(received.map(t=>t.address)).size,
+      visible:clear,removed:c.omit & ~scene.identifiers,stableID:clear!==0 || !c.rotate};
+  }
+  function route(v) {
+    const rand=random(v*4679), int=n=>Math.floor(rand()*n);
+    const names=['A','B','C'], blocked=int(3), ok=[0,1,2].filter(p=>p!==blocked);
+    if(rand()>.5) ok.reverse();
+    const weak=-100-int(5), start=15+int(9), end=38+int(8), speed=0.7+rand()*1.9;
+    const length=1+int(3), boost=4+int(12), excursion=rand()>.5?10+int(9):30+int(10);
+    const width=6+int(6);
+    const signals=range(60,t=>{
+      const dist=Math.min(t-start,end-t), edge=weak-3+int(7);
+      const ramp=Math.max(-16,Math.min(16,dist*speed));
+      const flash=(t>=start-7&&t<start-7+length)||(t>=end+5&&t<end+5+length);
+      let a=edge-ramp+int(9)-4, b=edge+ramp+int(9)-4;
+      if(flash) {a=weak+int(5); b=a+boost;}
+      const extra=t>=excursion&&t<excursion+width? -65-int(7):-119+int(6);
+      const r=[];r[ok[0]]=a;r[ok[1]]=b;r[blocked]=extra;return r;
+    });
+    return {v,names,ok,blocked,weak,signals};
+  }
+  function travel(scene,c) {
+    let serving=scene.ok[0], candidate=-1, streak=0, last=null;
+    let changes=0,returns=0,weak=0,outside=0;
+    const trace=scene.signals.map((r,i)=>{
+      const from=serving;
+      const eligible=c.check?scene.ok:[0,1,2];
+      const other=eligible.filter(k=>k!==from).sort((a,b)=>r[b]-r[a])[0];
+      const diff=r[other]-r[from];
+      if(diff>c.margin) { streak=candidate===other?streak+1:1;candidate=other; }
+      else {streak=0;candidate=-1;}
+      const duration=streak;
+      const change=streak>=c.count;
+      const back=!!(change && last && last.from===other && i-last.i<=4);
+      if(change) {
+        changes++; if(back) returns++;
+        last={i,from};serving=other;streak=0;candidate=-1;
+      }
+      const low=r[serving]<scene.weak, denied=serving===scene.blocked;
+      if(low) weak++;
+      if(denied) outside++;
+      return {i,r,from,other,diff,duration,change,back,serving,low,denied};
+    });
+    return {trace,changes,returns,weak,outside,cost:changes+3*returns+2*weak};
+  }
+  const baseline = lab=>lab===3?{period:250,rotate:false,omit:0}:{margin:0,count:1,check:false};
+  function valid(lab,c) {
+    if (!c || typeof c!=='object') return false;
+    if(lab===3) return periods.includes(c.period)&&typeof c.rotate==='boolean'&&Number.isInteger(c.omit)&&c.omit>=0&&c.omit<8;
+    return margins.includes(c.margin)&&counts.includes(c.count)&&typeof c.check==='boolean';
+  }
+  const key=(lab,c)=>lab===3?[c.period,c.rotate,c.omit].join('/'):[c.margin,c.count,c.check].join('/');
+  const run=(lab,s,c)=>lab===3?scan(s,c):travel(s,c);
+  function scenario(lab,v) {
+    if(!Number.isInteger(v)||v<1||v>99) throw RangeError('Варіант 1–99');
+    if(lab===3){
+      const s=sensor(v);
+      s.best=Math.max(...periods.filter(period=>scan(s,{...baseline(3),period}).windows>=s.required));
+      return s;
+    }
+    const s=route(v);
+    s.best=Math.min(...margins.flatMap(margin=>counts.map(count=>travel(s,{check:true,margin,count}).cost)));
+    return s;
+  }
+  function grade(lab,s,configs){
+    const first=baseline(lab), second=lab===3?{...first,rotate:true}:{...first,check:true};
+    const matches=c=>configs.some(x=>key(lab,x)===key(lab,c));
+    const improved=configs.some(c=>lab===3 ? c.rotate && c.omit===s.identifiers && c.period===s.best
+      : c.check && travel(s,c).cost===s.best);
+    return [matches(first),matches(second),improved];
+  }
+  return {periods,margins,counts,fields,scenario,baseline,valid,key,run,grade};
+})();
+if (typeof module!=='undefined') module.exports=LabModel;
+
+</script>
+<script>
+(() => {
+'use strict';
+const M=LabModel, $=id=>document.getElementById(id), put=(id,s)=>$(id).textContent=s;
+const url=new URL(location.href), lab=url.searchParams.get('lab')==='4'?4:3, ble=lab===3;
+const labs=['','','','Сканер BLE','Хендовер LTE'];
+const colors=['#75e3da','#c1adff','#ffbd7d'], sky='#8fa5c3', mint=colors[0], gold=colors[2];
+let s,cfg,res,v,pos,historyRows,key,timer,coords,canStore=true;
+const sig=c=>M.key(lab,c), simulate=c=>M.run(lab,s,c);
+const yn=x=>x?'так':'ні', label=n=>s.names[n], validV=x=>Number.isInteger(x)&&x>=1&&x<=99;
+const pad=x=>String(x).padStart(2,'0'), title=ble?'Сканер BLE':'Хендовер LTE';
+const titles=ble?['Інтервал, мс','Ротація','Вилучені поля','Вікна з прийманням','Надіслано','Прийнято','Різні адреси','Сталий ID']:
+  ['Допуск','Запас, дБ','Відліки','Переходи','Повернення','Слабко, с','Поза списком, с','Вартість'];
+const names=ble?['ім’я','служба','виробник']:[];
+const fieldNames=mask=>names.filter((_,i)=>mask&(1<<i)).join(', ')||'—';
+const allKeys=ble?['period','rotate','omit']:['margin','count','check'];
+const sanitize=c=>Object.fromEntries(allKeys.map(k=>[k,c[k]]));
+const controls=(id,values)=>$(id).innerHTML=values.map(x=>'<label><input type="radio" name="'+id+'" value="'+x+'"><span>'+x+'</span></label>').join('');
+const radio=id=>+document.querySelector('input[name="'+id+'"]:checked').value;
+const select=(id,x)=>document.querySelector('input[name="'+id+'"][value="'+x+'"]').checked=true;
+const dataFor=(c,r)=>ble?[c.period,yn(c.rotate),fieldNames(c.omit),r.windows,r.tx,r.rx,r.addresses,yn(r.stableID)]:
+  [yn(c.check),c.margin,c.count,r.changes,r.returns,r.weak,r.outside,r.cost];
+const fixed=()=>M.baseline(lab);
+function configure(){
+  document.title=title+' · ЛР '+lab+' · ТБЗЗ';
+  put('heading',ble?'Сканер BLE':'Хендовер LTE');
+  put('screenTitle',ble?'Оголошення датчика А':'Рівні сигналу на маршруті');
+  put('device',ble?'48 с · 12 вікон':'RSRP · дБм');
+  $('link'+lab).setAttribute('aria-current','page');
+  $('report').href=$('reportTop').href='./report-studio.html?lab='+lab;
+  $('primaryLab').href=ble?'./iot-security.html':'./mobile-security.html';
+  put('howto','У редакторі звітів для ЛР '+lab+' натисніть «Додати файли» та виберіть JSON. У ньому є параметри дослідів, виміри й висновок. Оцінку у ВНС стенд не виставляє.');
+  put('question',ble?'Які поля залишали датчик упізнаваним після зміни адреси? Обґрунтуйте вибір інтервалу за кількістю оголошень і вікон із прийманням.':
+    'Коли найсильніший сигнал виявився поза списком допуску? Як обрані параметри вплинули на швидкі повернення й час зі слабким сигналом?');
+  $('cursor').max=ble?11:59;
+  $(ble?'bleSettings':'lteSettings').hidden=false;
+  $('explain'+lab).hidden=false;
+  controls('period',M.periods);controls('margin',M.margins);controls('count',M.counts);
+  $('redact').innerHTML=M.fields.map((t,i)=>'<label><input id="field'+i+'" type="checkbox">'+t+'</label>').join('');
+  $('columns').innerHTML='<tr>'+['№',...titles,'Дії'].map(k=>'<th scope="col">'+k+'</th>').join('')+'</tr>';
+}
+function store(){
+  try{
+    localStorage.setItem(key,JSON.stringify({cfg,historyRows,note:$('note').value,pos}));
+    canStore=true;
+  }catch{canStore=false}
+  put('saved','Варіант '+v+' · '+(canStore?'Збережено у браузері':'Немає автозбереження. Експортуйте JSON.'));
+}
+function start(n){
+  pause();
+  v=n; key='tbzz.instrument.v1.'+lab+'.'+v;
+  $('variant').value=v;
+  for(const id of [3,4]) $('link'+id).href='?lab='+id+'&v='+v;
+  url.searchParams.set('lab',lab);url.searchParams.set('v',v);
+  try{history.replaceState(null,'',url.href)}catch{}
+  s=M.scenario(lab,v);
+  let d={};
+  try{d=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+  cfg=M.valid(lab,d.cfg)?sanitize(d.cfg):fixed();
+  historyRows=[];
+  if(Array.isArray(d.historyRows)) for(const c of d.historyRows.slice(0,64))
+    if(M.valid(lab,c)&&!historyRows.some(k=>sig(c)===sig(k))) historyRows.push(sanitize(c));
+  $('note').value=typeof d.note==='string'?d.note.slice(0,3000):'';
+  pos=Number.isInteger(d.pos)&&d.pos>=0&&d.pos<=+$('cursor').max?d.pos:
+      (ble?0:simulate(fixed()).trace.find(t=>t.denied)?.i||0);
+  put('status','');
+  put('kicker','ЛР 0'+lab+'   /   Додатковий дослід   /   Варіант '+pad(v));
+  put('journalVariant','Варіант '+v);
+  put('brief',ble?'Приберіть постійні ідентифікатори з оголошень датчика. Доберіть найдовший інтервал, за якого сканер приймає дані щонайменше у '+s.required+' з 12 вікон.':
+    'На маршруті дозволено стільники '+label(s.ok[0])+' і '+label(s.ok[1])+'. Уникайте переходів до '+label(s.blocked)+' та знайдіть найменшу вартість обслуговування за 60 с.');
+  if(!ble) put('limits','Сигнал нижче '+s.weak+' дБм вважаємо слабким. Вартість = переходи + 3 × швидкі повернення + 2 × секунди зі слабким сигналом.');
+  sync();refresh();store();
+}
+function sync(){
+  if(ble){
+    select('period',cfg.period);$('rotate').checked=cfg.rotate;
+    M.fields.forEach((_,i)=>$('field'+i).checked=!!(cfg.omit&(1<<i)));
+  }else{
+    select('margin',cfg.margin);select('count',cfg.count);$('check').checked=cfg.check;
+  }
+}
+function read(){
+  return ble?{period:radio('period'),rotate:$('rotate').checked,
+    omit:M.fields.reduce((m,_,i)=>m+($('field'+i).checked?1<<i:0),0)}:
+    {margin:radio('margin'),count:radio('count'),check:$('check').checked};
+}
+function reportTrial(){
+  const values=ble?[[res.windows+' / 12','Вікна з прийманням'],[res.rx+' / '+res.tx,'Прийнято / надіслано'],[res.addresses,'Різні адреси']]:
+    [[res.outside+' с','Поза списком'],[res.changes+' / '+res.returns,'Переходи / повернення'],[res.cost,'Вартість']];
+  $('readings').innerHTML=values.map(([x,k])=>'<div><strong>'+x+'</strong>'+k+'</div>').join('');
+  let text='',ok=false;
+  if(ble) {
+    if(!cfg.rotate) text='Адреса датчика залишається постійною. Запишіть вихідні показники.';
+    else if(res.visible) text='Адресу змінено. У даних ще є інвентарний код. Порівняйте значення А та Б.';
+    else if(res.removed) text='Вилучено й спільні дані серії. Звірте поля з початковим записом.';
+    else if(res.windows<s.required) text='Замало вікон із прийманням. Зменште інтервал оголошень.';
+    else {ok=true;text='Умови приватності та приймання виконано. Перевірте, чи можна зменшити кількість оголошень.';}
+  }else{
+    if(res.outside) text='Поза списком допуску '+res.outside+' с. Перевірте перехід на '+label(s.blocked)+' у момент '+res.trace.find(t=>t.denied).i+' с.';
+    else if(!cfg.check) text='Увімкніть перевірку допуску незалежно від сигналу.';
+    else {ok=true;text='Лише дозволені стільники. Слабкий сигнал протягом '+res.weak+' с. Порівняйте вартість для інших налаштувань.';}
+  }
+  put('diagnosis',text);$('diagnosis').classList.toggle('ok',ok);
+  const duplicate=historyRows.some(c=>sig(c)===sig(cfg));
+  $('record').disabled=duplicate;put('record',duplicate?'✓ Дослід у журналі':'+ Додати дослід');
+}
+function journal(){
+  $('amount').textContent='· '+historyRows.length;
+  $('empty').hidden=!!historyRows.length;$('tableWrap').hidden=!historyRows.length;
+  $('export').disabled=!historyRows.length;
+  $('rows').innerHTML=historyRows.map((c,i)=>{
+    const numbers=dataFor(c,simulate(c));
+    return '<tr class="'+(sig(c)===sig(cfg)?'current':'')+'"><td>'+(i+1)+'</td>'+
+      numbers.map(z=>'<td>'+z+'</td>').join('')+
+      '<td><button class="smallBtn" data-open="'+i+'" aria-label="Відкрити дослід '+(i+1)+'">Відкрити</button>'+
+      '<button class="smallBtn" data-delete="'+i+'" aria-label="Вилучити дослід '+(i+1)+'">Вилучити</button></td></tr>';
+  }).join('');
+  const steps=ble?['Додайте початковий дослід із незмінною адресою та інтервалом 250 мс.','Увімкніть лише зміну адреси й запишіть другий дослід. Порівняйте дані датчиків А та Б.','Приберіть лише інвентарні коди, збережіть зміну адреси й додайте найдовший придатний інтервал.']:
+    ['Запишіть початковий дослід без перевірки допуску. Визначте момент першого виходу за межі списку.','Увімкніть лише перевірку допуску. Запишіть дослід із запасом 0 дБ та одним відліком.','Залиште перевірку ввімкненою й додайте дослід із найменшою вартістю серед 20 комбінацій.'];
+  const good=M.grade(lab,s,historyRows);
+  $('steps').innerHTML=steps.map((text,i)=>'<li class="'+(good[i]?'done':'')+'"><b aria-label="'+(good[i]?'Виконано':'Крок '+(i+1))+'">'+(good[i]?'✓':i+1)+'</b><span>'+text+'</span></li>').join('');
+  put('total','Виконано '+good.filter(Boolean).length+' / 3');
+}
+
+function draw(){
+  const width=Math.max(285,Math.round($('graph').getBoundingClientRect().width)), compact=width<510;
+  const left=ble?24:38,right=width-(ble?5:13),top=13,bottom=ble?148:170,n=res.trace.length;
+  const unit=(right-left)/(ble?n:n-1),x=i=>left+(ble?i+.5:i)*unit;
+  const y=r=>ble?bottom-r*(bottom-top)/res.trace[0].tx:top+(-60-r)*(bottom-top)/70;
+  const height=bottom+(ble?31:53);
+  const line=(x1,y1,x2,y2,color,dash='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-dasharray="'+(dash||'none')+'"/>';
+  const text=(a,b,value,color=sky,anchor='middle')=>'<text x="'+a+'" y="'+b+'" fill="'+color+'" text-anchor="'+anchor+'">'+value+'</text>';
+  const rect=(a,b,w,h,color,r=0)=>'<rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+h+'" fill="'+color+'" rx="'+r+'"/>';
+  const badge=(color,value,dash=false)=>'<span><i class="swatch" style="color:'+color+';border-top-style:'+(dash?'dashed':'solid')+'"></i>'+value+'</span>';
+  let g='',leg='';
+  const levels=ble?(res.trace[0].tx===2?[0,1,2]:[0,1,2,3,4].map(i=>i*res.trace[0].tx/4)):[-60,-80,-100,-120];
+  for(const level of levels)g+=line(left,y(level),right,y(level),'#2b3c55')+text(left-6,y(level)+4,level,'#acbdd6','end');
+  if(ble) {
+    const bar=unit*.62;
+    for(const t of res.trace) {
+      const i=t.i,a=x(i)-bar/2;
+      g+=rect(a,top,bar,bottom-top,'#2a3d5b',3);
+      g+=rect(a,t.rx?y(t.rx):bottom-4,bar,t.rx?bottom-y(t.rx):4,t.rx?mint:gold,2);
+      g+=text(x(i),bottom+19,pad(i+1),'#c0cfe7');
+    }
+    leg=badge(mint,'Прийнято')+badge('#526a91','Втрачено')+badge(gold,'Порожнє вікно')+'<span>№ вікна · 4 с</span>';
+  }else{
+    for(const i of compact?[0,15,30,45,59]:[0,10,20,30,40,50,59]){
+      g+=line(x(i),top,x(i),bottom,'#23344b')+text(x(i),bottom+37,i);
+    }
+    g+=line(left,y(s.weak),right,y(s.weak),'#a6b2c6','3 4');
+    for(const k of [0,1,2]) {
+      const points=res.trace.map(t=>x(t.i).toFixed(2)+','+y(t.r[k]).toFixed(2)).join(' ');
+      g+='<polyline points="'+points+'" fill="none" stroke="'+colors[k]+'" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="'+(k===s.blocked?'6 4':'none')+'"/>';
+      leg+=badge(colors[k],label(k)+(k===s.blocked?' · поза списком':''),k===s.blocked);
+    }
+    leg+=badge('#a6b2c6',s.weak+' дБм',true)+'<span>Смуга внизу · активний стільник</span>';
+    for(const t of res.trace) {
+      g+=rect(x(t.i)-unit/2,bottom+7,unit+.2,9,colors[t.serving]);
+      if(t.change)g+=rect(x(t.i)-unit/2,bottom+5,1.5,13,'#111c30');
+    }
+    g+=text(4,bottom+37,'с',sky,'start');
+  }
+  coords={x,y,width,unit,top,bottom};
+  $('graph').innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+(ble?'Кількість прийнятих оголошень за вікнами':'Потужність сигналу трьох стільників за 60 секунд')+'">'+g+'<g id="marker"></g></svg>';
+  $('legend').innerHTML=leg;
+  inspect();
+}
+function inspect(){
+  const {x,y,unit,top,bottom}=coords,t=res.trace[pos];
+  const at=x(pos);
+  $('cursor').value=pos;
+  put('time',ble?(pos*4)+'–'+((pos+1)*4)+' с':pos+' с');
+  $('cursor').setAttribute('aria-valuetext',$('time').textContent);
+  if(ble){
+    $('marker').innerHTML='<rect x="'+(at-unit*.4)+'" y="'+(top-4)+'" width="'+(unit*.8)+'" height="'+(bottom-top+8)+'" rx="5" stroke="white" stroke-width="1.8" fill="none"/>';
+    put('frame','Вікно '+pad(pos+1)+' · '+t.rx+' з '+t.tx);
+    put('quality',t.rx?'Пік '+t.peak+' дБм · поріг '+s.floor+' дБм':'Немає повідомлень');
+    let fields='<div class="values"><span>Поле</span><span>А · сканер</span><span>Б · еталон</span>';
+    ['Адреса',...M.fields].forEach((key,i)=>{
+      const value=i?t.values[i-1]:t.address, control=i?s.control[i-1]:s.controlAddr;
+      fields+='<span>'+key+'</span><b'+(value?'':' class="dim"')+'>'+(value??(t.rx?'вилучено':'—'))+'</b><b>'+control+'</b>';
+    });
+    $('inspect').innerHTML=fields+'</div>';
+  }else{
+    $('marker').innerHTML='<line x1="'+at+'" x2="'+at+'" y1="'+top+'" y2="'+(bottom+17)+'" stroke="white" opacity=".8"/>'+
+      t.r.map((r,k)=>'<circle cx="'+at+'" cy="'+y(r)+'" r="'+(k===t.serving?5.2:3.6)+'" stroke="#111c30" stroke-width="1.5" fill="'+colors[k]+'"/>').join('');
+    put('frame',pos+' с · '+(t.change?'Перехід '+label(t.from)+' → '+label(t.serving):'Активний стільник '+label(t.serving))+(t.back?' · повернення':''));
+    put('quality',(t.denied?'Поза списком':'Дозволено')+(t.low?' · слабкий сигнал':''));
+    const note='Кандидат '+label(t.other)+'. Різниця з '+label(t.from)+' дорівнює '+(t.diff>0?'+':'')+t.diff+' дБ. Умову виконано '+t.duration+' з '+cfg.count+' відл.';
+    $('inspect').innerHTML='<div class="metrics">'+t.r.map((r,k)=>'<span style="color:'+colors[k]+'">'+label(k)+' · '+r+' дБм</span>').join('')+'</div><p>'+note+'</p>';
+  }
+}
+function refresh(){reportAndDraw();journal()}
+function reportAndDraw(){res=simulate(cfg);reportTrial();draw()}
+function pause(){
+  clearInterval(timer);timer=null;
+  put('play','▶');$('play').setAttribute('aria-label','Відтворити');$('play').title='Відтворити';
+}
+function jump(i){
+  pause();pos=Math.max(0,Math.min(res.trace.length-1,i));inspect();store();
+}
+$('play').onclick=()=>{
+  if(timer){pause();store();return}
+  if(pos>=res.trace.length-1){pos=0;inspect()}
+  put('play','Ⅱ');$('play').setAttribute('aria-label','Пауза');$('play').title='Пауза';
+  timer=setInterval(()=>{
+    pos++;inspect();
+    if(pos>=res.trace.length-1){pause();store()}
+  },ble?950:400);
+};
+$('cursor').oninput=e=>jump(+e.target.value);
+$('graph').onclick=e=>{
+  const rect=$('graph').getBoundingClientRect(), coord=(e.clientX-rect.left)*coords.width/rect.width;
+  jump(Math.round((coord-coords.x(0))/coords.unit));
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();store()}});
+window.addEventListener('resize',()=>{if(res) draw()});
+$('pick').onsubmit=e=>{e.preventDefault();const n=+$('variant').value;if(validV(n)) start(n)};
+$('variant').oninput=()=>put('saved','Активний варіант '+v+'. Для зміни натисніть «Відкрити».');
+function setConfig(newCfg,text){
+  pause();cfg=newCfg;sync();refresh();store();put('status',text);
+}
+$(ble?'bleSettings':'lteSettings').onchange=()=>setConfig(read(),'');
+$('reset').onclick=()=>setConfig(fixed(),'Початкові параметри. Журнал збережено.');
+$('record').onclick=()=>{
+  if(historyRows.some(c=>sig(c)===sig(cfg)))return;
+  pause();
+  historyRows.push({...cfg});refresh();store();
+  put('status','Дослід № '+historyRows.length+' додано до журналу.');
+};
+$('rows').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.open!==undefined){
+    setConfig({...historyRows[+b.dataset.open]},'Відкрито дослід № '+(+b.dataset.open+1)+'.');
+    $('bench').scrollIntoView({block:'start'});
+  }else if(b.dataset.delete!==undefined){
+    historyRows.splice(+b.dataset.delete,1);journal();reportTrial();store();put('status','Запис вилучено.');
+  }
+};
+$('note').oninput=store;
+
+function exportData(){
+  const doc={type:ble?'TBZZ_BLE_scanner':'TBZZ_LTE_handover',version:1,lab,variant:v,source:'synthetic',
+    'Досліди':historyRows.map((c,i)=>Object.fromEntries([['№',i+1],...dataFor(c,simulate(c)).map((x,j)=>[titles[j],x])]))};
+  if(ble){
+    doc['Умови']=[{'Чутливість, дБм':s.floor,'Мінімум вікон':s.required,'Тривалість вікна, с':4,'Кількість вікон':12}];
+    doc['Поля до змін']=M.fields.map((f,i)=>({'Поле':f,'Датчик А':s.main[i],'Еталон Б':s.control[i]}));
+    doc['Приймання']=historyRows.flatMap((c,k)=>simulate(c).trace.map(t=>({
+      'Дослід':k+1,'Вікно':t.i+1,'Початок, с':t.i*4,'Прийнято':t.rx,'Пік, дБм':t.peak,'Адреса':t.address,
+      'Ім’я':t.values[0],'Служба':t.values[1],'Виробник':t.values[2]})));
+  }else{
+    doc['Умови']=[{'Дозволені':s.ok.map(label).join(', '),'Поза списком':label(s.blocked),'Поріг, дБм':s.weak,'Межа повернення, с':4,'Вартість':'Переходи + 3 × повернення + 2 × секунди слабкого сигналу'}];
+    doc['Маршрут']=s.signals.map((r,i)=>({'Час, с':i,'A, дБм':r[0],'B, дБм':r[1],'C, дБм':r[2]}));
+    doc['Переходи']=historyRows.flatMap((c,k)=>simulate(c).trace.filter(t=>t.change).map(t=>({
+      'Дослід':k+1,'Час, с':t.i,'Звідки':label(t.from),'Куди':label(t.serving),'Перевага, дБ':t.diff,
+      'Повернення':yn(t.back),'Поза списком':yn(t.denied)})));
+  }
+  doc.conclusion=$('note').value;
+  const filename=(ble?'IoT_BLE_':'MOB_LTE_')+'v'+pad(v)+'.json';
+  const href=URL.createObjectURL(new Blob([JSON.stringify(doc)],{type:'application/json'}));
+  const link=document.createElement('a');link.href=href;link.download=filename;
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),4000);
+}
+$('export').onclick=exportData;
+configure();
+const value=Number(url.searchParams.get('v'));
+if(validV(value)) start(value);else start(1);
+})();
+
+</script>
+</body></html>
