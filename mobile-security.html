@@ -22,6 +22,9 @@ function build(v){
  if(t===25||t===26+v%2){rat="GSM";cell="GSM-A";area="LAC-G1";neighbors=0;level=base+22;cipher="on";integrity="not applicable";auth="subscriber only";reason="authorized fallback with sparse neighbors"}
  if(t>=start&&t<end){let mode=(t-start+v)%5;if(mode===0){level=base+ri(-3,8);neighbors=ri(2,5);cipher="on"}if(mode===1){rat="LTE";cell="LTE-X";area="TAC-L1";level=base+ri(-4,6);neighbors=ri(3,5);cipher="off";integrity="unknown";auth="unknown";reason="policy deviation: protection state"}if(mode===2){rat="NR";cell="NR-X";area="TAC-N1";level=base+ri(-5,5);neighbors=ri(3,6);cipher="on";integrity="unknown";auth="unknown";reason="policy deviation confirmed by independent inventory, no detector flag"}}
  if(t===47+v%3){cipher="off";truth=1;reason="policy deviation: protection state"}
+ const benignSingles=(v*7)%19;
+ if(!truth&&t>=12&&t<52&&t!==16&&t!==18+v%3&&t!==25&&t!==26+v%2&&rat!=="GSM"&&((t*13+v*3)%40)<benignSingles){level=base+26;neighbors=ri(3,6);cipher="on";reason="authorized high-level observation"}
+ if(truth&&v%4===0&&rat==="LTE"&&cipher==="off"){neighbors=0;reason="policy deviation with two flags"}
  if(t>=52&&t<56){cipher="unknown";integrity="unknown";auth="unknown";neighbors=null;reason="incomplete telemetry"}
  return {t,rat,plmn,cell,area,level,neighbors,cipher,integrity,auth,service,truth,reason}
  });return rows;
