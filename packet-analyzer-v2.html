@@ -102,4 +102,4 @@ $("report").onclick=()=>{if(qs.some((_,i)=>$("q"+i).value==="")||!$("note").valu
 load();drawStep();
 
 TBZZDraft.attach({key:"packet2",snapshot:()=>origin==="synthetic"?{variant,scenario,step,selected:selected?.no}:null,restore:d=>{trace=[];$("variant").value=d.state.variant;$("scenario").value=d.state.scenario;load();step=d.state.step||0},after:d=>{apply();if(d.state.selected){let b=document.querySelector('#packets [data-no="'+Number(d.state.selected)+'"]');if(b)b.click()}drawStep()}});
-</script><script src="./lab-guides.js?v=4"></script><script src="./lab-help.js?v=3"></script></body></html>
+</script><script src="./lab-guides.js?v=5"></script><script src="./lab-help.js?v=3"></script></body></html>

@@ -62,4 +62,4 @@ $("saveReport").onclick=()=>{let keys=["student","ap","archAnswer","frameType","
 drawArch();drawFrame();drawKeys();setVariant();
 
 TBZZDraft.attach({key:"wlan",snapshot:()=>({variant,attempts}),restore:d=>{variant=d.state.variant;rows=makeScenario(variant);$("variant").value=variant;drawAudit();drawChannels();attempts=d.state.attempts||{}},after:d=>{drawArch();drawFrame();drawKeys();if(d.tab)tab(d.tab);$("variantInfo").textContent="Активний варіант "+variant+" · чернетку відновлено."}});
-</script><script src="./lab-guides.js?v=4"></script><script src="./lab-help.js?v=3"></script></body></html>
+</script><script src="./lab-guides.js?v=5"></script><script src="./lab-help.js?v=3"></script></body></html>
