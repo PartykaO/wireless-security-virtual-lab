@@ -1,0 +1,102 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Радіолабораторія · ТБЗЗ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#122f46;font:16px/1.5 system-ui}main,nav{max-width:1120px;margin:auto;padding:18px}header{background:#102e46}nav,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav a{color:white;text-decoration:none;padding:7px 10px}nav a:first-child{margin-right:auto}nav a.on{background:#22516b;border-radius:7px;color:#99f5da}h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:8px 0}h2{font-size:19px;margin:0 0 8px}p{margin:8px 0 14px}section,aside{background:white;border:1px solid #d4e0e7;border-radius:14px;padding:18px;min-width:0}.grid{display:grid;grid-template-columns:1fr 305px;gap:14px;margin:16px 0}.screen{background:#092338;color:#dcf4ff}canvas{width:100%;display:block;height:300px}.screen b,small{color:#77ebcf}small{font-size:13px;letter-spacing:.05em}label{display:block;font-weight:600;margin:10px 0}input,button,textarea,.btn{font:inherit;padding:9px;border:1px solid #adc5d4;border-radius:7px;color:inherit;background:white}button,.btn{cursor:pointer;font-weight:600;text-decoration:none}button:hover,.btn:hover{border-color:#068879}.primary{background:#08776e;color:white;border-color:#08776e}input[type=range],textarea{width:100%;accent-color:#08776e}input[type=number]{width:82px}output{float:right;color:#006e66}#status{font-weight:600;color:#075f63}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid #dce5ec}th{background:#edf5f7}.scroll{overflow:auto}summary{cursor:pointer;color:#075f63}#stats{font:15px/1.7 monospace}#task{max-width:920px}#save{font-size:14px}a{color:#075f63}@media(max-width:760px){.grid{grid-template-columns:1fr}main,nav,section,aside{padding:11px}nav{gap:3px}canvas{height:235px}nav a:first-child{width:100%}}
+</style>
+<header><nav><a href="./labs.html">← ТБЗЗ · Каталог робіт</a><a id="a5" href="?lab=5">05 / Радіоприймач</a><a id="a6" href="?lab=6">06 / Детектор</a></nav></header>
+<main><h1 id="title"></h1><p id="task"></p>
+<form id="setup" class="row"><label>Варіант <input id="v" type="number" required min="1" max="99" value="1"></label><button>Відкрити</button><span id="save"></span></form>
+<div class="grid"><section class="screen"><div class="row"><small id="mode"></small><span id="run"></span></div><canvas id="plot"></canvas><div id="stats"></div></section>
+<aside><h2>Панель керування</h2>
+<div id="rx"><label>Центр, МГц <output id="fc"></output><input id="freq" type="range" min="432920" max="434920" step="10" value="433920"></label>
+<label>Підсилення, дБ <output id="db"></output><input id="gain" type="range" min="0" max="54" value="12"></label>
+<div class="row"><button id="pause">Пауза</button><button id="iq">Записати I/Q</button></div></div>
+<div id="det"><label>Поріг, дБ <output id="level"></output><input id="th" type="range" min="0" max="24" value="10"></label><p>Тривога, якщо рівень над шумом ≥ порога. Кожен стовпчик — одне вікно спостереження.</p></div>
+<p id="hint"></p><button class="primary" id="record">Додати вимір</button><p id="status" role="status"></p></aside></div>
+<section><h2 id="log"></h2><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div><p id="feedback"></p>
+<details><summary>Як читати показники та перевірити висновок</summary><p id="help"></p></details>
+<label id="question" for="note"></label><textarea id="note" rows="3" maxlength="3000" placeholder="Наведіть значення з журналу та обґрунтуйте рішення."></textarea>
+<div class="row"><button class="primary" id="export">Завантажити JSON</button><a class="btn" id="report" href="#">Редактор звітів ↗</a><button id="undo">Прибрати останній вимір</button></div><p>У редакторі звітів виберіть «Додати файли» й відкрийте завантажений JSON. Це додатковий дослід до основної роботи.</p></section>
+<p>Синтетичні дані · Обчислення у браузері · Без доступу до радіоефіру й обладнання</p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),put=(id,t)=>$(id).textContent=t,params=new URLSearchParams(location.search),D=params.get('lab')==='6',lab=D?6:5,C=$('plot'),ctx=C.getContext('2d'),N=256;
+$('a'+lab).className='on';$('rx').hidden=D;$('det').hidden=!D;$('report').href='./report-studio.html?lab='+lab;
+put('title',D?'Вибір порога детектора':'Віртуальний SDR-приймач');
+put('task',D?'Порівняйте щонайменше три пороги на тих самих 48 вікнах. Знайдіть найменшу вартість помилок серед цілих порогів від 0 до 24 дБ.':'Знайдіть стійкий пік на тлі коротких імпульсів. Змістіть його до центру з точністю ±10 кГц. Порівняйте перевантажений приймач і приймач без обмеження амплітуди.');
+put('mode',D?'МОНІТОРИНГ  /  48 ВІКОН':'RX  /  2 Мвиб/с  ·  FFT 256');
+put('help',D?'Після додавання виміру перегляньте журнал нижче. Контрольні мітки моделюють окрему перевірку дозволів. TP — правильна тривога, TN — правильна відсутність тривоги, FP — хибна тривога, FN — пропуск. Зі зростанням порога перевірте обидва типи помилок. Потужність сама по собі не встановлює авторизацію.':'Верхній графік — спектр у дБ відносно повної шкали (dBFS), нижній — історія спектра, нові рядки зверху. Жовтий колір означає вищий рівень. Крок FFT — 7,8125 кГц. Горизонтальна вісь — частота в МГц. Пунктир позначає центр. Кліпінг — частка комплексних відліків, де I або Q вийшли за межі шкали. Зміна налаштувань очищає історію. Файл .cf32 містить один кадр із 256 пар I, Q у форматі float32 little-endian. Це спрощена модель приймання без калібрування в дБм.');
+put('question',D?'Який поріг ви обрали? Які наслідки матимуть пропуски та як перевірити дозвіл незалежно?':'Як перевантаження вплинуло на спектр? Як перевірити, чи додатковий пік є артефактом приймання?');
+const cols=D?['Поріг, дБ','TP','TN','FP','FN','Вартість']:['Кадр','Центр, МГц','Підсилення, дБ','Пік, МГц','Зсув, кГц','Пік, dBFS','Кліпінг, %'];
+$('head').innerHTML='<tr>'+cols.map(s=>'<th>'+s+'</th>').join('')+'</tr>';
+let v,key,rows,frame,paused,data,cost,target,history=[],samples,x,peak,clip,offset,score,best;
+function rng(n){return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
+function evaluate(t){let tp=0,tn=0,fp=0,fn=0;for(let [a,b] of data)a>=t?b?tp++:fp++:b?fn++:tn++;return [t,tp,tn,fp,fn,fp+cost*fn]}
+function init(n){
+ v=n;key='tbzz-radio-1-'+lab+'-'+v;let s={};try{s=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ rows=s.rows||[];frame=s.frame||0;paused=false;history=[];$('v').value=v;$('note').value=s.note||'';put('pause','Пауза');
+ for(let id of ['freq','gain','th'])$(id).value=s[id]??$(id).defaultValue;
+ for(let i of [5,6])$('a'+i).href='?lab='+i+'&v='+v;
+ let r=rng(95171*v);target=433920+(v%2?1:-1)*(22+Math.floor(r()*57))*10;cost=2+Math.floor(r()*4);
+ data=Array.from({length:48},(_,i)=>{let b=i%3===0;return [i===0?7:i===1?15:Math.floor(r()*13)+(b?7:2),b]});
+ for(let i=47;i>0;i--){let j=Math.floor(r()*(i+1));[data[i],data[j]]=[data[j],data[i]]}
+ best=Math.min(...Array.from({length:25},(_,i)=>evaluate(i)[5]));
+ put('hint',D?'Вартість = FP + '+cost+' × FN. Контрольні мітки відкриються після першого виміру.':'Знайдіть сталу лінію на спектрограмі. Для другого виміру збільште підсилення до появи кліпінгу.');
+ put('status','');render();draw();save()
+}
+function save(){try{localStorage.setItem('tbzz-radio-last',v);localStorage.setItem(key,JSON.stringify({rows,frame,note:$('note').value,freq:$('freq').value,gain:$('gain').value,th:$('th').value}));put('save','Варіант '+v+' · Чернетку збережено у браузері')}catch{put('save','Варіант '+v+' · Збереження недоступне')}}
+function fft(a,b){
+ for(let i=1,j=0;i<N;i++){let k=N>>1;while(j&k){j^=k;k>>=1}j^=k;if(i<j){[a[i],a[j]]=[a[j],a[i]];[b[i],b[j]]=[b[j],b[i]]}}
+ for(let m=2;m<=N;m*=2)for(let i=0;i<N;i+=m)for(let j=0;j<m/2;j++){let p=i+j,q=p+m/2,w=-2*Math.PI*j/m,c=Math.cos(w),s=Math.sin(w),u=c*a[q]-s*b[q],z=s*a[q]+c*b[q];a[q]=a[p]-u;b[q]=b[p]-z;a[p]+=u;b[p]+=z}
+ return a.map((_,i)=>{let k=(i+128)%256;return 20*Math.log10(Math.hypot(a[k],b[k])/128+1e-10)})
+}
+function receive(){
+ let f=+$('freq').value,g=+$('gain').value,r=rng(v*137+frame*197),a=[],b=[],count=0;
+ samples=new DataView(new ArrayBuffer(8*N));
+ for(let i=0;i<N;i++){
+ let w=2*Math.PI*i/2000,amp=10**(g/20),win=.5-.5*Math.cos(i*2*Math.PI/N);
+ let clipped=false;for(let j=0;j<2;j++){
+ let tone=(k,l)=>Math.abs(k-f)<1000?l*Math.cos((k-f)*w-j*Math.PI/2):0;
+ let y=amp*(tone(target,.012+v%7*.001)+(frame%10<3?tone(433920-Math.sign(target-433920)*390,.007):0)+.002*(r()+r()-1));
+ if(Math.abs(y)>1)clipped=true;
+ y=Math.round(127*Math.max(-1,Math.min(1,y)))/127;samples.setFloat32(8*i+4*j,y,true);(j?b:a).push(y*win)
+ }if(clipped)count++}
+ x=fft(a,b);peak=Math.max(...x);offset=(x.indexOf(peak)-128)*2000/N;clip=+(100*count/N).toFixed(2);
+ score=[frame,f/1000,g,+((f+offset)/1000).toFixed(6),offset,+peak.toFixed(2),clip];
+ put('fc',(f/1000).toFixed(3));put('db',g);put('stats',peak < -37?'Стійкий пік не підтверджено · поверніться до 433,920 МГц':'Пік '+score[3].toFixed(4)+' МГц · '+score[5]+' dBFS · кліпінг '+clip+' %');
+ put('run',paused?'Пауза':'Кадр '+frame)
+}
+function draw(tick=true){
+ let W=C.clientWidth,H=C.clientHeight,d=devicePixelRatio;C.width=W*d;C.height=H*d;ctx.scale(d,d);ctx.font='12px monospace';
+ const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},txt=(s,x,y,c='#bed6e5')=>{ctx.fillStyle=c;ctx.fillText(s,x,y)};
+ let L=30,B=W-L-4,h=D?H-65:H*.48;
+ for(let i=0;i<=4;i++){let y=14+i*h/4;box(L,y,B,1,'#24455a');txt(D?24-i*6:-i*20,0,y+4)}
+ if(D){
+ let t=+$('th').value;score=evaluate(t);put('level',t);put('stats','Тривоги: '+(score[1]+score[3])+' із 48 · бірюзовий — тривога');put('run','дБ над шумом');
+ data.forEach(([a,b],i)=>{let z=L+B*i/48;box(z,14+h*(1-a/24),B/48-1,h*a/24,a>=t?'#53dcc3':'#648ab1');if(rows.length&&b)box(z,H-45,B/48-1,5,'#ffca66');if(i%8===0)txt(i+1,z,H-23)});
+ box(L,14+h*(1-t/24),B,2,'#ff968c');txt(rows.length?'Жовта мітка — без дозволу':'Номер вікна',L,H-3,'#ffca66');return
+ }
+ receive();if(tick){history.unshift(x);history.length=Math.min(60,history.length)}
+ let f=score[1];[0,.5,1].forEach((p,i)=>txt((f-1+2*p).toFixed(3),L+p*(B-52),h+31));
+ ctx.strokeStyle='#67ebce';ctx.beginPath();x.forEach((a,i)=>ctx.lineTo(L+B*i/N,14+h*Math.max(0,Math.min(1,-a/80))));ctx.stroke();
+ let y=h+40;history.forEach((row,j)=>row.forEach((a,i)=>{let q=Math.max(0,Math.min(1,(a+80)/70));box(L+B*i/N,y+(H-y)*j/60,B/N+.5,(H-y)/60+.5,'hsl('+(225-q*180)+' 85% '+(9+q*55)+'%)')}));
+ for(let j=14;j<H;j+=8)box(L+B/2,j,1,4,'#ffffff99')
+}
+function render(){
+ put('log','Журнал вимірювань · '+rows.length);$('rows').replaceChildren();
+ for(let r of rows){let tr=$('rows').insertRow();for(let a of r)tr.insertCell().textContent=a}
+ let ok=D?new Set(rows.map(r=>r[0])).size>=3&&rows.some(r=>r[5]===best):rows.some(r=>r[6]>0&&Math.abs(r[3]*1000-target)<10)&&rows.some(r=>!r[6]&&Math.abs(r[1]*1000-target)<=10&&Math.abs(r[3]*1000-target)<10);
+ put('feedback',ok?'✓ Мету досліду досягнуто. Обґрунтуйте результат у висновку.':D?'Порівняйте три різні пороги та знайдіть мінімум вартості.':'Потрібні два виміри стійкого піка. Один із кліпінгом, другий без нього з налаштованим центром.');
+ $('undo').disabled=!rows.length;$('export').disabled=!rows.length
+}
+$('v').oninput=()=>put('save','Активний варіант '+v+'. Для зміни натисніть «Відкрити».');$('setup').onsubmit=e=>{e.preventDefault();init(+$('v').value)};
+for(let id of ['freq','gain','th'])$(id).oninput=()=>{history=[];put('status','');draw();save()};
+$('pause').onclick=()=>{paused=!paused;put('pause',paused?'Продовжити':'Пауза');draw(false);save()};
+$('record').onclick=()=>{if(rows.length>=100)return put('status','Журнал заповнений. Збережіть JSON.');if(rows.some(r=>r.join()==score.join()))return put('status','Такий вимір уже є. Змініть параметри.');rows.push(score);render();draw(false);save();put('status','Додано вимір № '+rows.length)};
+$('undo').onclick=()=>{rows.pop();render();draw(false);save();put('status','Останній вимір видалено')};
+$('note').oninput=save;
+function download(name,bytes,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('iq').onclick=()=>download('RX_v'+v+'_'+score[1]+'MHz_'+score[2]+'dB_frame'+frame+'.cf32',samples.buffer,'application/octet-stream');
+$('export').onclick=()=>download('TBZZ_LR0'+lab+'_radio_v'+v+'.json',JSON.stringify({type:'TBZZ_radio_v1',lab,variant:v,source:'synthetic',...(D?{FN_cost:cost,FP_cost:1,windows:data.map(([dB,b],i)=>({window:i+1,dB,unauthorized:b}))}:{sampleRateHz:2000000,fftSize:N}),measurements:rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]]))),conclusion:$('note').value},null,2),'application/json');
+let n=+params.get('v');if(!n)try{n=+localStorage.getItem('tbzz-radio-last')}catch{}init(Number.isInteger(n)&&n>0&&n<100?n:1);
+window.onresize=()=>draw(false);if(!D)setInterval(()=>{if(!paused&&!document.hidden){frame++;draw()}},180);
+</script></html>
