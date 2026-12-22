@@ -553,6 +553,7 @@ function embed(w,a){
   const frame=document.createElement('iframe');w.frame=frame;
   frame.title=a.name;
   const url=appUrl(a);
+  if(a.id.startsWith('report'))url.searchParams.set('desktop','2');
   frame.src=url.href;
   w.el.querySelector('.pop').onclick=()=>window.open(url.href,'_blank','noopener');
   frame.addEventListener('load',()=>{
@@ -766,7 +767,7 @@ function monitor(w){
     '<div><label>Початок, с<input id="start" inputmode="numeric" type="number" min="0" max="59" required></label><label>Тривалість, с<input id="duration" type="number" inputmode="numeric" min="1" max="60" required></label>'+
     '<label>Основна причина<select id="cause" required><option value="">Оберіть причину</option><option value="0">Ослаблення сигналу</option><option value="1">Зростання рівня шуму</option></select></label></div>'+
     '<textarea id="explanation" rows="2" aria-label="Обґрунтування" placeholder="Поясніть рішення на основі двох вимірів. Що ще варто перевірити?" maxlength="2400"></textarea>'+
-    '<div class="row"><button class="primary" type="submit">Перевірити й зберегти</button><button type="button" id="send">До звіту ЛР 1</button><button type="button" id="saveResult">Завантажити JSON</button><button type="button" id="eraseExercise" class="quiet">Очистити вправу</button></div><p role="status" id="feedback" class="msg"></p></form>'+
+    '<div class="row"><button class="primary" type="submit">Перевірити й зберегти</button><button type="button" id="send">До звіту ЛР 1</button><button type="button" id="saveResult">Завантажити JSON</button><button type="button" id="eraseExercise" class="quiet">Очистити вправу</button></div><p role="status" id="feedback" class="msg"></p><section id="confirmation" hidden><p>Вилучити відповідь і локальний результат цієї вправи? Нотатки, збережені завантаження та чернетки звітів залишаться.</p><div class="row"><button type="button" id="keepExercise">Залишити</button><button type="button" id="confirmErase">Так, очистити вправу</button></div></section></form>'+
     '<details><summary>Як читати дані</summary><p>Відношення сигнал/шум (SNR) у дБ обчислюємо як різницю рівнів сигналу й шуму в дБм. За сталої потужності сигналу зростання шуму знижує SNR. Штрихова лінія показує поріг. Помаранчеві ділянки позначають відліки строго нижче за нього. Наприклад, відліки 7, 8 і 9 утворюють інтервал тривалістю 3 с. Цей дослід використовує спрощену модель і не встановлює наміру чи джерела завади.</p></details></div>';
   const threshold=$('threshold'),position=$('position'),trace=data.trace,feedback=$('feedback');
   let angle,offset;
@@ -826,8 +827,9 @@ function monitor(w){
     toast('Перевірено · '+reportName()+' створено');
   };
   $('send').onclick=()=>toReport(reportName());$('saveResult').onclick=()=>saveFile(reportName());
-  $('eraseExercise').onclick=()=>{
-    if(!confirm('Вилучити відповідь і локальний результат монітора для варіанта '+v+'? Нотатки, завантажені файли та чернетки звітів залишаться.'))return;
+  $('eraseExercise').onclick=()=>{$('confirmation').hidden=false;$('confirmation').scrollIntoView({block:'nearest'});$('keepExercise').focus()};
+  $('keepExercise').onclick=()=>{$('confirmation').hidden=true;$('eraseExercise').focus()};
+  $('confirmErase').onclick=()=>{
     answer={};report=null;safeSave();refreshFiles();task();monitor(w);toast('Вправу очищено для варіанта '+v+'.');
   };
   graph();const observer=new ResizeObserver(()=>{if($('curve')&&!w.el.hidden)graph()});observer.observe(w.pane);w.cleanup=()=>observer.disconnect();
