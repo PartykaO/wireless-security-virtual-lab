@@ -155,6 +155,12 @@ dialog form{display:grid;gap:14px}
 
 .pane:focus{outline:none}
 
+@media(min-width:941px) and (min-height:661px) and (max-height:778px){
+ .shortcut{min-height:75px;padding:5px 2px;gap:3px}.shortcut .appicon{width:41px;height:41px}
+}
+@media(min-width:951px) and (max-width:1100px){#task{width:252px;right:2%}}
+@media(max-width:430px){.graph .toolbar{gap:5px}.graph .toolbar .quiet{padding-inline:3px}}
+
 </style>
 </head><body>
 <div id="wall" aria-hidden="true"></div>
@@ -176,7 +182,7 @@ dialog form{display:grid;gap:14px}
 </main>
 <div id="tray"><nav id="dock" aria-label="Панель програм"></nav></div>
 <section id="launcher" aria-label="Усі програми" hidden>
- <div class="row"><h2>Програми</h2><span class="gap"></span><button class="quiet" data-app="help">Довідка</button><button id="dismiss" class="iconbtn" aria-label="Закрити меню"><i data-symbol="close"></i></button></div>
+ <div class="row"><h2>Програми</h2><span class="gap"></span><button class="quiet" data-app="help">Як працювати</button><button id="dismiss" class="iconbtn" aria-label="Закрити меню"><i data-symbol="close"></i></button></div>
  <input type="search" id="find" placeholder="Знайти програму або ЛР…" aria-label="Пошук програм" autocomplete="off">
  <div id="results"></div>
 </section>
@@ -214,7 +220,7 @@ const ChannelLab=(()=>{
       }
       return {t,signal,noise,snr:signal-noise};
     });
-    const csv=['time_s,signal_dBm,noise_dBm,snr_dB',...trace.map(a=>[a.t,a.signal,a.noise,a.snr].join(','))].join('\n');
+    const csv=['time_s,signal_dBm,noise_dBm,snr_dB,variant',...trace.map(a=>[a.t,a.signal,a.noise,a.snr,v].join(','))].join('\n');
     return {v,limit,trace,csv};
   }
   function intervals(trace,limit){
@@ -459,7 +465,7 @@ function launch(id){
   if(w){focusWin(w);return w}
   const W=$('stage').clientWidth,H=$('stage').clientHeight,delta=windows.size%4;
   const width=Math.min(a.width||Math.max(W*.88,900),W-18),height=Math.min(a.height||H-26,H-18);
-  const left=id==='terminal'?Math.max(120,Math.min(W*.15,(W-width)/2)):Math.max(10,(W-width)/2-22+delta*16);
+  const left=id==='terminal'?Math.max(112,Math.min(W*.15,(W-width)/2,W-width-300)):Math.max(10,(W-width)/2-22+delta*16);
   const top=id==='terminal'?Math.max(20,(H-height)*.39):(H-height)/2+delta*7-10;
   const el=document.createElement('section');el.className='window '+(id==='terminal'?'terminal':'');el.setAttribute('aria-label',a.name);
   el.innerHTML='<div class="titlebar">'+icon(a.ico)+'<strong>'+a.name+'</strong><div class="winBtns">'+
@@ -760,7 +766,7 @@ function monitor(w){
     '<div><label>Початок, с<input id="start" inputmode="numeric" type="number" min="0" max="59" required></label><label>Тривалість, с<input id="duration" type="number" inputmode="numeric" min="1" max="60" required></label>'+
     '<label>Основна причина<select id="cause" required><option value="">Оберіть причину</option><option value="0">Ослаблення сигналу</option><option value="1">Зростання рівня шуму</option></select></label></div>'+
     '<textarea id="explanation" rows="2" aria-label="Обґрунтування" placeholder="Поясніть рішення на основі двох вимірів. Що ще варто перевірити?" maxlength="2400"></textarea>'+
-    '<div class="row"><button class="primary" type="submit">Перевірити й зберегти</button><button type="button" id="send">До звіту ЛР 1</button><button type="button" id="saveResult">Завантажити JSON</button></div><p role="status" id="feedback" class="msg"></p></form>'+
+    '<div class="row"><button class="primary" type="submit">Перевірити й зберегти</button><button type="button" id="send">До звіту ЛР 1</button><button type="button" id="saveResult">Завантажити JSON</button><button type="button" id="eraseExercise" class="quiet">Очистити вправу</button></div><p role="status" id="feedback" class="msg"></p></form>'+
     '<details><summary>Як читати дані</summary><p>Відношення сигнал/шум (SNR) у дБ обчислюємо як різницю рівнів сигналу й шуму в дБм. За сталої потужності сигналу зростання шуму знижує SNR. Штрихова лінія показує поріг. Помаранчеві ділянки позначають відліки строго нижче за нього. Наприклад, відліки 7, 8 і 9 утворюють інтервал тривалістю 3 с. Цей дослід використовує спрощену модель і не встановлює наміру чи джерела завади.</p></details></div>';
   const threshold=$('threshold'),position=$('position'),trace=data.trace,feedback=$('feedback');
   let angle,offset;
@@ -820,6 +826,10 @@ function monitor(w){
     toast('Перевірено · '+reportName()+' створено');
   };
   $('send').onclick=()=>toReport(reportName());$('saveResult').onclick=()=>saveFile(reportName());
+  $('eraseExercise').onclick=()=>{
+    if(!confirm('Вилучити відповідь і локальний результат монітора для варіанта '+v+'? Нотатки, завантажені файли та чернетки звітів залишаться.'))return;
+    answer={};report=null;safeSave();refreshFiles();task();monitor(w);toast('Вправу очищено для варіанта '+v+'.');
+  };
   graph();const observer=new ResizeObserver(()=>{if($('curve')&&!w.el.hidden)graph()});observer.observe(w.pane);w.cleanup=()=>observer.disconnect();
 }
 function task(){
