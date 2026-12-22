@@ -621,6 +621,7 @@ web('ble','Сканер BLE','ble',()=> 'instruments.html?lab=3&v='+v,3,'Bluetoo
 web('lte','Хендовер LTE','lte',()=> 'instruments.html?lab=4&v='+v,4,'стільники');
 web('radio','SDR-приймач','radio',()=> 'radio.html?lab=5&v='+v,5,'спектрограма радіо HackRF');
 web('detector','Детектор','detector',()=> 'radio.html?lab=6&v='+v,6,'поріг');
+for(const [n,t,icon,k] of [[1,'Виміри на місцевості','scope','поле огорожа дальність'],[6,'Конструктор детектора','detector','матриця поріг'],[7,'Пост спостереження','spectrum','бпла мікрофон камера'],[8,'Розпізнавання платформи','spectrum','класи правила бпла'],[9,'Детектор порушень GNSS','gnss','глушіння підміна'],[10,'Аудит вузла зв’язку','shield','ризик заходи']])web('bench'+n,t,icon,()=>'bench.html?lab='+n+'&v='+v,n,'стенд '+k);
 web('mod','Модуляція SDR','scope','sdr-modulation.html',5);
 web('wifi','Захист Wi-Fi','wifi','wifi-security.html',2,'WLAN');
 web('iot','Безпека IoT','shield','iot-security.html',3,'RFID NFC LoRaWAN Zigbee');
@@ -643,7 +644,7 @@ const byLab=(app,n)=>app+(n===1?'':n);
 function course(w){
   const total=labNames.slice(1).filter((_,i)=>labSteps(i+1).every(Boolean)).length;
   w.pane.innerHTML='<div class="pad"><div class="row"><h2>Лабораторні роботи</h2><span class="gap"></span><span class="tag '+(total?'ok':'')+'">Завершено '+total+' / 10</span></div><p>Позначки спільні з навчальним кабінетом. Це самооцінка, а не оцінка викладача.</p><div>'+
-    labNames.slice(1).map((name,i)=>{const n=i+1,st=labSteps(n);return '<div class="labRow"><span class="number">'+pad(n)+'</span><b>'+name+'</b><div class="row"><button data-app="'+labID(n)+'">Відкрити</button><button data-app="'+byLab('guide',n)+'">Інструкція</button><button data-app="'+byLab('defense',n)+'">Захист</button><button data-app="'+byLab('report',n)+'">Звіт</button></div>'+
+    labNames.slice(1).map((name,i)=>{const n=i+1,st=labSteps(n);return '<div class="labRow"><span class="number">'+pad(n)+'</span><b>'+name+'</b><div class="row"><button data-app="'+labID(n)+'">Відкрити</button>'+(apps['bench'+n]?'<button data-app="bench'+n+'">Стенд</button>':'')+'<button data-app="'+byLab('guide',n)+'">Інструкція</button><button data-app="'+byLab('defense',n)+'">Захист</button><button data-app="'+byLab('report',n)+'">Звіт</button></div>'+
     '<div class="steps3">'+stepNames.map((t,k)=>'<label><input type="checkbox" data-step="'+n+'-'+k+'" '+(st[k]?'checked':'')+' aria-label="ЛР '+n+': '+t+'">'+t+'</label>').join('')+'</div></div>'}).join('')+
     '</div><div class="row"><a href="./labs.html">До навчального кабінету</a><span class="gap"></span><a href="./illustrated-guide.pdf" target="_blank" rel="noopener">Практикум PDF ↗</a></div></div>';
   w.pane.onchange=e=>{
@@ -870,7 +871,7 @@ function embed(w,a){
       const u=new URL(link.href);
       if(u.origin!==rootURL.origin||!u.href.startsWith(rootURL.href))return;
       const path=u.pathname.slice(rootURL.pathname.length);
-      if(path==='desktop.html'){e.preventDefault();hideAll();return}
+      if(path==='desktop.html'){e.preventDefault();const t=u.searchParams.get('app');if(apps[t])launch(t);else hideAll();return}
       if(path==='labs.html'){e.preventDefault();launch('labs');return}
       if(path==='guide.html'){
         const target=byLab('guide',clip(parseInt(u.searchParams.get('lab'),10)||a.lab||1,1,10));
@@ -892,6 +893,8 @@ function embed(w,a){
         if(target!==w.id){e.preventDefault();launch(target)}
         return;
       }
+      if(path==='bench.html'){const target='bench'+(u.searchParams.get('lab')||1);if(apps[target]&&target!==w.id){e.preventDefault();launch(target)}return}
+      if(path==='index.html'&&u.hash&&a.id.startsWith('guide')){const n=sections.indexOf(u.hash.slice(1));if(n>1){e.preventDefault();launch('lr'+n);return}}
       const dest=Object.values(apps).find(b=>b.url&&appUrl(b).href===u.href);
       if(dest&&dest.id!==w.id){e.preventDefault();launch(dest.id)}
     },true);
