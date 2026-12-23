@@ -53,16 +53,18 @@ const Bench=(()=>{
   }
 
   /* ---- 7. Observation post: twelve 20 s episodes from three sensors ---- */
+  // ac: confidence range, op: chance that the camera sees the object, mask: wind hides the harmonics, tool: engine at constant speed.
   const KINDS={
-    video:{t:'drone',rf:['video','control'],ac:[.62,.9],op:.6},control:{t:'drone',rf:['control'],ac:[.5,.85],op:.5},silent:{t:'drone',rf:[],ac:[.6,.9],op:1},busy:{t:'drone',rf:['video','wifi'],ac:[.45,.8],op:.5},
-    wifi:{t:'none',rf:['wifi'],ac:[.05,.25],op:0},car:{t:'none',rf:['wifi'],ac:[.6,.8],op:0,car:true},bt:{t:'none',rf:['bt'],ac:[.05,.25],op:0},quiet:{t:'none',rf:[],ac:[.03,.2],op:0},blind:{t:'unclear',rf:null,ac:[.08,.25],op:-1}
+    video:{t:'drone',rf:['video','control'],ac:[.55,.9],op:.6,mask:.25},control:{t:'drone',rf:['control'],ac:[.45,.85],op:.5,mask:.3},silent:{t:'drone',rf:[],ac:[.6,.9],op:.75,mask:0},masked:{t:'drone',rf:[],ac:[.35,.55],op:1,mask:1},busy:{t:'drone',rf:['video','wifi'],ac:[.4,.8],op:.5,mask:.3},
+    wifi:{t:'none',rf:['wifi'],ac:[.05,.25],op:0},car:{t:'none',rf:['wifi'],ac:[.6,.8],op:0,car:true},tool:{t:'none',rf:['wifi'],ac:[.6,.88],op:0,tool:true},bird:{t:'none',rf:[],ac:[.05,.2],op:1},bt:{t:'none',rf:['bt'],ac:[.05,.25],op:0},blind:{t:'unclear',rf:null,ac:[.08,.25],op:-1}
   };
   function post(v){
-    const k=kit(v,107),kinds=k.mix(['video','control','silent','busy','wifi','car','bt','quiet','blind',k.pick(['video','control']),k.pick(['wifi','car']),k.pick(['silent','bt'])]);
+    const k=kit(v,107),kinds=k.mix(['video','control','silent','masked','busy','wifi','car','tool','bird','bt','blind',k.pick(['video','control','silent'])]);
     const eps=kinds.map((kind,i)=>{
-      const d=KINDS[kind],seen=d.op<0?null:d.op===1?true:d.op===0?false:k.r()<d.op;
-      return {id:i+1,kind,truth:d.t,on:d.rf!==null,rf:d.rf||[],seed:v*100+i,ac:+k.uni(...d.ac).toFixed(2),
-        tone:d.t==='drone'?k.int(140,240):d.car?k.int(45,90):null,harm:d.t==='drone',optical:seen,start:k.int(1,5),stop:k.int(15,19),bw:k.pick([10,18]),f:k.pick([2420.5,2447,2456.5,2468])};
+      const d=KINDS[kind],seen=d.op<0?null:d.op===1?true:d.op===0?false:k.r()<d.op,masked=d.mask!==undefined&&k.r()<d.mask,drone=d.t==='drone';
+      const tone=drone?k.int(140,240):d.tool?k.pick([100,117,133,150]):d.car?k.int(45,90):null;
+      return {id:i+1,kind,truth:d.t,on:d.rf!==null,rf:d.rf||[],seed:v*100+i,ac:+(masked?k.uni(.33,.5):k.uni(...d.ac)).toFixed(2),
+        tone,harm:drone&&!masked||!!d.tool,drift:drone&&!masked?k.int(9,24):d.tool?k.int(0,1):d.car?k.int(10,30):null,optical:seen,look:seen?(kind==='bird'?'bird':'frame'):null,start:k.int(1,5),stop:k.int(15,19),bw:k.pick([10,18]),f:k.pick([2420.5,2447,2456.5,2468])};
     });
     return {v,eps};
   }
