@@ -622,6 +622,7 @@ web('lte','Хендовер LTE','lte',()=> 'instruments.html?lab=4&v='+v,4,'с�
 web('radio','SDR-приймач','radio',()=> 'radio.html?lab=5&v='+v,5,'спектрограма радіо HackRF');
 web('detector','Детектор','detector',()=> 'radio.html?lab=6&v='+v,6,'поріг');
 for(const [n,t,icon,k] of [[1,'Виміри на місцевості','scope','поле огорожа дальність'],[6,'Конструктор детектора','detector','матриця поріг'],[7,'Пост спостереження','spectrum','бпла мікрофон камера'],[8,'Розпізнавання платформи','spectrum','класи правила бпла'],[9,'Детектор порушень GNSS','gnss','глушіння підміна'],[10,'Аудит вузла зв’язку','shield','ризик заходи']])web('bench'+n,t,icon,()=>'bench.html?lab='+n+'&v='+v,n,'стенд '+k);
+web('worldcases','Кейси зі світу','flag','world-cases.html',0,'події інциденти ші приклади');
 web('aidetector','Чи вірити ШІ-детектору?','detector',()=>'ai-detector.html?v='+v,6,'ші нейронна мережа детектор стенд');
 web('mod','Модуляція SDR','scope','sdr-modulation.html',5);
 web('wifi','Захист Wi-Fi','wifi','wifi-security.html',2,'WLAN');
@@ -894,6 +895,7 @@ function embed(w,a){
         if(target!==w.id){e.preventDefault();launch(target)}
         return;
       }
+      if(path==='world-cases.html'){if(w.id!=='worldcases'){e.preventDefault();launch('worldcases')}return}
       if(path==='ai-detector.html'){if(w.id!=='aidetector'){e.preventDefault();launch('aidetector')}return}
       if(path==='bench.html'){const target='bench'+(u.searchParams.get('lab')||1);if(apps[target]&&target!==w.id){e.preventDefault();launch(target)}return}
       if(path==='index.html'&&u.hash&&a.id.startsWith('guide')){const n=sections.indexOf(u.hash.slice(1));if(n>1){e.preventDefault();launch('lr'+n);return}}

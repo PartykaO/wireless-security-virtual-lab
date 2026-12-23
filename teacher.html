@@ -10,7 +10,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 9px;t
 <section class="box" id="res" hidden><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2>Результати</h2><div class="row"><label>Лабораторна<select id="lab"><option value="">Усі</option></select></label><button id="csv">Завантажити таблицю CSV</button><button id="clear">Очистити</button></div></div><div class="sc"><table><thead><tr><th>Робота</th><th>ЛР</th><th>Варіант</th><th>Завдання</th><th>Перерахунок</th><th>Висновок студента</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="box" id="dup" hidden><h2>Схожі роботи</h2><p class="note">Однаковий варіант сам не є порушенням. Збіг тексту висновку варто переглянути.</p><div class="sc"><table><thead><tr><th>Перша робота</th><th>Друга робота</th><th>Що збігається</th></tr></thead><tbody id="pairs"></tbody></table></div></section>
 <section class="box"><h2>Чого панель не робить</h2><p class="note">Не ставить оцінку й не оцінює зміст висновку. Не доводить, що студент працював сам: код симуляторів відкритий, тож відповідь можна знайти. Надійніше поставити коротке усне запитання про один рядок із таблиці або змінити варіант на захисті.</p></section></main>
-<script src="./bench-model.js?v=3"></script><script src="./range-model.js?v=1"></script><script src="./ai-model.js?v=1"></script>
+<script src="./bench-model.js?v=3"></script><script src="./range-model.js?v=1"></script><script src="./ai-model.js?v=1"></script><script src="./world-cases-data.js?v=1"></script>
 <script>
 (()=>{"use strict";
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),near=(a,b,d)=>Number.isFinite(+a)&&Math.abs(+a-b)<=d+1e-9;let list=[];
@@ -19,6 +19,8 @@ const frames={};function page(f){return frames[f]??=new Promise((ok,no)=>{const 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 async function judge(d,name){
   const v=+d.variant,T=[],add=(t,ok)=>T.push([t,ok]);let lab=+d.lab||0,task='',text=[d.conclusion,d.defense,d.evidence].filter(x=>typeof x==='string').join(' ');
+  if(d.type==='TBZZ_cases'){task='Кейси зі світу';const R=(Array.isArray(d.raw)?d.raw:[]).map(r=>[WORLD_CASES.find(c=>c.id===r.id),r]).filter(([c,r])=>c&&c.act[r.act]&&c.fix[r.first]);if(!R.length)throw Error('немає завершених кейсів');text=R.map(([,r])=>r.why).join(' ');
+    add('завершено кейсів: '+R.length,true);for(const [c,r] of R)add(c.title+': дія '+['не розв’язує проблеми','обґрунтована частково','обґрунтована'][c.act[r.act][1]],c.act[r.act][1]>0);add('захід із першої спроби: '+R.filter(([c,r])=>c.fix[r.first][1]).length+' із '+R.length,true);return {lab,v:0,task,T,text:text.replace(/\s+/g,' ').trim()}}
   if(!(v>=1&&v<=99))throw Error('немає номера варіанта');
   if(d.type==='TBZZ_range'){task='Навчання на вузлі «Явір»';const c=Range.decode(d.code);if(!c||c.v!==v)throw Error('код зміни не відповідає варіанту');const r=Range.run(v,c.log),h=r.st.hist.find(h=>h.tech),first=r.events.find(e=>e.hostile),t=h?.tech,p=t?Object.keys(Range.PLAN).find(p=>Range.PLAN[p].steps.some(s=>s.includes(t))):'x',S=d['Підсумок']?.[0]||{};
     add('зміну доведено до кінця',r.over);add('бали: '+r.score,+S['Бали']===r.score);add('мету зірвано: '+(r.st.goal?'ні':'так'),!r.st.goal);add('перша мета',d.answers?.p===p);add('перша дія',d.answers?.t===(t||'x'));const w=first?.seen?(first.seen-first.turn)*5:null;add('час до перевірки',w===null?/^\s*[-–—−]\s*$/.test(d.answers?.d||''):near(d.answers?.d,w,0))}
