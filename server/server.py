@@ -5,7 +5,7 @@
          python3 server.py --host 0.0.0.0 (доступ з мережі)
 Потрібен лише Python 3.9 або новіший. Імен, паролів та інших персональних даних сервер не збирає.
 """
-import argparse, json, os, re, secrets, threading, time
+import argparse, json, os, re, secrets, sys, threading, time
 from collections import deque
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -188,6 +188,9 @@ class Server(ThreadingHTTPServer):
 
 
 def main():
+    for out in (sys.stdout, sys.stderr):  # консоль Windows не завжди має українські літери
+        if hasattr(out, "reconfigure"):
+            out.reconfigure(errors="replace")
     p = argparse.ArgumentParser(description="Сервер лабораторії ТБЗЗ")
     p.add_argument("--host", default="127.0.0.1", help="0.0.0.0 відкриває доступ з мережі")
     p.add_argument("--port", type=int, default=8080)
