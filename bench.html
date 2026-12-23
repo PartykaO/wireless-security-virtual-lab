@@ -181,7 +181,7 @@ function bindAll(){
   document.querySelectorAll('[data-r]').forEach(i=>{i.oninput=()=>{st[i.dataset.r]=+i.value;st.touched=true;st.done=false;live(i)};i.onchange=()=>{save();draw()}});
   document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>M.act(b.dataset.act));$('[data-check]').onclick=()=>M.check();M.bind?.();
   $('#note').oninput=e=>{st.note=e.target.value;save();side()};$('#wipe').onclick=()=>{if(confirm('Очистити відповіді цього варіанта?')){st=blank();save();draw()}};
-  $('#save').onclick=()=>{const name='TBZZ_LR'+pad(lab)+'_bench_v'+pad(v)+'.json',data={type:'TBZZ_bench',version:1,lab,variant:v,title:M.title,source:'synthetic',...M.out(),conclusion:st.note.trim()},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('#smsg').textContent='Файл '+name+' завантажено. Додайте його в редакторі звітів.'};
+  $('#save').onclick=()=>{const name='TBZZ_LR'+pad(lab)+'_bench_v'+pad(v)+'.json',data={type:'TBZZ_bench',version:1,lab,variant:v,title:M.title,source:'synthetic',...M.out(),conclusion:st.note.trim(),raw:(({note,msg,...x})=>x)(st)},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('#smsg').textContent='Файл '+name+' завантажено. Додайте його в редакторі звітів.'};
 }
 document.title='ЛР '+lab+' · '+M.title;window.TBZZBench={M,get st(){return st},set(x){Object.assign(st,x);save();draw()},B};load(v);
 })();
