@@ -186,6 +186,11 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 128
 
+    def handle_error(self, request, client_address):
+        # Закрита вкладка браузера не є помилкою сервера.
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            super().handle_error(request, client_address)
+
 
 def main():
     for out in (sys.stdout, sys.stderr):  # консоль Windows не завжди має українські літери
