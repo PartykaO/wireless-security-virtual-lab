@@ -29,4 +29,4 @@ $("reveal").onclick=()=>{if(Object.keys(predictions).length!==4){$("reviewStatus
 $("report").onclick=()=>{if(!revealed||!$("conclusion").value.trim()){$("reportStatus").textContent="Відкрийте результати та заповніть висновок.";return}dl("TBZZ_LR05_v"+v+".json",JSON.stringify({version:"2.0",variant:v,source:"synthetic",fsHz:2000000,tuningMHz:2440,results:results(),conclusion:$("conclusion").value},null,2),"application/json;charset=utf-8");$("reportStatus").textContent="Звіт сформовано; перевірте завантаження."};load();
 
 TBZZDraft.attach({key:"sdr-mod",snapshot:()=>({v,predictions,revealed,sync:!$("syncPanel").hidden}),restore:d=>{records=[];$("variant").value=d.state.v;load();predictions=d.state.predictions||{}},after:(d,fill)=>{changeRecord();fill(d.fields);drawSpectrum();if(d.state.sync){$("syncPanel").hidden=false;drawConst()}if(d.state.revealed&&Object.keys(predictions).length===4)$("reveal").click()}});
-</script><script src="./lab-guides.js?v=11"></script><script src="./lab-help.js?v=3"></script></body></html>
+</script><script src="./lab-guides.js?v=12"></script><script src="./lab-help.js?v=3"></script></body></html>
