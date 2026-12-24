@@ -90,19 +90,36 @@ function breaks(o){const r=o.rsn,b=[];if(!r||!r.akm.length||!r.akm.every(a=>[8,9
 const macs=s=>String(s||'').toUpperCase().match(/(?:[0-9A-F]{2}[:\-]){5}[0-9A-F]{2}/g)?.map(x=>x.replace(/-/g,':'))||[];
 function ours(R,ssid,reg){const m=macs(reg),same=R.list.filter(o=>o.ssid&&o.ssid===String(ssid||'').trim()),own=same.filter(o=>m.includes(o.key));return {same,own:own[0]||null,alien:same.filter(o=>!m.includes(o.key))}}
 
+/* ---------- 4. Raspberry Pi: level of our own access point ---------- */
+const TS=[3,4,5,6,8,10,12],KS=[1,2,3],NEED={recall:.8,fp:2},EDGE=10;
+function pi(text,from,to){
+  if(!/^\s*(#[^\n]*\n\s*)?t_s\s*,\s*level_dbm/.test(text))throw Error('Це не файл сенсора: перший рядок таблиці має бути t_s,level_dbm.');
+  const P=[];for(const l of text.split(/\r?\n/)){const m=l.match(/^\s*(\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)?\s*$/);if(m)P.push({t:+m[1],x:m[2]===undefined?null:+m[2]})}
+  if(P.length>20000)throw Error('Запис завеликий.');const heard=P.filter(p=>p.x!==null);if(heard.length<30)throw Error('Точку почуто менше ніж 30 разів. Перевірте BSSID і частоту або зробіть довший запис.');
+  if(!(to>from))throw Error('Кінець події має бути пізніше за початок.');for(const p of P)p.part=Math.abs(p.t-from)<EDGE||Math.abs(p.t-to)<EDGE?'edge':p.t>from&&p.t<to?'in':'out';
+  const q=P.filter(p=>p.part==='out'&&p.x!==null),ev=P.filter(p=>p.part==='in');if(q.length<20||ev.length<8)throw Error('Замало вимірювань поза подією або під час неї. Перевірте час початку й кінця.');
+  const base=med(q.map(p=>p.x)),dev=q.map(p=>Math.abs(p.x-base)).sort((a,b)=>a-b),grid={};
+  /* An empty field is «not heard»: it neither raises an alarm nor resets the counter. */
+  const run=(T,k)=>{let c=0;return P.map(p=>{if(p.x===null)return false;c=Math.abs(p.x-base)>T?c+1:0;return c>=k})};
+  for(const T of TS)for(const k of KS){const a=run(T,k),m={tp:0,fp:0,fn:0,tn:0,delay:null};P.forEach((p,i)=>{if(p.x===null||p.part==='edge')return;m[p.part==='in'?(a[i]?'tp':'fn'):a[i]?'fp':'tn']++});const f=P.find((p,i)=>a[i]&&p.t>=from&&p.t<=to);if(f)m.delay=f.t-from;m.p=m.tp+m.fp?m.tp/(m.tp+m.fp):null;m.r=m.tp/(m.tp+m.fn);m.ok=m.r>=NEED.recall&&m.fp<=NEED.fp;grid[T+'/'+k]=m}
+  const lv=ev.filter(p=>p.x!==null).map(p=>p.x);return {P,base,spread:dev[Math.floor(.95*dev.length)],event:lv.length?med(lv):null,lost:P.filter(p=>p.x===null).length,step:med(P.slice(1).map((p,i)=>p.t-P[i].t)),from,to,grid,run,any:Object.values(grid).some(m=>m.ok)}}
+
 /* ---------- Checking: the same code serves the page and the teacher panel ---------- */
 const num=x=>{const s=String(x??'').trim().replace(/\s/g,'').replace('%','').replace(',','.').replace('−','-');return s===''?NaN:Number(s)},near=(a,b,d)=>Math.abs(num(a)-b)<=d+1e-9;
 const VER=[['seen','Наш передавач видно: рівень зріс у його каналі, поза каналом шум не змінився'],['other','Рівень зріс в іншому каналі: це не наш передавач'],['none','Відмінності немає: за цими записами передавач не виявлено'],['over','Приймач перевантажено: рівень зріс в усьому діапазоні, запис потрібно повторити']];
 const PROOF={hackrf:[['own','Передавач, який ми вмикали, створює цей рівень у цьому місці'],['clean','У мережі немає сторонніх пристроїв'],['foe','У діапазоні працює порушник']],
  ble:[['both','Стала адреса й назва'],['name','Лише назва: адреса змінюється'],['addr','Лише стала адреса'],['no','Нічого сталого в рекламних кадрах немає']],
+ pi:[['level','Рівень нашої точки змінився, причину треба перевірити на місці'],['twin','Замість нашої точки працює двійник'],['jam','Канал навмисно глушать']],
  wifi:[['alien','Є точка з нашою назвою, якої немає в реєстрі'],['ok','Усі точки з нашою назвою є в реєстрі'],['lost','Нашої точки в записі немає']]};
 function ref(st,x){
   if(st==='hackrf'){const c=x.cmp;return {noise:c.noise,centre:c.centre,excess:c.excess,width:c.width,active:c.active,lift:c.lift,verdict:c.verdict}}
   if(st==='ble'){const o=x.tag,s=['public','static'].includes(o.kind);return {random:100*x.R.random,gap:o.gap,kind:o.kind,proof:s?(o.name?'both':'addr'):o.name?'name':'no',count:x.R.list.length}}
+  if(st==='pi')return {base:x.R.base,spread:x.R.spread,grid:Object.fromEntries(Object.entries(x.R.grid).map(([k,m])=>[k,{tp:m.tp,fp:m.fp,fn:m.fn,tn:m.tn,p:m.p,r:m.r,ok:m.ok}])),any:x.R.any};
   const o=x.O;return {sae:100*x.R.sae,count:x.R.list.length,same:o.same.length,breaks:o.own?breaks(o.own):null,ch:o.own?.ch??null,proof:!o.own?'lost':o.alien.length?'alien':'ok'}}
 function judge(st,r,a){
   if(st==='hackrf')return [['рівень шуму без передавача',near(a.noise,r.noise,3)],...(['seen','other'].includes(r.verdict)?[['центральна частота',near(a.centre,r.centre,2.5)],['на скільки зріс рівень',near(a.excess,r.excess,4)]]:[]),['оцінка запису',a.verdict===r.verdict],['що доводить вимір',a.proof==='own'||r.verdict!=='seen']];
   if(st==='ble')return [['частка випадкових адрес',near(a.random,r.random,1.5)],...(r.gap?[['інтервал мітки',near(a.gap,r.gap,Math.max(12,.08*r.gap))]]:[]),['тип адреси',a.kind===r.kind],['що видає мітку',a.proof===r.proof]];
+  if(st==='pi'){const m=r.grid[a.T+'/'+a.k];return [['базовий рівень',near(a.base,r.base,2)],['поріг і підтвердження',!!m&&(m.ok||!r.any)],['точність детектора',!!m&&(m.p===null?/^[-–—−]?$/.test(String(a.p??'').trim()):near(a.p,m.p,.011))],['повнота детектора',!!m&&near(a.r,m.r,.011)],['рішення щодо вимог',a.fit===(r.any?'yes':'no')],['що означає тривога',a.proof==='level']]}
   return [['частка мереж із SAE',near(a.sae,r.sae,1.5)],['кількість точок із нашою назвою',near(a.same,r.same,0)],...(r.breaks?[['порушені вимоги',JSON.stringify([...(a.breaks||[])].sort())===JSON.stringify([...r.breaks].sort())]]:[]),['висновок про точки',a.proof===r.proof]]}
 
 /* ---------- Training records in the real file formats ---------- */
@@ -127,7 +144,10 @@ function trainWifi(v){const r=rng(v*389+11),n=6+Math.floor(r()*7),pk=[],SS='YAVI
     let q=Math.floor(r()*4000);for(let t=r()*.1;t<40;t+=.1024){q++;/* the adapter hops between three channels */if(Math.floor(t/2)%3!==(o.ch<4?0:o.ch<9?1:2)||r()<.12)continue;const L=Math.round(o.l+2*gauss(r)),ts=Math.floor(t*1e6);
       pk.push([T0+t,[0,0,14,0,0x2A,0,0,0,0,0,...w(f),0xA0,0,L&255].slice(0,8).concat([0,0,...w(f),0xA0,0,L&255]),[0x80,0,0,0,255,255,255,255,255,255,...o.m,...o.m,...w(q<<4&65535),ts&255,ts>>8&255,ts>>16&255,ts>>24&255,0,0,0,0,100,0,...w(cap),0,s.length,...s,1,4,0x82,0x84,0x8B,0x96,3,1,o.ch,...rs,...wps]])}});
   pk.sort((a,b)=>a[0]-b[0]);return {ssid:SS,reg:hex(own),file:pcapng(127,pk.map(([t,h,b])=>{h[2]=h.length;return [t,[...h,...b]]}))}}
+function trainPi(v){const r=rng(v*523+17),b=-50-r()*12,s=1.3+r()*.7,weak=v%8===4,drop=weak?1+r()*1.2:6.2+r()*3.2,from=60*(3+Math.floor(r()*3)),to=from+60*(2+Math.floor(r()*2)),L=['# tbzz-sensor 1','t_s,level_dbm'];
+  for(let i=0;i<120;i++){const t=i*5+r()*.4,k=Math.max(0,Math.min(1,(t-from)/6))*Math.max(0,Math.min(1,(to+6-t)/6)),miss=r()<.04,bump=r()<.06?-(6+r()*5):0;L.push(t.toFixed(1)+','+(miss?'':(Math.round(b+Math.sin(i/19)*.8+s*gauss(r)+bump-drop*k)).toFixed(1)))}
+  return {from,to,file:L.join('\n')+'\n'}}
 /* Reference for a training record: used by the teacher panel. */
-function training(st,v){if(st==='hackrf'){const t=trainHackrf(v);return {t,x:{cmp:compare(sweep(t.bg),sweep(t.on),t.own)}}}if(st==='ble'){const t=trainBle(v),R=ble(t.file);return {t,x:{R,tag:findTag(R,t.tag)}}}const t=trainWifi(v),R=wifi(t.file);return {t,x:{R,O:ours(R,t.ssid,t.reg)}}}
-root.Dev={pcap,sweep,compare,ble,findTag,wifi,ours,breaks,macs,ref,judge,training,num,near,KIND,AKM,CIPH,REQ,VER,PROOF,med};if(typeof module!=='undefined')module.exports=root.Dev;
+function training(st,v){if(st==='hackrf'){const t=trainHackrf(v);return {t,x:{cmp:compare(sweep(t.bg),sweep(t.on),t.own)}}}if(st==='ble'){const t=trainBle(v),R=ble(t.file);return {t,x:{R,tag:findTag(R,t.tag)}}}if(st==='pi'){const t=trainPi(v);return {t,x:{R:pi(t.file,t.from,t.to)}}}const t=trainWifi(v),R=wifi(t.file);return {t,x:{R,O:ours(R,t.ssid,t.reg)}}}
+root.Dev={pi,TS,KS,NEED,pcap,sweep,compare,ble,findTag,wifi,ours,breaks,macs,ref,judge,training,num,near,KIND,AKM,CIPH,REQ,VER,PROOF,med};if(typeof module!=='undefined')module.exports=root.Dev;
 })(typeof window!=='undefined'?window:globalThis);
