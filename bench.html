@@ -25,7 +25,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 9px;t
 const B=window.Bench||Bench,q=new URLSearchParams(location.search),LABS=[1,6,7,8,9,10],lab=LABS.includes(+q.get('lab'))?+q.get('lab'):1,$=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),num=(x,d=1)=>x===null||x===undefined||!Number.isFinite(x)?'—':x.toFixed(d).replace('.',',').replace('-','−'),pct=x=>x===null?'—':num(100*x,0)+' %',pad=n=>String(n).padStart(2,'0');
 const val=x=>{const s=String(x??'').trim().replace(',','.').replace('−','-');return s===''?NaN:Number(s)},near=(x,y,d)=>Math.abs(val(x)-y)<=d+1e-9;
-let v=+q.get('v');if(!(v>=1&&v<=99))try{v=+localStorage.getItem('tbzz.bench.last')||1}catch{v=1}
+const maxVariant=lab===10?30:99,validV=x=>Number.isInteger(x)&&x>=1&&x<=maxVariant;
+let v=+q.get('v');
+if(!q.has('v'))try{v=Number(localStorage.getItem('tbzz.bench.last'))}catch{}
+const invalidV=q.has('v')&&!validV(v);
+if(!validV(v))v=1;
 let st={},key='';const blank={1:()=>({pts:[],a:-40,n:2.5,ans:{}}),6:()=>({duty:.6,bw:.2,locked:false,ans:{}}),7:()=>({say:{},locked:false,ans:{}}),8:()=>({rules:[],other:'wlan',locked:false,ans:{},sense:[]}),9:()=>({sig:'cn',x:40,hold:1,b0:0,b1:40,runs:[],locked:false,ans:{}}),10:()=>({tested:[],stat:{},fixes:[],locked:false,ans:{}})}[lab];
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(st));localStorage.setItem('tbzz.bench.last',v)}catch{}};
 function load(n){v=n;key='tbzz.bench.v1.'+lab+'.'+v;st=blank();try{const s=JSON.parse(localStorage.getItem(key)||'null');if(s&&typeof s==='object')st={...st,...s}}catch{}M.init();draw()}
@@ -166,7 +170,7 @@ const M=D[lab];
 function side(){const s=M.steps(),now=s.findIndex(x=>!x[1]);$('#todo').innerHTML=s.map((x,i)=>'<li class="'+(x[1]?'ok':'')+(i===now?' now':'')+'">'+esc(x[0])+'</li>').join('');$('#save').disabled=!(st.done&&(st.note||'').trim().length>=20)}
 function draw(){
   const act=document.activeElement,mark=act?.dataset?Object.entries(act.dataset)[0]:null,y=scrollY;
-  app.innerHTML='<div class="top"><div><h1>ЛР '+lab+'. '+M.title+'</h1><p>'+M.goal+'</p></div><form id="vf"><label>Варіант 1–99<br><input type="number" id="v" min="1" max="99" value="'+v+'" required></label><button>Відкрити</button></form></div><div class="lay"><aside class="side"><section><h2>Що робити</h2><ol class="todo" id="todo"></ol></section><section><h2>Коротко з лекції</h2><ul class="facts">'+M.facts.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><p class="note">'+M.lect+'</p></section><section class="lh"><a href="./guide.html?lab='+lab+'">Інструкція зі скриншотами</a><a href="./guide.html?lab='+lab+'#security">Кібербезпека в цій роботі</a><a href="./report-studio.html?lab='+lab+'">Редактор звітів</a></section></aside><div>'+M.view()+
+  app.innerHTML='<div class="top"><div><h1>ЛР '+lab+'. '+M.title+'</h1><p>'+M.goal+'</p></div><form id="vf"><label>Варіант 1–'+maxVariant+'<br><input type="number" id="v" min="1" max="'+maxVariant+'" value="'+v+'" required></label><button>Відкрити</button></form></div><div class="lay"><aside class="side"><section><h2>Що робити</h2><ol class="todo" id="todo"></ol></section><section><h2>Коротко з лекції</h2><ul class="facts">'+M.facts.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><p class="note">'+M.lect+'</p></section><section class="lh"><a href="./guide.html?lab='+lab+'&v='+v+'">Інструкція зі скриншотами</a><a href="./guide.html?lab='+lab+'&v='+v+'#security">Кібербезпека в цій роботі</a><a href="./report-studio.html?lab='+lab+'&v='+v+'">Редактор звітів</a></section></aside><div>'+M.view()+
   '<section class="box"><h2>Висновок</h2><p class="note">'+M.ask+'</p><textarea id="note" rows="4" maxlength="3000" style="width:100%" aria-label="Висновок">'+esc(st.note||'')+'</textarea><div class="row" style="margin-top:9px"><button class="primary" id="save">Завантажити JSON для звіту</button><button id="wipe">Очистити роботу</button><span class="note" id="smsg" role="status">Чернетка зберігається в цьому браузері.</span></div></section></div></div>';
   side();bindAll();if(mark){const el=document.querySelector('[data-'+mark[0].replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+CSS.escape(mark[1])+'"]');el?.focus({preventScroll:true})}scrollTo(0,y);
 }
@@ -176,7 +180,7 @@ function live(input){
   const now=[...document.querySelectorAll('.lay>div>.box')];[...box.children].forEach((b,i)=>[...b.children].forEach((n,k)=>{const o=now[i]?.children[k];if(o&&o.tagName===n.tagName&&!o.matches('details')&&!o.querySelector('input,select,textarea,button')&&!o.matches('input,select,textarea,button')&&o.outerHTML!==n.outerHTML)o.replaceWith(n.cloneNode(true))}));side();
 }
 function bindAll(){
-  $('#vf').onsubmit=e=>{e.preventDefault();const n=+$('#v').value;if(n>=1&&n<=99){const u=new URL(location.href);u.searchParams.set('v',n);history.replaceState(null,'',u);load(n)}};
+  $('#vf').onsubmit=e=>{e.preventDefault();const n=+$('#v').value;if(validV(n)){const u=new URL(location.href);u.searchParams.set('v',n);history.replaceState(null,'',u);load(n)}};
   document.querySelectorAll('[data-a]').forEach(i=>i.oninput=()=>{st.ans[i.dataset.a]=i.value;st.done=false;save();side()});
   document.querySelectorAll('[data-r]').forEach(i=>{i.oninput=()=>{st[i.dataset.r]=+i.value;st.touched=true;st.done=false;live(i)};i.onchange=()=>{save();draw()}});
   document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>M.act(b.dataset.act));$('[data-check]').onclick=()=>M.check();M.bind?.();
@@ -184,5 +188,11 @@ function bindAll(){
   $('#save').onclick=()=>{const name='TBZZ_LR'+pad(lab)+'_bench_v'+pad(v)+'.json',data={type:'TBZZ_bench',version:1,lab,variant:v,title:M.title,source:'synthetic',...M.out(),conclusion:st.note.trim(),raw:(({note,msg,...x})=>x)(st)},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('#smsg').textContent='Файл '+name+' завантажено. Додайте його в редакторі звітів.'};
 }
 document.title='ЛР '+lab+' · '+M.title;window.TBZZBench={M,get st(){return st},set(x){Object.assign(st,x);save();draw()},B};load(v);
+if(invalidV){
+ const f=$('#vf');f.querySelector('#v').value='';
+ f.insertAdjacentHTML('afterbegin','<b role="alert">Для ЛР '+lab+' оберіть номер 1–'+maxVariant+'.</b>');
+ [...app.children].slice(1).forEach(el=>el.hidden=true);
+}
 })();
 </script></body></html>
+

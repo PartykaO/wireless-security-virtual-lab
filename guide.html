@@ -25,25 +25,50 @@ dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:7px 18px;margin:
 (()=>{"use strict";
 const G=window.TBZZ_GUIDES,S=window.TBZZ_SHOTS||{},q=new URLSearchParams(location.search),n=Math.min(10,Math.max(1,parseInt(q.get('lab'),10)||1)),g=G[n-1],key='tbzz.guide.v1.'+n;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),$=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
-let st={steps:[],tasks:['','',''],quiz:[],v:''};try{st={...st,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}
-const pv=+q.get('v');if(!st.v&&pv>0&&pv<100)st.v=String(pv);
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(st));return true}catch{return false}};
+const maxV=n===10?30:99,valid=x=>Number.isInteger(+x)&&+x>=1&&+x<=maxV;
+const empty=()=>({steps:[],tasks:['','',''],quiz:[],v:''});
+function stored(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
+const last=stored(key)||empty(), pv=q.get('v');
+const chosen=pv===null?last.v:pv;
+let st={...empty(),...(valid(chosen)&&String(chosen)!==String(last.v)?stored(key+'.'+(+chosen)):last),v:valid(chosen)?String(+chosen):''};
+if(pv!==null&&!valid(pv))st=empty();
+if(valid(last.v))try{if(!stored(key+'.'+(+last.v)))localStorage.setItem(key+'.'+(+last.v),JSON.stringify(last))}catch{}
+const save=()=>{try{const data=JSON.stringify(st);if(valid(st.v))localStorage.setItem(key+'.'+(+st.v),data);localStorage.setItem(key,data);return true}catch{return false}};
 document.title='ЛР '+n+' · '+g.short+' · Інструкція';
 $('#pick').innerHTML=G.map(x=>'<a href="?lab='+x.n+'" '+(x.n===n?'aria-current="page"':'')+' title="'+esc(x.short)+'" aria-label="ЛР '+x.n+', '+esc(x.short)+'">'+x.n+'</a>').join('');
 const shot=(id,alt)=>{const z=S[id]||[1200,700];return '<a class="shot" href="./guide/'+id+'.webp" target="_blank" rel="noopener" title="Відкрити у повному розмірі"><img src="./guide/'+id+'.webp" width="'+z[0]+'" height="'+z[1]+'" loading="lazy" alt="Скриншот: '+esc(alt)+'"></a>'};
 /* Generated tools take the student's variant from the address. */
-const withV=u=>{const x=+st.v;if(!(x>0&&x<100))return u;if(/bench\.html|instruments\.html|radio\.html|desktop\.html/.test(u))return u+'&v='+x;if(!/index\.html/.test(u))return u+(u.includes('?')?'&':'?')+'v='+x;return u.replace('?case=1#','?case='+x+'#')};
+const withV=u=>{
+ if(!valid(st.v))return u;
+ const [path,anchor]=u.split('#'),[file,search]=path.split('?'), params=new URLSearchParams(search||'');
+ params.set(file.endsWith('index.html')?'case':'v',+st.v);
+ return file+'?'+params.toString()+(anchor?'#'+anchor:'');
+};
+const simLink=(u,t,css='')=>'<a class="'+css+'" data-sim="'+esc(u)+'" href="'+esc(withV(u))+'">'+esc(t)+'</a>';
 const marks=m=>'<ol class="marks">'+m.map((t,i)=>'<li><b>'+(i+1)+'</b><span>'+esc(t)+'</span></li>').join('')+'</ol>';
 const all=[...g.steps,
  {t:'Перевірте захист на практиці',img:'sec-'+n,text:'Відкрийте «Кіберзахист» для ЛР '+n+' і створіть сценарій свого варіанта. Зафіксуйте два правила, відкрийте контрольну розмітку, потім зафіксуйте третє.',marks:['Правило захисту','Зафіксувати правило','Відкрити розмітку: лише після двох правил'],ok:'Зафіксовано три правила.',link:['./cyber-defense.html?lab='+n,'Відкрити «Кіберзахист»']},
  {t:'Виберіть правило за числами',img:'com-4',text:'Порівняйте пропуски FN, зайві перевірки FP і загальну ціну. Поясніть вибір і наведіть приклад помилки. Експортуйте JSON. На скриншоті приклад ЛР 2; у вашій роботі буде така сама таблиця.',marks:['Порівняння трьох правил','Обране правило','Обґрунтування'],ok:'Збережено файл TBZZ_CYBER з вашим варіантом.'},
  {t:'Оформіть звіт',img:'com-3',text:'У редакторі звітів виберіть ЛР '+n+', вкажіть варіант і додайте файли результатів. Заповніть п’ять основних полів і збережіть PDF. Звіт завантажте у ВНС самостійно.',marks:['Файли JSON, CSV і TXT','Власні скриншоти, якщо потрібні'],ok:'PDF збережено й завантажено у ВНС.',link:['./report-studio.html?lab='+n,'Відкрити редактор звітів']}];
-const first=g.steps.length,step=(s,i)=>'<section class="step" id="step'+(i+1)+'"><h3><i>'+(i+1)+'</i>'+esc(s.t)+'</h3><p>'+esc(s.text)+'</p>'+(s.app?'<div class="go"><a class="open" href="'+withV(s.app[0])+'" data-sim="'+esc(s.app[0])+'">Відкрити симулятор «'+esc(s.app[1])+'»</a></div>':s.link?'<div class="go"><a href="'+s.link[0]+'">'+s.link[1]+'</a></div>':'')+shot(s.img,s.t)+marks(s.marks)+'<label class="done"><input type="checkbox" data-step="'+i+'" '+(st.steps[i]?'checked':'')+'><span><b>Готово, якщо:</b> '+esc(s.ok)+'</span></label></section>';
+const bridges=[
+ ['Як оцінити запас радіолінії','Порівняйте виміряний рівень із чутливістю приймача. Поясніть, як розкид змінює запас. Відсутній вимір залишайте порожнім.'],
+ ['Ідентифікатор і довіра','Зіставте ознаки захисту з політикою й перевірте інвентар окремо. Чому правильна назва мережі ще не підтверджує її походження?'],
+ ['Як розпізнати пристрій BLE','Оцініть типовий інтервал за медіаною різниць між мітками часу. Якщо кілька пристроїв мають однаковий бал ризику, обґрунтуйте пріоритет одного з них.'],
+ ['Що бачить спостерігач','Для двох сценаріїв вкажіть доступні спостереження, альтернативне пояснення та які дані потрібно отримати від оператора.'],
+ ['Коли бракує даних','Зіставте ширину смуги, активність і форму спектра. Не підставляйте відносний рівень у dBFS замість потужності в дБм.'],
+ ['Від вікон до подій','Кілька послідовних тривожних вікон можуть належати одному епізоду. Порахуйте хибні тривоги за годину справного спостереження й окремо вкажіть пропуски запису.'],
+ ['Чи переноситься детектор','Розділіть дані за сеансами запису. Порівняйте оцінку з випадковим поділом і перевірте детектор на фоні з іншого місця.'],
+ ['Калібрування та відмова','Виберіть поріг на валідаційних даних. Під час підсумкового тесту вкажіть частку прийнятих рішень і частку правильних серед них. Рядки без спостереження обліковуйте окремо.'],
+ ['Незалежна розмітка GNSS','Розмітьте шість фрагментів без підказок. Для кожного вкажіть ознаки й межі висновку. Зіставте свою розмітку з другою лише після завершення роботи.'],
+ ['Що доводить журнал','Відрізняйте порушення від відсутності доказу. До кожного запропонованого заходу додайте спосіб перевірки й ознаку успіху.']
+];
+const bridge=bridges[n-1];
+const first=g.steps.length,step=(s,i)=>'<section class="step" id="step'+(i+1)+'"><h3><i>'+(i+1)+'</i>'+esc(s.t)+'</h3><p>'+esc(s.text)+'</p>'+(s.app?'<div class="go"><a class="open" href="'+withV(s.app[0])+'" data-sim="'+esc(s.app[0])+'">Відкрити симулятор «'+esc(s.app[1])+'»</a></div>':s.link?'<div class="go">'+simLink(s.link[0],s.link[1])+'</div>':'')+shot(s.img,s.t)+marks(s.marks)+'<label class="done"><input type="checkbox" data-step="'+i+'" '+(st.steps[i]?'checked':'')+'><span><b>Готово, якщо:</b> '+esc(s.ok)+'</span></label></section>';
 const mix=(a,s)=>{a=a.map((x,i)=>[x,i]);for(let i=a.length-1;i>0;i--){s=(s*1103515245+12345)%2147483648;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-$('#out').innerHTML='<h1>ЛР '+n+'. '+esc(g.short)+'</h1><p class="lead">'+esc(g.goal)+'</p><div class="go"><a class="primary" href="./'+g.url+'">Відкрити роботу</a><a href="#security">До безпекової частини</a></div><p class="muted">Орієнтовно '+g.time+' хв на стендах, звіт удома. На скриншотах демонстраційний варіант '+(g.demo||99)+'. Ваші числа будуть іншими.</p>'+
- '<section class="panel" id="sims"><div class="simh"><h2>Симулятори роботи</h2><label>Ваш варіант <input type="number" id="gv" min="1" max="'+(n===10?30:99)+'" placeholder="1–'+(n===10?30:99)+'" value="'+esc(st.v)+'"></label></div><div class="simlist">'+g.sims.map(s=>'<a href="'+withV(s[0])+'" data-sim="'+esc(s[0])+'"><b>'+esc(s[1])+'</b><span>'+esc(s[2])+'</span></a>').join('')+'</div></section>'+
+$('#out').innerHTML='<h1>ЛР '+n+'. '+esc(g.short)+'</h1><p class="lead">'+esc(g.goal)+'</p><div class="go">'+simLink('./'+g.url,'Відкрити роботу','primary')+'<a href="#security">До безпекової частини</a></div><p class="muted">Орієнтовно '+g.time+' хв на частину А. Роботу з додатковими даними плануйте окремо. На скриншотах демонстраційний варіант '+(g.demo||99)+'. Ваші числа будуть іншими.</p>'+
+ '<section class="panel" id="sims"><div class="simh"><h2>Симулятори роботи</h2><label>Ваш варіант <input type="number" id="gv" min="1" max="'+(n===10?30:99)+'" placeholder="1–'+(n===10?30:99)+'" value="'+esc(st.v)+'"></label></div><p id="vNote" class="muted" role="status"></p><div class="simlist">'+(n===9?simLink('./annotation.html','Розмітка GNSS · Частина Б'):'')+g.sims.map(s=>'<a href="'+withV(s[0])+'" data-sim="'+esc(s[0])+'"><b>'+esc(s[1])+'</b><span>'+esc(s[2])+'</span></a>').join('')+'</div></section>'+
  '<section class="prep" id="prep"><h2>Перед роботою</h2><p>'+esc(g.lec)+'</p><ul>'+g.know.map(k=>'<li>'+esc(k)+'</li>').join('')+'</ul><details><summary>Приклад розрахунку</summary><p>'+esc(g.ex)+'</p></details></section>'+
- '<nav class="bar" aria-label="Розділи"><a href="#prep">Теорія</a><a href="#steps">Кроки</a><a href="#security">Кібербезпека</a><a href="#hand">Що здати</a><span id="prog" role="status"></span></nav>'+
+ '<nav class="bar" aria-label="Розділи"><a href="#prep">Теорія</a><a href="#steps">Кроки</a><a href="#security">Кібербезпека</a><a href="#transfer">До практики</a><a href="#hand">Що здати</a><span id="prog" role="status"></span></nav>'+
  '<div id="steps">'+all.slice(0,first).map(step).join('')+'</div>'+
  '<section class="panel"><h2>Часті помилки</h2><ul class="errs">'+g.errors.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul></section>'+
  '<section class="sec" id="security"><h2>Кібербезпека в цій роботі</h2><p class="story">'+esc(g.sec.story)+'</p><dl class="facts"><dt>Що захищаємо</dt><dd>'+esc(g.sec.asset)+'</dd><dt>Загроза</dt><dd>'+esc(g.sec.threat)+'</dd><dt>Властивість безпеки</dt><dd>'+esc(g.sec.prop)+'</dd></dl>'+
@@ -52,14 +77,52 @@ $('#out').innerHTML='<h1>ЛР '+n+'. '+esc(g.short)+'</h1><p class="lead">'+esc(
  '<form class="tasks" id="tasks"><h3>Завдання за вашими результатами</h3>'+g.sec.tasks.map((t,i)=>'<label>'+(i+1)+'. '+esc(t)+'<textarea rows="3" maxlength="3000" data-task="'+i+'">'+esc(st.tasks[i])+'</textarea></label>').join('')+'<button class="primary" type="submit">Завантажити відповіді для звіту</button><p id="tmsg" class="result" role="status"></p></form>'+
  '<div class="quiz" id="quiz"><h3>Перевірте себе</h3>'+g.sec.quiz.map((x,i)=>'<fieldset data-q="'+i+'"><legend>'+esc(x[0])+'</legend>'+mix(x[1],n*31+i*7+5).map(([o,k])=>'<label><input type="radio" name="q'+i+'" value="'+k+'" '+(st.quiz[i]===k?'checked':'')+'><span>'+esc(o)+'</span></label>').join('')+'<p class="why" role="status"></p></fieldset>').join('')+'</div>'+
  all.slice(first).map((s,i)=>step(s,i+first)).join('')+'</section>'+
- '<section class="panel sec" id="hand"><h2>Що здати</h2><ul>'+[...g.submit,'Відповіді безпекової частини','JSON «Кіберзахисту»','Звіт у PDF'].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="go"><a class="primary" href="./report-studio.html?lab='+n+'">Відкрити редактор звітів</a>'+(n<10?'<a href="?lab='+(n+1)+'">Далі: ЛР '+(n+1)+'</a>':'')+'<a href="#" id="print">Друк або PDF</a></div></section>';
+ '<section class="panel" id="transfer"><p class="muted">Від лекції '+(n<=6?n:n<9?7:8)+' до практики · додаткове завдання</p><h2>'+esc(bridge[0])+'</h2><p>'+esc(bridge[1])+'</p>'+(n===9?'<div class="go">'+simLink('./annotation.html','Розмітити шість фрагментів','primary')+'</div>':'')+'</section><section class="panel sec" id="hand"><h2>Що здати</h2><p class="muted">Частина А. Перевірте номер варіанта у файлах. Два JSON безпекової частини створюються окремо. Якщо викладач призначив частину Б, додайте її матеріали за вказівками у ВНС.</p><ul>'+[...g.submit,'Відповіді з цієї інструкції · TBZZ_LR'+pad(n)+'_security_vNN.json','Порівняння правил · TBZZ_CYBER_LR'+pad(n)+'_vN.json','Один підсумковий звіт у PDF'].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="go">'+simLink('./report-studio.html?lab='+n,'Відкрити редактор звітів','primary')+''+(n<10?'<a href="?lab='+(n+1)+'">Далі: ЛР '+(n+1)+'</a>':'')+'<a href="#" id="print">Друк або PDF</a></div></section>';
 const prog=()=>$('#prog').textContent='Виконано кроків: '+all.filter((_,i)=>st.steps[i]).length+' із '+all.length;
 function mark(f){const i=+f.dataset.q,x=g.sec.quiz[i],a=st.quiz[i];f.querySelectorAll('label').forEach(l=>{const k=+l.querySelector('input').value;l.className=a===undefined||a===null?'':k===x[2]&&a===k?'yes':a===k?'no':''});f.querySelector('.why').textContent=a===undefined||a===null?'':(a===x[2]?'Правильно. ':'Ще ні. ')+x[3]}
 document.querySelectorAll('[data-step]').forEach(b=>b.onchange=()=>{st.steps[+b.dataset.step]=b.checked;save();prog()});
 document.querySelectorAll('[data-q]').forEach(f=>{mark(f);f.onchange=e=>{st.quiz[+f.dataset.q]=+e.target.value;save();mark(f)}});
-$('#gv').oninput=e=>{st.v=e.target.value;save();document.querySelectorAll('[data-sim]').forEach(a=>a.href=withV(a.dataset.sim))};
+const variantInput=$('#gv');
+ document.querySelectorAll('.ws-top a').forEach(a=>{
+  const u=a.getAttribute('href');
+  if(['./cyber-defense.html','./report-studio.html'].includes(u))a.dataset.sim=u+'?lab='+n;
+ });
+const syncLinks=()=>{
+ const x=variantInput.value, wrong=variantInput.validity.badInput||(!x&&valid(st.v))||(!x&&pv!==null&&!valid(pv))||(x!==''&&!valid(x));
+ const note=$('#vNote');
+ if(!x&&valid(st.v)&&!wrong){note.textContent='Вкажіть варіант для перемикання. Збережені відповіді залишаються у своєму варіанті.'}
+ note.textContent=wrong?'Вкажіть ціле число від 1 до '+maxV+'.':x?'Варіант '+x+' передається в симулятори та редактор.'+(+x===maxV?' Демонстраційний приклад.':''):'Перед запуском введіть номер, призначений викладачем.';
+ note.style.color=wrong?'#ffba9c':'';
+ variantInput.setAttribute('aria-invalid',String(wrong));
+ for(const a of document.querySelectorAll('[data-sim]')){
+  if(wrong){a.removeAttribute('href');a.setAttribute('aria-disabled','true')}
+  else{a.href=withV(a.dataset.sim);a.removeAttribute('aria-disabled')}
+ }
+};
+function changeVariant(){
+ const x=variantInput.value;
+ if(!valid(x)){syncLinks();return}
+ if(valid(st.v)&&+st.v!==+x){
+  save();
+  st={...empty(),...stored(key+'.'+(+x))};
+  document.querySelectorAll('[data-step]').forEach(el=>el.checked=!!st.steps[+el.dataset.step]);
+  document.querySelectorAll('[data-task]').forEach(el=>el.value=st.tasks[+el.dataset.task]||'');
+  document.querySelectorAll('[data-q]').forEach(f=>{
+   f.querySelectorAll('input').forEach(el=>el.checked=st.quiz[+f.dataset.q]===+el.value);
+   mark(f);
+  });
+  $('#tmsg').textContent='';prog();
+ }
+ st.v=String(+x);save();syncLinks();
+}
+variantInput.oninput=changeVariant;
+variantInput.onchange=()=>{
+ if(!valid(variantInput.value)){syncLinks();return}
+ try{const u=new URL(location.href);u.searchParams.set('v',+variantInput.value);history.replaceState(null,'',u)}catch{}
+};
+syncLinks();
 $('#tasks').oninput=e=>{if(e.target.dataset.task)st.tasks[+e.target.dataset.task]=e.target.value;$('#tmsg').textContent=save()?'Збережено в цьому браузері.':'Сховище недоступне. Завантажте відповіді.'};
-$('#tasks').onsubmit=e=>{e.preventDefault();const v=+st.v,max=n===10?30:99;if(!Number.isInteger(v)||v<1||v>max){$('#tmsg').textContent='Вкажіть свій варіант від 1 до '+max+'.';$('#gv').focus();return}
+$('#tasks').onsubmit=e=>{e.preventDefault();const v=+variantInput.value,max=maxV;if(!Number.isInteger(v)||v<1||v>max){$('#tmsg').textContent='Вкажіть свій варіант від 1 до '+max+'.';$('#gv').focus();return}
  const miss=st.tasks.findIndex(t=>!String(t||'').trim());if(miss>=0){$('#tmsg').textContent='Дайте відповідь на завдання '+(miss+1)+'.';$('[data-task="'+miss+'"]').focus();return}
  const data={type:'TBZZ_security_part',version:1,lab:n,variant:v,title:g.short,asset:g.sec.asset,threat:g.sec.threat,evidence:g.sec.tasks.map((t,i)=>(i+1)+'. '+t+'\n'+st.tasks[i].trim()).join('\n\n'),'Безпекові завдання':g.sec.tasks.map((t,i)=>({'Завдання':t,'Відповідь':st.tasks[i].trim()})),'Самоперевірка':g.sec.quiz.map((x,i)=>({'Запитання':x[0],'Правильно':st.quiz[i]===x[2]?'так':st.quiz[i]==null?'без відповіді':'ні'}))};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='TBZZ_LR'+pad(n)+'_security_v'+pad(v)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('#tmsg').textContent='Файл '+a.download+' завантажено. Додайте його в редакторі звітів ЛР '+n+'.'};
@@ -67,3 +130,4 @@ $('#print').onclick=e=>{e.preventDefault();document.querySelectorAll('img[loadin
 prog();if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}
 })();
 </script></body></html>
+

@@ -321,7 +321,7 @@ function configure(){
   put('screenTitle',ble?'Оголошення датчика А':'Рівні сигналу на маршруті');
   put('device',ble?'48 с · 12 вікон':'RSRP · дБм');
   $('link'+lab).setAttribute('aria-current','page');
-  $('report').href=$('reportTop').href='./report-studio.html?lab='+lab;
+  $('report').href=$('reportTop').href='./report-studio.html?lab='+lab+'&v='+v;
   $('primaryLab').href=ble?'./iot-security.html':'./mobile-security.html';
   put('howto','У редакторі звітів для ЛР '+lab+' натисніть «Додати файли» та виберіть JSON. У ньому є параметри дослідів, виміри й висновок. Оцінку у ВНС стенд не виставляє.');
   put('question',ble?'Які поля залишали датчик упізнаваним після зміни адреси? Обґрунтуйте вибір інтервалу за кількістю оголошень і вікон із прийманням.':
@@ -342,7 +342,9 @@ function store(){
 }
 function start(n){
   pause();
-  v=n; key='tbzz.instrument.v1.'+lab+'.'+v;
+  v=n; $('report').href=$('reportTop').href='./report-studio.html?lab='+lab+'&v='+v;
+  $('primaryLab').href=(ble?'./iot-security.html':'./mobile-security.html')+'?v='+v;
+  key='tbzz.instrument.v1.'+lab+'.'+v;
   $('variant').value=v;
   for(const id of [3,4]) $('link'+id).href='?lab='+id+'&v='+v;
   url.searchParams.set('lab',lab);url.searchParams.set('v',v);
@@ -564,3 +566,4 @@ if(validV(value)) start(value);else start(1);
 
 </script>
 </body></html>
+

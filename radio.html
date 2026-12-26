@@ -32,6 +32,7 @@ let v,key,rows,frame,paused,data,cost,target,history=[],samples,x,peak,clip,offs
 function rng(n){return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
 function evaluate(t){let tp=0,tn=0,fp=0,fn=0;for(let [a,b] of data)a>=t?b?tp++:fp++:b?fn++:tn++;return [t,tp,tn,fp,fn,fp+cost*fn]}
 function init(n){
+ $('report').href='./report-studio.html?lab='+lab+'&v='+n;
  v=n;key='tbzz-radio-1-'+lab+'-'+v;let s={};try{s=JSON.parse(localStorage.getItem(key))||{}}catch{}
  rows=s.rows||[];frame=s.frame||0;paused=false;history=[];$('v').value=v;$('note').value=s.note||'';put('pause','Пауза');
  for(let id of ['freq','gain','th'])$(id).value=s[id]??$(id).defaultValue;
@@ -105,3 +106,4 @@ $('export').onclick=()=>download('TBZZ_LR0'+lab+'_radio_v'+v+'.json',JSON.string
 let n=+params.get('v');if(!n)try{n=+localStorage.getItem('tbzz-radio-last')}catch{}init(Number.isInteger(n)&&n>0&&n<100?n:1);
 window.onresize=()=>draw(false);if(!D)setInterval(()=>{if(!paused&&!document.hidden){frame++;draw()}},180);
 </script></html>
+

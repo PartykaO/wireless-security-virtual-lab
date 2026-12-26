@@ -8,11 +8,18 @@ document.head.append(css);const box=document.createElement('section');box.classN
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function show(){
   const n=fixed||byHash[location.hash.slice(1)],g=window.TBZZ_GUIDES.find(g=>g.n===n);box.hidden=!g;if(!g||box.dataset.n===String(n))return;box.dataset.n=n;
-  const u='./guide.html?lab='+n;
+  const pageParams=new URLSearchParams(location.search),assigned=Number(fixed?pageParams.get('v'):pageParams.get('case')),tail=Number.isInteger(assigned)&&assigned>=1&&assigned<=(n===10?30:99)?'&v='+assigned:'';
+  const u='./guide.html?lab='+n+tail;
+  function forward(url){
+   if(!tail)return url;
+   const dst=new URL(url,location.href);
+   dst.searchParams.set(dst.pathname.endsWith('/index.html')?'case':'v',assigned);
+   return dst.href;
+  }
   box.innerHTML='<div class="lh-top"><b>ЛР '+n+' · '+esc(g.short)+'</b><a class="lh-main" href="'+u+'">Інструкція зі скриншотами</a></div>'+
-    '<p class="lh-sims">Симулятори: '+g.sims.map(s=>'<a href="'+esc(s[0])+'">'+esc(s[1])+'</a>').join(' · ')+'</p>'+
+    '<p class="lh-sims">Симулятори: '+g.sims.map(s=>'<a href="'+esc(forward(s[0]))+'">'+esc(s[1])+'</a>').join(' · ')+'</p>'+
     '<details><summary>Кроки роботи ('+g.steps.length+')</summary><ol>'+g.steps.map((s,i)=>'<li><a href="'+u+'#step'+(i+1)+'">'+esc(s.t)+'</a>. '+esc(s.ok)+'</li>').join('')+'</ol></details>'+
-    '<details><summary>Кібербезпека в цій роботі</summary><p><b>Захищаємо:</b> '+esc(g.sec.asset)+' <b>Загроза:</b> '+esc(g.sec.threat)+'</p><p>Дайте відповіді за своїми результатами:</p><ol>'+g.sec.tasks.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><p><a href="'+u+'#security">Відкрити безпекову частину</a> · <a href="./cyber-defense.html?lab='+n+'">Перевірити політики захисту</a></p></details>';
+    '<details><summary>Кібербезпека в цій роботі</summary><p><b>Захищаємо:</b> '+esc(g.sec.asset)+' <b>Загроза:</b> '+esc(g.sec.threat)+'</p><p>Дайте відповіді за своїми результатами:</p><ol>'+g.sec.tasks.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><p><a href="'+u+'#security">Відкрити безпекову частину</a> · <a href="./cyber-defense.html?lab='+n+tail+'">Перевірити політики захисту</a></p></details>';
 }
 // A restored draft must not leave the section menu pointing at another lab.
 const menu=()=>{const q=document.getElementById('quickTab'),h=location.hash.slice(1);if(q&&h&&[...q.options].some(o=>o.value===h))q.value=h};menu();
@@ -24,3 +31,4 @@ if(fixed&&field&&own>0&&own<100&&+field.value!==own){
 }
 show();addEventListener('hashchange',show);document.addEventListener('click',()=>setTimeout(show,0));
 })();
+

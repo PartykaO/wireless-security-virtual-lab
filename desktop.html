@@ -636,7 +636,7 @@ const labNames=['','Параметри радіоканалу','Захист WLA
 const sections=['','guide','','','','','perimeter','signatures','flightlog','gnss','audit'];
 const labID=n=>({2:'wifi',3:'iot',4:'mobile',5:'mod'})[n]||'lr'+n;
 for(let i=1;i<=10;i++){
-  if(sections[i]) web('lr'+i,'ЛР '+i+' · '+labNames[i],'labs',()=> 'index.html'+(i>=6&&i<=9?'?case='+v:'')+'#'+sections[i],i);
+  if(sections[i]) web('lr'+i,'ЛР '+i+' · '+labNames[i],'labs',()=> 'index.html?case='+v+'#'+(i===1?'channel':sections[i]),i);
   if(i>1){
     web('guide'+i,'Інструкція · ЛР '+i,'help',()=>'guide.html?lab='+i+'&v='+v,i);
     web('report'+i,'Звіт · ЛР '+i,'report','report-studio.html?lab='+i,i);
@@ -827,7 +827,14 @@ function saveFile(name){
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 function refreshFiles(){const w=windows.get('files');if(w)fileManager(w)}
-function appUrl(a){return new URL(typeof a.url==='function'?a.url():a.url,rootURL)}
+function appUrl(a){
+ const u=new URL(typeof a.url==='function'?a.url():a.url,rootURL);
+ if(a.lab||/^(report|defense)$/.test(a.id)){
+  if(a.lab===10&&v>30)return new URL('guide.html?lab=10&v='+v,rootURL);
+  u.searchParams.set(u.pathname.endsWith('/index.html')?'case':'v',String(v))
+ }
+ return u
+}
 function knownLab(filename,fallback,raw){
   if(fileExt(filename)==='json'){
     try {let r=JSON.parse(raw);if(r.type==='TBZZ_report_draft'||r.origin==='imported')return 0;
@@ -926,7 +933,7 @@ function frameVariant(w){
 /* Moves a program to the desktop variant. Programs that hold answers ask first, so those stay as they are. */
 function syncVariant(w,quiet){
   const a=apps[w.id];w.el.querySelector('.sync')?.remove();
-  if(!w.frame||ownVariant(a))return;
+  if(!w.frame||ownVariant(a)||(a.lab===10&&v>30))return;
   let doc,now;try{doc=w.frame.contentDocument;now=frameVariant(w)}catch{return}
   if(!now||now===v)return;
   if(typeof a.url!=='function'&&quiet){
@@ -1613,3 +1620,4 @@ layoutReady=true;saveLayout();
 })();
 
 </script></body></html>
+
