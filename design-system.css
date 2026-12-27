@@ -138,3 +138,37 @@ body.ws-legacy .panel{color:#172e40}
 body.ws-legacy .ws-compact label{font-size:12px}
 body.ws-legacy .ws-full-nav{margin-bottom:10px}
 @media(max-width:650px){body.ws-legacy header{padding-block:13px}body.ws-legacy header h1{font-size:23px;margin:7px 0}body.ws-legacy header small{font-size:10px}body.ws-legacy header p{font-size:12px}body.ws-legacy .ws-compact{padding:9px;grid-template-columns:minmax(100px,.7fr) minmax(0,1fr)}body.ws-legacy .ws-draft-status{font-size:11px;padding:8px;margin-bottom:8px}}
+@font-face{font-family:Golos;src:url("./ai-range/fonts/golos-text-cyrillic-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Golos;src:url("./ai-range/fonts/golos-text-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-2115,U+2120-218F}
+
+/* Course shell 1.4. Keep instrument panels dark, reading pages light. */
+@media screen{
+body{font-family:Golos,system-ui,sans-serif}
+body:not(.ws-legacy){--bg:#0d182e;--panel:#142441;--line:#304565;--text:#f3f7ff;--cyan:#82efe2;--muted:#b4c4de;--accent:#a9c8ff}
+body .ws-top{background:#fff;color:#152641;border-bottom:1px solid #dbe2ed}
+body .ws-top-inner{gap:8px 20px;min-height:70px;padding-block:11px}
+body .ws-top .ws-brand{color:#132544;letter-spacing:-.02em;font-weight:660}
+body .ws-top .ws-brand small{color:#596c89;letter-spacing:0}
+body .ws-brand svg{border-radius:10px;background:#2851d2}
+body .ws-brand svg rect,body .ws-brand svg path:first-of-type{display:none}
+body .ws-brand svg path:last-of-type{transform:scale(1.67);transform-origin:18px 18px;stroke:white;stroke-width:1.15}
+body .ws-top .ws-links a{color:#465975;font-weight:550;padding:9px 12px}
+body .ws-top .ws-links a:hover,body .ws-top .ws-links a[aria-current=page]{color:#214bc6;background:#eaf0ff;box-shadow:none}
+body .ws-top :focus-visible{outline-color:#244ecb}
+body:not(.ws-legacy) .panel{box-shadow:0 4px 15px #00102b10}
+body .ws-top-inner .ws-links{max-width:100%;min-width:0}
+body.ws-report>header,body.ws-defense>header{padding-block:24px}
+body.ws-report>header h1,body.ws-defense>header h1{font-size:clamp(27px,3vw,38px);letter-spacing:-.036em}
+body.ws-report>header>p,body.ws-defense>header>p{font-size:15px}
+body.ws-report>header>a:first-child,body.ws-defense>header>a:first-child{display:none}
+body.ws-report>header>p:first-of-type{color:#78eada}
+body.ws-report main{gap:18px}
+body.ws-report main>section,body.ws-defense main>section{border-radius:15px}
+body.ws-report .primary,body.ws-defense .primary{background:#75f2db;color:#102337}
+@media(max-width:865px){
+body .ws-top .ws-top-inner{display:block;padding-top:12px;padding-bottom:7px}
+body .ws-top .ws-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin-top:8px;padding:2px 0}
+body .ws-top .ws-links a{padding:7px 10px}
+body .ws-top .ws-brand{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+}

@@ -199,7 +199,10 @@ dialog form{display:grid;gap:14px}
 @media(min-width:951px) and (max-width:1100px){#task{width:252px;right:2%}}
 @media(max-width:430px){.graph .toolbar{gap:5px}.graph .toolbar .quiet{padding-inline:3px}}
 
-</style>
+@font-face{font-family:Golos;src:url("./ai-range/fonts/golos-text-cyrillic-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Golos;src:url("./ai-range/fonts/golos-text-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-2115,U+2120-218F}
+
+@media screen {html,body{font-family:Golos,system-ui,sans-serif}button.primary{background:#75f1de;color:#0c2244}h1,h2{letter-spacing:-.025em}}#wall{background-image:linear-gradient(110deg,#08162be0,transparent 70%),url(./wallpaper.webp)}#bar{background:#0a1833f0}#bar #variant{border-color:#618dc9;background:#234074}.shortcut:hover{background:#4670ba40;border-color:#8ac7f17d}.shortcut{text-shadow:0 1px 4px #000b}.shortcut .appicon{border-radius:14px}</style>
 </head><body>
 <div id="wall" aria-hidden="true"></div>
 <header id="bar">
