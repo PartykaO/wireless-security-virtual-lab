@@ -49,7 +49,7 @@ fieldset{border:0;padding:0;margin:20px 0 0}legend,.fld>span,.sel>span,.rng>span
 .hero .hint{color:#dbe3ff}
 .map{width:100%;height:auto;display:block;max-height:640px}
 .map text{font:700 21px Sofia,"Arial Narrow",sans-serif;fill:#1b2f8f}.map .lab{fill:#fff;font-size:21px}
-.map .iso{fill:none;stroke:#fff;stroke-width:1.2;opacity:.42}.map .road{fill:none;stroke:var(--sea3);stroke-linecap:round;stroke-linejoin:round}
+.map .iso{fill:none;stroke:#fff;stroke-width:1.2;opacity:.42}.map .wire{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}.map .road{fill:none;stroke:var(--sea3);stroke-linecap:round;stroke-linejoin:round}
 .map .bld{fill:#fff}.map .shade{fill:var(--sea2)}.map .tree{fill:var(--sea2)}.map .bay{stroke:#fff;stroke-width:2;opacity:.55}
 .map a{cursor:pointer;outline-offset:0}.map .pin rect{fill:var(--sea);stroke:#fff;stroke-width:3}.map .pin text{fill:#fff;font-size:24px;font-weight:800;text-anchor:middle}
 .map .pin.done rect{fill:#fff}.map .pin.done text{fill:#1b35a6}.map .pin.next rect{fill:#ffd23c;stroke:#10141f}.map .pin.next text{fill:#10141f}
@@ -99,7 +99,14 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}capt
 .bars{margin:10px 0}.bars th{font-weight:400;text-align:start;width:42%;padding:4px 12px 4px 0;line-height:1.3;font-size:15px}.bars td{padding:4px 0}.bars.short th{width:1%;white-space:nowrap}.bars i{display:block;height:15px;min-width:2px;background:var(--own);border-radius:0 3px 3px 0}.bars .v{width:1%;white-space:nowrap;padding-left:10px;font-size:15px}.bars i.unk{background:var(--unk)}.bars i.foe{background:var(--foe)}.bars i.dim{background:var(--dim)}
 .heat{table-layout:fixed;border-collapse:separate;border-spacing:3px;min-width:430px;font-size:14px}.heat th{font-weight:600;font-size:13.5px;color:var(--soft);text-align:center}.heat td{padding:0;text-align:center}.heat span,.heat button{display:grid;place-items:center;width:100%;min-height:42px;padding:0;border-radius:3px;font-size:14px;font-weight:600}.heat button{border:1.5px dashed var(--dim);background:var(--ground);color:var(--soft)}.heat .hit{background:color-mix(in srgb,var(--own) calc(52% + var(--q)*48%),var(--own-soft));color:var(--on)}.heat .miss{background:var(--foe);color:var(--on)}.heat tfoot td{color:var(--soft);padding-top:5px}
 
+.heat button.hit,.heat button.miss{border:0}.heat button.hit:hover:not(:disabled){background:var(--own)}.heat button.miss:hover:not(:disabled){background:var(--foe)}.heat button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+#p14m{margin-top:20px}.tb b{font-weight:700}
+.link{min-height:0;padding:4px 2px;border:0;color:var(--own);font-size:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}.link:hover:not(:disabled){background:none;color:var(--ink)}
+.tool canvas{width:100%;max-width:460px;height:auto;display:block;border-radius:3px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:0 10px}.pick.nums label+label{border-top:0}.brief ul{margin:6px 0;padding-left:20px}.brief li{margin:4px 0}
+
 /* Charts */
+.tagn circle{fill:var(--ink)}.plot .tagn text{fill:var(--ground);font-weight:700}
 .plot{width:100%;margin:8px 0}.plot svg{display:block;max-width:100%;overflow:visible}.plot text{font:13px Golos,system-ui,sans-serif;fill:var(--soft)}.plot .note{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--pane);stroke-width:4px;stroke-linejoin:round}.grid{stroke:var(--line);stroke-width:1}
 .ln{fill:none;stroke:var(--own);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.ln.dim{stroke:var(--dim);stroke-width:1.7}.ln.foe{stroke:var(--foe)}.ln.unk{stroke:var(--unk)}.area{fill:var(--own);opacity:.1}.ref{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:6 4}
 .mk{fill:var(--own);stroke:var(--pane);stroke-width:1.5}.mk.dim{fill:var(--dim);stroke:none;opacity:.6}.mk.foe{fill:var(--foe)}.mk.unk{fill:var(--unk)}.mk.sel{stroke:var(--ink);stroke-width:3}.mk[role=button]{cursor:pointer}.band-r,.band{}.plot .band{fill:var(--unk-soft)}.tick{stroke-width:1.4;opacity:.55;stroke:var(--own);fill:none}.tick.foe{stroke:var(--foe);opacity:.8}

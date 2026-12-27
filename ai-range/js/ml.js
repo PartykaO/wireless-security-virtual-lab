@@ -105,6 +105,24 @@ const ML = (() => {
     const one = x => { let s = 0; for (const t of T) s += walk(t, x); return s / T.length; };
     return { kind: 'RF', T, one, score: Z => Z.map(one), size: T.reduce((a, t) => a + nodes(t), 0) };
   }
+  /* Forest for several classes, close to the one in scikit-learn: bootstrap, Gini, square root of the features, no depth limit.
+     Every leaf keeps the shares of the classes; the answer is their mean over the trees. */
+  function many(X, y, K, o = {}) {
+    const n = X.length, { cuts, D, d } = binner(X, o.bins ?? 64), r = C.rng(...(o.seed ?? [1])), min = o.min ?? 1, mtry = o.mtry ?? Math.max(1, Math.floor(Math.sqrt(d))), T = [];
+    const node = ix => {
+      const c = new Float64Array(K); for (const i of ix) c[y[i]]++; const N = ix.length, leaf = () => ({ p: c.map(z => z / N) });
+      if (N < 2 * min || N < 2 || c.some(z => z === N)) return leaf();
+      let best = null, tried = 0; const base = c.reduce((s, z) => s + z * z, 0) / N;
+      for (const j of r.mix([...Array(d).keys()])) {
+        if (tried >= mtry && best) break; tried++; const nb = cuts[j].length + 1; if (nb < 2) continue; const H = new Int32Array(nb * K), Dj = D[j]; for (const i of ix) H[Dj[i] * K + y[i]]++;
+        const L = new Float64Array(K); let nl = 0; for (let b = 0; b < nb - 1; b++) { let m = 0; for (let k = 0; k < K; k++) { const h = H[b * K + k]; L[k] += h; m += h; } if (!m) continue; nl += m; if (nl < min) continue; if (N - nl < min) break; let a = 0, z = 0; for (let k = 0; k < K; k++) { a += L[k] * L[k]; const q = c[k] - L[k]; z += q * q; } const g = a / nl + z / (N - nl) - base; if (g > 1e-9 && (!best || g > best.g)) best = { j, b, g }; }
+      }
+      if (!best) return leaf(); const l = [], q = [], Dj = D[best.j]; for (const i of ix) (Dj[i] <= best.b ? l : q).push(i); return { j: best.j, c: cuts[best.j][best.b], l: node(l), r: node(q) };
+    };
+    for (let t = 0; t < (o.trees ?? 60); t++) T.push(node(Array.from({ length: n }, () => r.int(0, n - 1))));
+    const all = x => { const s = new Float64Array(K); for (let t of T) { while (t.l) t = x[t.j] > t.c ? t.r : t.l; for (let k = 0; k < K; k++) s[k] += t.p[k]; } return s.map(z => z / T.length); };
+    return { kind: 'RF', T, all, one: x => all(x)[1], score: Z => Z.map(x => all(x)[1]) };
+  }
   function boost(X, y, o = {}) {
     const n = X.length, bn = binner(X), rate = o.rate ?? .15, T = [], F = new Float64Array(n), g = new Float64Array(n), h = new Float64Array(n), idx = [...Array(n).keys()];
     const p0 = Math.min(.99, Math.max(.001, y.reduce((a, v) => a + v, 0) / n)), b0 = Math.log(p0 / (1 - p0)); F.fill(b0);
@@ -250,6 +268,6 @@ const ML = (() => {
     const sc = scaler(rows, feats), X = sc.all(rows), y = rows.map(label), m = TRAIN[kind](X, y, seed);
     return { kind, feats, sc, m, size: m.size, row: r => m.one(sc.one(r)), rows: rs => rs.map(r => m.one(sc.one(r))) };
   }
-  return { sig, scaler, logreg, forest, boost, knn, net, mlp, autoencoder, recErr, iforest, pr, auc, confusion, quantile, threshold, psi, reliability, isotonic, shapley, fit, TRAIN, MNAME, LOGS };
+  return { sig, scaler, logreg, forest, many, boost, knn, net, mlp, autoencoder, recErr, iforest, pr, auc, confusion, quantile, threshold, psi, reliability, isotonic, shapley, fit, TRAIN, MNAME, LOGS };
 })();
 if (typeof module !== 'undefined') module.exports = ML;
