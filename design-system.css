@@ -172,3 +172,13 @@ body .ws-top .ws-links a{padding:7px 10px}
 body .ws-top .ws-brand{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 }
+/* Narrow course links */
+@media screen and (max-width:865px) {
+ body .ws-top .ws-links { flex-wrap:wrap; overflow:visible; gap:3px; }
+ body .ws-top .ws-links a { padding:8px; }
+}
+@media screen and (max-width:510px) {
+ body .ws-top .ws-links { justify-content:space-between; gap:2px; }
+ body .ws-top .ws-links a { padding:8px 5px; font-size:12px; }
+ body .ws-top .ws-links:has(a:nth-child(5)) a[aria-current=page] { display:none; }
+}
