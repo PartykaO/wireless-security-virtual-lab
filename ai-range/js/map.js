@@ -9,8 +9,8 @@ const Plan = (() => {
     { p: [[565, 190], [680, 190], [680, 300], [565, 300]], t: 'Лабораторія', x: 622, y: 228 },
     { p: [[150, 300], [330, 300], [330, 390], [150, 390]], t: 'Приймальне відділення', x: 240, y: 334 },
     { p: [[410, 330], [540, 330], [540, 460], [470, 460], [470, 420], [410, 420]], t: 'Адміністрація', x: 475, y: 366 }];
-  const PIN = { 1: [436, 396], 2: [412, 148], 3: [506, 440], 4: [598, 268], 5: [268, 164], 6: [184, 360], 7: [180, 500], 8: [700, 116], 9: [512, 394], 10: [150, 126], 11: [128, 40], 12: [186, 40], 13: [244, 40], 14: [302, 40], 15: [360, 40], 16: [418, 40] };
-  const TREES = [[60, 230], [84, 250], [58, 262], [92, 282], [66, 300], [392, 214], [414, 226], [394, 240], [566, 40], [590, 54], [614, 38], [636, 56], [694, 350], [712, 374], [690, 392], [716, 410], [392, 512], [414, 530], [436, 512], [458, 530], [480, 512], [394, 294], [380, 312]];
+  const PIN = { 1: [436, 396], 2: [412, 148], 3: [506, 440], 4: [598, 268], 5: [268, 164], 6: [184, 360], 7: [180, 500], 8: [700, 116], 9: [512, 394], 10: [150, 126], 11: [128, 40], 12: [186, 40], 13: [244, 40], 14: [302, 40], 15: [360, 40], 16: [418, 40], 17: [476, 40] };
+  const TREES = [[60, 230], [84, 250], [58, 262], [92, 282], [66, 300], [392, 214], [414, 226], [394, 240], [640, 34], [664, 48], [688, 32], [706, 52], [694, 350], [712, 374], [690, 392], [716, 410], [392, 512], [414, 530], [436, 512], [458, 530], [480, 512], [394, 294], [380, 312]];
   const level = (x, y) => { let s = 0; for (const [a, b, p] of AP) { const d = Math.max(8, Math.hypot(x - a, y - b)); s += Math.pow(10, (p - 31 * Math.log10(d / 8) - 40) / 10); } return 10 * Math.log10(s); };
   /* Marching squares: joins crossings of one level into short segments. */
   function contour(z) {
@@ -32,7 +32,7 @@ const Plan = (() => {
       <g>${[0, 1, 2, 3, 4, 5].map(i => `<path class="bay" d="M${130 + i * 32} 470v44"/>`).join('')}</g>
       ${HOUSES.map(h => `<polygon class="shade" points="${poly(h.p, 9, 10)}"/>`).join('')}${HOUSES.map(h => `<polygon class="bld" points="${poly(h.p)}"/>`).join('')}
       ${HOUSES.map(h => `<text class="bl" x="${h.x}" y="${h.y}" text-anchor="middle">${h.t}</text>`).join('')}
-      <text class="lab" x="130" y="456">Стоянка</text><path class="wire" d="M128 40H418M274 40V90"/><text class="lab" x="456" y="48">на даху</text><text class="lab" x="672" y="124" text-anchor="end">інші лікарні</text><path class="bay" style="opacity:1" d="M700 160l-14 34M700 160l14 34M691 180h18"/>
+      <text class="lab" x="130" y="456">Стоянка</text><path class="wire" d="M128 40H476M274 40V90"/><text class="lab" x="514" y="48">на даху</text><text class="lab" x="672" y="124" text-anchor="end">інші лікарні</text><path class="bay" style="opacity:1" d="M700 160l-14 34M700 160l14 34M691 180h18"/>
       <circle class="ping" cx="250" cy="500" r="20"/><path class="foe" d="M250 480l20 20l-20 20l-20 -20z"/><text class="lab" x="250" y="543" text-anchor="middle">порушник</text>
       ${Object.entries(PIN).map(([n, [x, y]]) => { const s = state(+n); return `<a href="#post-${n}" aria-label="Пост ${n}: ${UI.esc(s.name)}${s.done ? ', виконано' : ''}"><g class="pin ${s.done ? 'done' : ''} ${s.next ? 'next' : ''}" style="transform-origin:${x}px ${y}px" data-tip="${UI.esc(s.name)}"><rect x="${x - 19}" y="${y - 19}" width="38" height="38" rx="2"/><text x="${x}" y="${y + 8}">${n}</text></g></a>`; }).join('')}</svg>`;
   }
