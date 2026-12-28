@@ -203,7 +203,7 @@ dialog form{display:grid;gap:14px}
 @font-face{font-family:Golos;src:url("./ai-range/fonts/golos-text-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-2115,U+2120-218F}
 
 @media screen {html,body{font-family:Golos,system-ui,sans-serif}button.primary{background:#75f1de;color:#0c2244}h1,h2{letter-spacing:-.025em}}#wall{background-image:linear-gradient(110deg,#08162be0,transparent 70%),url(./wallpaper.webp)}#bar{background:#0a1833f0}#bar #variant{border-color:#618dc9;background:#234074}.shortcut:hover{background:#4670ba40;border-color:#8ac7f17d}.shortcut{text-shadow:0 1px 4px #000b}.shortcut .appicon{border-radius:14px}</style>
-</head><body>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%2310161b%27/%3E%3Cpath d=%27M8 45h9l4-7 4 7h5l6-30 7 30h4l3-9 4 9h2%27 fill=%27none%27 stroke=%27%23ffd60a%27 stroke-width=%275%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"></head><body>
 <div id="wall" aria-hidden="true"></div>
 <header id="bar">
  <a href="./labs.html" class="brand" title="До каталогу курсу"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ТБЗЗ</span></a>
@@ -215,7 +215,7 @@ dialog form{display:grid;gap:14px}
  <button id="variant" title="Змінити варіант"></button>
  <button id="full" class="iconbtn" aria-label="На весь екран" title="На весь екран"><i data-symbol="full"></i></button>
  <time id="clock"></time>
- <a href="./labs.html" class="return" title="Повернутися в кабінет" aria-label="До кабінету"><span>Кабінет</span><i data-symbol="exit"></i></a>
+ <a href="./labs.html" class="return" title="Повернутися в кабінет"><span>Кабінет</span><i data-symbol="exit"></i></a>
 </header>
 <main id="stage" aria-label="Робочий стіл">
  <div id="shortcuts"></div>
@@ -1569,7 +1569,7 @@ function dataView(w){
 function task(){
   const all=caseList(),n=all.find(c=>!c.done),i=all.indexOf(n);
   const points=data.trace.map((r,i)=>(i*4.2)+','+(38-r.snr*1.13)).join(' ');
-  $('task').setAttribute('aria-label',n?'Відкрити завдання «'+n.title+'»':'Переглянути виконані завдання');
+  $('task').title=n?'Відкрити завдання «'+n.title+'»':'Переглянути виконані завдання';
   $('task').innerHTML='<span class="taskcap">'+(n?'Завдання '+(i+1)+' із '+all.length+' · ЛР '+pad(n.lab):'✓ Варіант '+pad(v))+'</span><strong>'+(n?n.title:'Усі завдання виконано')+'</strong>'+
     (i===0?'<svg class="spark" viewBox="0 0 248 41" aria-hidden="true" preserveAspectRatio="none"><path d="M0 '+(38-data.limit*1.13)+'H248" stroke="#ffc77c" stroke-dasharray="4 4" opacity=".85"/><polyline points="'+points+'" fill="none" stroke="#74efdb" stroke-width="1.8" stroke-linejoin="round"/></svg>':'')+
     '<span class="info">'+(i===0?'Коли SNR опускається нижче '+data.limit+' дБ і що змінюється в цей час?':n?{wlan:'Хто видає себе за точку мережі tbzz-lab?',rf:'Чи є у 120 с запису канал зв’язку БпЛА?',gnss:'Де зник сигнал, а де координатам не можна вірити?'}[n.id]:'Передайте результати до звітів або виберіть інший варіант.')+'</span>'+

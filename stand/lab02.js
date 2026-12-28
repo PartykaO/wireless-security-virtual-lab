@@ -1,0 +1,109 @@
+/* ЛР 2. Захист мереж Wi-Fi: аналізатор кадрів 802.11. */
+(function(root){
+'use strict';
+const node=typeof module!=='undefined',K=node?require('./kit.js'):root.K;
+const PR=['WPA3-Personal','WPA2-Personal','WPA2/WPA3 transition','OWE','Enterprise (EAP-TLS)','Open'];
+const NAME={'WPA3-Personal':'WPA3-Personal','WPA2-Personal':'WPA2-Personal','WPA2/WPA3 transition':'Перехідний WPA2/WPA3','OWE':'OWE, шифрування без пароля','Enterprise (EAP-TLS)':'Enterprise, 802.1X','Open':'Відкрита мережа'};
+const AKM={'WPA3-Personal':[8],'WPA2-Personal':[2],'WPA2/WPA3 transition':[2,8],'OWE':[18],'Enterprise (EAP-TLS)':[5]},MF={'WPA3-Personal':[1,1],'WPA2-Personal':[1,0],'WPA2/WPA3 transition':[1,0],'OWE':[1,1],'Enterprise (EAP-TLS)':[1,1]};
+const AN={1:'802.1X',2:'PSK',5:'802.1X, SHA-256',8:'SAE',18:'OWE'};
+const pair=v=>[PR[(v-1)%6],PR[((v-1)%6+1+2*(Math.floor((v-1)/6)%3))%6]];
+const mac=b=>b.map(x=>K.hex(x)).join(':'),asc=s=>[...s].map(c=>c.charCodeAt(0)),le=(x,n)=>Array.from({length:n},(_,i)=>Math.floor(x/256**i)&255);
+const SSID='LAB-NET',BC=[255,255,255,255,255,255];
+function rsn(p,x){if(p==='Open')return null;const [c,r]=MF[p],cap=x|(c<<7)|(r<<6),a=AKM[p];return{akm:a,cap,body:[1,0,0,15,172,4,1,0,0,15,172,4,...le(a.length,2),...a.flatMap(k=>[0,15,172,k]),...le(cap,2),...(c?[0,0,0,15,172,6]:[])]}}
+/* кадр – байти та розмітка полів: [назва, значення, початок, довжина, розділ] */
+function mgmt(sub,ra,ta,bss,seq,o){const b=[sub<<4,o.prot?0x40:0,o.dur||0,0,...ra,...ta,...bss,...le(seq<<4,2)],F=[['Тип кадру',o.name,0,2,0],['Одержувач',mac(ra),4,6,0],['Передавач',mac(ta),10,6,0],['BSSID',mac(bss),16,6,0],['Номер послідовності',String(seq),22,2,0]];
+ const put=(n,v,x,s=1)=>{F.push([n,v,b.length,x.length,s]);b.push(...x)},ie=(id,x,rows)=>{const p=b.length;b.push(id,x.length,...x);for(const [n,v,o,l,k] of rows)F.push([n,v,p+2+o,l,2,k])};
+ return{b,F,put,ie}}
+function beacon(B,seq,ts,sub=8,ra=BC){const f=mgmt(sub,ra,B.mac,B.mac,seq,{name:sub===8?'Beacon':'Probe Response'});f.put('Мітка часу, мкс',K.group(ts),le(ts,8));f.put('Інтервал маяків','100 TU, 102,4 мс',[100,0]);f.put('Можливості',B.p==='Open'?'0x0421, Privacy = 0':'0x0431, Privacy = 1',B.p==='Open'?[0x21,4]:[0x31,4]);
+ f.ie(0,asc(B.ssid),[['SSID',B.ssid,0,B.ssid.length]]);f.ie(1,[0x8c,0x12,0x98,0x24,0xb0,0x48,0x60,0x6c],[['Швидкості','6–54 Мбіт/с',0,8]]);f.ie(3,[B.ch],[['Канал',String(B.ch),0,1]]);if(sub===8)f.ie(5,[0,1,0,0],[['TIM','період DTIM 1',0,4]]);
+ if(B.r){const n=B.r.akm.length;f.ie(48,B.r.body,[['RSN: шифр групи','00-0F-AC:4, CCMP-128',2,4],['RSN: парний шифр','00-0F-AC:4, CCMP-128',8,4],['RSN: спосіб автентифікації (AKM)',B.r.akm.map(k=>'00-0F-AC:'+k).join(' і '),14,4*n,'akm'],['RSN Capabilities','0x'+K.hex(B.r.cap,4),14+4*n,2,'cap'],...(MF[B.p][0]?[['Шифр керівних кадрів','00-0F-AC:6, BIP-CMAC-128',18+4*n,4]]:[])]);if(B.r.akm.includes(8))f.ie(244,[0x20],[['RSN Extension','0x20, SAE H2E',0,1]])}
+ return f}
+function make(v){
+ const r=K.rng(v*4127+11),[pa,pb]=pair(v),x=[0,12][v%2],ad=()=>[0x0a,0x1f,K.int(r,16,250),K.int(r,16,250),K.int(r,16,250),K.int(r,16,250)],mA=ad(),mB=ad(),twin=v%3!==0;
+ const mk=(id,ssid,m,ch,p,s)=>({id,ssid,mac:m,ch,p,s,r:rsn(p,x),b:mac(m)});
+ const A=mk('A',SSID,mA,6,pa,-52-K.int(r,0,6)),B=mk('B',SSID,mB,6,pb,-60-K.int(r,0,6)),L=[A,B];
+ if(twin){const m=mA.slice();m[5]^=[1,2,4,16][v%4];L.push(mk('C',SSID,m,6,pa==='Open'||v%2?'WPA2-Personal':'Open',-41-K.int(r,0,4)))}
+ L.push(mk('N1','CAFE-FREE',ad(),6,'Open',-74),mk('N2','HOME-2417',ad(),5,'WPA2-Personal',-81));
+ const sta=ad(),Fr=[],t0=K.int(r,2e8,9e8);const add=(t,B,f,kind,info,s)=>Fr.push({t,bss:B?B.b:'',ssid:B?B.ssid:'',kind,info,s:s+Math.round(K.gauss(r)*1.4),ch:B?B.ch:6,ta:f.ta,b:f.b,F:f.F,B});
+ L.forEach((B,i)=>{let q=K.int(r,200,3800);const o=r()*100;for(let k=0;k<6;k++){const f=beacon(B,(q+k)&4095,t0+Math.round((o+k*102.4)*1000));f.ta=B.b;add(o+k*102.4+r()*.6,B,f,'beacon','Beacon, '+B.ssid,B.s)}});
+ /* один клієнт приєднується до точки B */
+ const S=mac(sta);let t=210;const go=(f,ta,kind,info,s)=>{f.ta=ta;add(t+=1+r()*3,B,f,kind,info,s)};let f=mgmt(4,BC,sta,BC,61,{name:'Probe Request'});f.ie(0,asc(SSID),[['SSID',SSID,0,SSID.length]]);go(f,S,'join','Probe Request, шукає '+SSID,-55);
+ go(beacon(B,900,t0+t*1000|0,5,sta),B.b,'join','Probe Response, '+SSID,B.s);
+ const sae=B.r&&B.r.akm.includes(8);for(const [ra,ta,n,k] of sae?[[B.mac,sta,1,1],[sta,B.mac,1,2],[B.mac,sta,2,1],[sta,B.mac,2,2]]:[[B.mac,sta,1,1],[sta,B.mac,2,2]]){f=mgmt(11,ra,ta,B.mac,62+n,{name:'Authentication'});f.put('Алгоритм',sae?'3, SAE':'0, Open System',[sae?3:0,0]);f.put('Крок',String(n),[n,0]);f.put('Стан',sae&&n===1?'126, обмін SAE з H2E':'0, успішно',[sae&&n===1?126:0,0]);if(sae){const z=n=>Array.from({length:n},()=>K.int(r,0,255));if(n===1){f.put('Група','19, крива P-256',[19,0]);f.put('Скаляр','32 байти',z(32));f.put('Елемент','64 байти',z(64))}else{f.put('Send-Confirm','1',[1,0]);f.put('Підтвердження','32 байти',z(32))}}go(f,mac(ta),'join','Authentication, '+(sae?(n===1?'SAE Commit':'SAE Confirm'):'крок '+n),k===1?-55:B.s)}
+ f=mgmt(0,B.mac,sta,B.mac,66,{name:'Association Request'});f.put('Можливості','0x0431',[0x31,4]);f.put('Інтервал прослуховування','10',[10,0]);f.ie(0,asc(SSID),[['SSID',SSID,0,SSID.length]]);f.ie(1,[0x8c,0x12,0x98,0x24,0xb0,0x48,0x60,0x6c],[['Швидкості','6–54 Мбіт/с',0,8]]);const ca=B.r?B.r.akm[B.r.akm.length-1]:0;if(B.r)f.ie(48,[1,0,0,15,172,4,1,0,0,15,172,4,1,0,0,15,172,ca,0x80,0],[['RSN: AKM, який обрав клієнт','00-0F-AC:'+ca,14,4],['RSN Capabilities клієнта','0x0080',18,2]]);go(f,S,'join','Association Request, '+SSID,-55);
+ f=mgmt(1,sta,B.mac,B.mac,901,{name:'Association Response'});f.put('Можливості','0x0431',[0x31,4]);f.put('Стан','0, успішно',[0,0]);f.put('AID','1',[1,0xc0]);f.ie(1,[0x8c,0x12,0x98,0x24,0xb0,0x48,0x60,0x6c],[['Швидкості','6–54 Мбіт/с',0,8]]);go(f,B.b,'join','Association Response, успішно',B.s);
+ if(B.r)[[0,0x88],[1,0x108],[0,0x13c8],[1,0x308]].forEach(([up,k0],i)=>{const ki=k0|({2:2,5:3}[B.r.akm[B.r.akm.length-1]]||0), ta=up?sta:B.mac,ra=up?B.mac:sta,b=[8,up?1:2,0x3c,0,...ra,...(up?ta:B.mac),...B.mac,...le(70+i<<4,2),170,170,3,0,0,0,0x88,0x8e,2,3,0,95,2,ki>>8,ki&255,0,up?0:16,0,0,0,0,0,0,0,i<2?1:2,...Array.from({length:32},()=>i<3?K.int(r,0,255):0),...new Array(32).fill(0),...Array.from({length:16},()=>i?K.int(r,0,255):0),0,0];const f={b,F:[['Тип кадру','Data',0,2,0],['Одержувач',mac(ra),4,6,0],['Передавач',mac(ta),10,6,0],['BSSID',B.b,16,6,0],['EtherType','0x888E, EAPOL',30,2,1],['Повідомлення','EAPOL-Key '+(i+1)+' з 4',36,3,1],['Лічильник повторів',String(i<2?1:2),43,8,1]]};go(f,mac(ta),'eapol','EAPOL-Key, повідомлення '+(i+1)+' з 4',up?-55:B.s)});
+ for(let i=0;i<5;i++){const up=i%2,b=[0x88,(up?1:2)|(B.r?0x40:0),0x30,0,...(up?B.mac:sta),...(up?sta:B.mac),...B.mac,...le(80+i<<4,2),0,0,...(B.r?Array.from({length:40},()=>K.int(r,0,255)):[170,170,3,0,0,0,8,6,0,1,8,0,6,4,0,up?1:2,...(up?sta:B.mac),10,0,0,up?23:1,...(up?[0,0,0,0,0,0]:sta),10,0,0,up?1:23])],f={b,F:[['Тип кадру','QoS Data',0,2,0],['Protected',B.r?'1, вміст зашифровано':'0, вміст відкритий: видно запит ARP',1,1,0],['Одержувач',mac(up?B.mac:sta),4,6,0],['Передавач',mac(up?sta:B.mac),10,6,0]]};t+=14;go(f,up?S:B.b,'data','QoS Data, '+(B.r?'зашифровано':'відкритий вміст'),up?-55:B.s)}
+ /* сплеск кадрів від’єднання з іншим рівнем сигналу */
+ t=470;for(let i=0;i<4;i++){const X=i%2?A:B;f=mgmt(12,sta,X.mac,X.mac,K.int(r,1,4000),{name:'Deauthentication'});f.put('Причина','7',[7,0]);f.ta=X.b;add(t+=2.2,X,f,'deauth','Deauthentication від імені точки '+X.id+', причина 7',-39)}
+ Fr.sort((a,b)=>a.t-b.t);Fr.forEach((f,i)=>f.no=i+1);return{v,A,B,L,twin,C:L.find(b=>b.id==='C'),Fr,reg:[A.b,B.b]}}
+const mfp=p=>p==='Open'?'no':MF[p].join('/'),okp=p=>(p==='WPA3-Personal'||p==='Enterprise (EAP-TLS)');
+const capS=r=>r.cap==null?'поля RSN немає':'0x'+K.hex(r.cap,4);
+const lab={n:2,make,
+ cols:[['b','BSSID'],['ssid','SSID'],[r=>r.akm||'немає','AKM'],[r=>capS(r),'RSN Capabilities'],['s','Рівень, дБм']],
+ row:(r,d)=>({t:'Маяк '+r.b+(r.b===d.A.b?', точка A':r.b===d.B.b?', точка B':''),d:(r.akm?'AKM '+r.akm+', ':'')+capS(r),h:(r.akm?r.akm.replace(/ і /g,', ')+' <em>AKM</em>':'')+capS(r)}),
+ check(v,s,d=make(v)){
+  const a=s.ans,R=s.rows,has=B=>R.some(r=>r.b===B.b),lan=d.L.filter(b=>b.ssid===SSID),q=(id,B,n)=>({id,s:'analyse',k:'a',name:n,ok:a[id]?a[id]===(id[0]==='m'?mfp(B.p):B.p):null,say:id[0]==='m'?(B.r?'Розкладіть 0x'+K.hex(B.r.cap,4)+' на біти. Біт 7 – MFPC, біт 6 – MFPR, лік від нуля справа.':'У маяку цієї точки немає елемента RSN узагалі.'):'Звірте код AKM із переліком: 2 – PSK, 5 – 802.1X, 8 – SAE, 18 – OWE.',want:id[0]==='m'?(B.r?'MFPC / MFPR = '+mfp(B.p).replace('/',' / '):'елемента RSN немає'):NAME[B.p]});
+  const pol=[d.A,d.B].filter(B=>okp(B.p)).map(B=>B.id).join('')||'0',de=[d.A,d.B].filter(B=>B.r&&MF[B.p][1]).map(B=>B.id).join('')||'0',nm={A:'лише A',B:'лише B',AB:'обидві','0':'жодна'};
+  return [
+   {id:'ra',s:'measure',k:'m',name:'Маяк точки A записано',ok:has(d.A)||null},{id:'rb',s:'measure',k:'m',name:'Маяк точки B записано',ok:has(d.B)||null},
+   {id:'all',s:'measure',k:'m',name:'Записано всі точки з назвою '+SSID,ok:lan.every(has)||null,note:R.length?'Знайдено адрес: '+lan.filter(has).length:null},
+   q('ma',d.A,'Захист керівних кадрів точки A'),q('pa',d.A,'Режим захисту точки A'),q('mb',d.B,'Захист керівних кадрів точки B'),q('pb',d.B,'Режим захисту точки B'),
+   {id:'pol',s:'defend',k:'d',name:'Відповідність політиці',ok:a.pol?a.pol===pol:null,say:'Потрібні одразу дві ознаки: AKM 8 або 5 і MFPR = 1. OWE шифрує, але не автентифікує точку.',want:nm[pol]},
+   {id:'twin',s:'defend',k:'d',name:'Точка поза реєстром',ok:a.twin?a.twin===(d.twin?d.C.b:'none'):null,say:'Порівняйте адреси зі свого журналу з реєстром посимвольно.',want:d.twin?d.C.b:'усі точки є в реєстрі'},
+   {id:'de',s:'defend',k:'d',name:'Стійкість до підробленого від’єднання',ok:a.de?a.de===de:null,say:'Напевно – лише там, де захист керівних кадрів обов’язковий, тобто MFPR = 1.',want:nm[de]},
+   {id:'proof',s:'defend',k:'e',name:'Що доводить маяк',ok:a.proof?a.proof==='only':null,say:'SSID і BSSID передаються відкрито, тому їх можна повторити.',want:'лише те, що хтось передає такий кадр'}]},
+ solve(v){const d=make(v),lan=d.L.filter(b=>b.ssid===SSID),rec=(B,i)=>({i,b:B.b,ssid:B.ssid,akm:B.r?B.r.akm.map(k=>'00-0F-AC:'+k).join(' і '):null,cap:B.r?B.r.cap:null,s:B.s,no:1}),pol=[d.A,d.B].filter(B=>okp(B.p)).map(B=>B.id).join('')||'0',de=[d.A,d.B].filter(B=>B.r&&MF[B.p][1]).map(B=>B.id).join('')||'0';
+  return{rows:lan.map(rec),ans:{guess:'no',ma:mfp(d.A.p),pa:d.A.p,mb:mfp(d.B.p),pb:d.B.p,pol,twin:d.twin?d.C.b:'none',de,proof:'only',text:'У точки A поле '+(d.A.r?'0x'+K.hex(d.A.r.cap,4):'RSN відсутнє')+', у точки B '+(d.B.r?'0x'+K.hex(d.B.r.cap,4):'його немає')+'. Маяк показує можливості точки, а не стан клієнта.'}}},
+ evidence:(v,s,d)=>[...new Set(s.rows.flatMap(r=>[r.cap!=null?'0x'+K.hex(r.cap,4):null,r.akm&&r.akm.split(' і ')[0]])),'MFPR',...s.rows.map(r=>r.b)],
+ know:['Маяк (Beacon) містить елемент RSN: спосіб автентифікації (AKM), шифри та поле RSN Capabilities.','У RSN Capabilities біт 7 (MFPC) означає, що захист керівних кадрів підтримується, біт 6 (MFPR) – що він обов’язковий.','AKM 00-0F-AC:2 – PSK, :5 – 802.1X із SHA-256, :8 – SAE, :18 – OWE. SAE та 802.1X автентифікують учасників, OWE лише шифрує.'],
+ about:'Угорі список перехоплених кадрів, унизу ліворуч поля вибраного кадру, праворуч його байти. Натисніть на поле, і відповідні байти підсвітяться.',
+ steps:{
+  predict:{title:'Дві точки, одна назва',text:d=>'<p>Обидві точки доступу університету оголошують мережу <b>'+SSID+'</b>. Керівник вважає, що й захист у них однаковий.</p><p class="why">Перевірте це за маяками: їх точка передає десять разів на секунду всім охочим.</p>',
+   inputs:[{id:'guess',type:'pick',label:'Чи означає однакова назва мережі однаковий захист?',opts:[['yes','Так, це одна мережа'],['no','Ні, кожна точка оголошує свої параметри'],['chan','Лише якщо точки на одному каналі']]}]},
+  measure:{title:'Прочитайте маяки',text:d=>'<table class="reg"><tr><th>Реєстр точок доступу</th><th>BSSID</th></tr><tr><td>Точка A</td><td class="mono">'+d.A.b+'</td></tr><tr><td>Точка B</td><td class="mono">'+d.B.b+'</td></tr></table><ul><li><span class="k">Наступна точка</span> веде до маяка іншої точки.</li><li><span class="k">Поле RSN</span> відкриває параметри захисту. Запишіть їх для A, B і <b>кожної</b> точки з назвою '+SSID+'.</li></ul>',where:['next','rsn','rec'],
+   hints:['Клавіша «Тип» лишає у списку лише маяки, «Мережа» – лише '+SSID+'.','Порахуйте, скільки різних адрес оголошують '+SSID+'. Їх може бути більше, ніж у реєстрі.'],
+   after:d=>'<b>Маяки записано</b>'+(d.twin?'Назву '+SSID+' оголошують три адреси, а в реєстрі їх дві. До цього повернемося в етапі «Захист».':'Обидві адреси збігаються з реєстром.')},
+  analyse:{title:'Розшифруйте захист',text:()=>'<p>RSN Capabilities – це 16 бітів. Натисніть на поле, і прилад покаже кожен біт. <b>Біт 7</b> (MFPC): захист керівних кадрів підтримується. <b>Біт 6</b> (MFPR): він обов’язковий.</p>',where:'rsn',
+   inputs:(()=>{const M=[['1/1','MFPC = 1, MFPR = 1'],['1/0','MFPC = 1, MFPR = 0'],['0/0','MFPC = 0, MFPR = 0'],['no','Елемента RSN немає']],P=PR.map(p=>[p,NAME[p]]);return[{id:'ma',type:'sel',label:'Точка A: захист керівних кадрів',opts:M},{id:'pa',type:'sel',label:'Точка A: режим захисту',opts:P},{id:'mb',type:'sel',label:'Точка B: захист керівних кадрів',opts:M},{id:'pb',type:'sel',label:'Точка B: режим захисту',opts:P}]})(),
+   hints:['0x00C0 у двійковому записі: 1100 0000. Крайній правий біт має номер 0.','Режим визначає AKM: 2 – PSK, 5 – 802.1X, 8 – SAE, 18 – OWE. Два коди одразу означають перехідний режим.','Якщо елемента RSN немає, мережа відкрита, і про біти говорити не можна.'],
+   solution:d=>[d.A,d.B].map(B=>'Точка '+B.id+': '+(B.r?'AKM '+B.r.akm.map(k=>k+' ('+AN[k]+')').join(' і ')+', поле 0x'+K.hex(B.r.cap,4):'елемента RSN немає')).join('. ')+'.',
+   after:d=>'<b>'+(d.A.p===d.B.p?'Захист однаковий':'Назва одна, захист різний')+'</b>Точка A: '+NAME[d.A.p]+'. Точка B: '+NAME[d.B.p]+'.'},
+  defend:{title:'Знайдіть слабке місце',text:()=>'<p>Політика університету: лише <b>SAE або 802.1X</b> і <b>обов’язковий</b> захист керівних кадрів.</p><p>У записі є сплеск кадрів Deauthentication з незвично високим рівнем. Їх видно, якщо клавішею <span class="k">Тип</span> вибрати «Від’єднання».</p>',where:['type','ssid'],
+   inputs:d=>{const O=[['A','Лише точка A'],['B','Лише точка B'],['AB','Обидві точки'],['0','Жодна']];return[{id:'pol',type:'pick',label:'Яка точка виконує політику?',opts:O},{id:'twin',type:'pick',label:'Яка точка з назвою '+SSID+' не внесена до реєстру?',opts:[...d.L.filter(b=>b.ssid===SSID).map(b=>b.b).sort().map(b=>[b,'<span class="mono">'+b+'</span>']),['none','Усі точки є в реєстрі']]},{id:'de',type:'pick',label:'Де підроблений кадр Deauthentication напевно не від’єднає клієнта?',opts:O},{id:'proof',type:'pick',label:'Що доводить маяк зі знайомими назвою та адресою?',opts:[['own','Це точка університету'],['only','Лише те, що хтось передає такий кадр'],['sec','Клієнти приєдналися безпечно']]}]},
+   hints:['Для політики мають виконуватися дві умови разом: AKM 8 або 5 і MFPR = 1.','Адреса сторонньої точки може відрізнятися лише одним знаком.','Коли MFPR = 0, клієнт може приєднатися без захисту керівних кадрів, і тоді підробка спрацює.'],
+   solution:d=>'Точка A: '+NAME[d.A.p]+'. Точка B: '+NAME[d.B.p]+'. '+(d.twin?'Поза реєстром '+d.C.b+'.':'Сторонніх адрес немає.'),
+   after:d=>'<b>Що робити далі</b>'+(d.twin?'Адреси '+d.C.b+' у реєстрі немає. Це привід перевірити її на місці, а не доказ атаки: точку могли поставити й не внести до реєстру. ':'Збіг із реєстром не доводить справжності: адресу можна скопіювати. ')+'Вимкніть перехідний режим і зробіть захист керівних кадрів обов’язковим.'},
+  conclude:{title:'Висновок',text:()=>'<p>Поясніть у 2–3 реченнях, де захист обов’язковий і чому маяк не доводить, що клієнт справді приєднався із захистом.</p>',
+   inputs:[{id:'text',type:'area',label:'Ваш висновок',note:'Спирайтеся на свої записи. Натисніть на значення, щоб вставити його в текст.',ph:'У точки A поле RSN Capabilities дорівнює …'}],
+   hints:['Назвіть значення RSN Capabilities обох точок і поясніть біти 6 і 7.','Згадайте, який кадр показує параметри, що їх узгодив клієнт: Association Request.'],
+   after:'<b>На реальному стенді</b>Збережіть запис у форматі pcap і відкрийте його у Wireshark: поля будуть ті самі. З адаптером у режимі моніторингу так само читають маяки власної точки.'}},
+ files:ctx=>[{label:'Запис pcap для Wireshark',name:'TBZZ-LR2-V'+K.pad(ctx.v)+'.pcap',type:'application/vnd.tcpdump.pcap',data:()=>new Blob([lab.pcap(ctx.d)])}],
+ /* linktype 127: заголовок radiotap із частотою та рівнем */
+ pcap(d){const o=[0xd4,0xc3,0xb2,0xa1,2,0,4,0,0,0,0,0,0,0,0,0,0,0,4,0,127,0,0,0],T0=1798444800;for(const f of d.Fr){const rt=[0,0,15,0,0x2a,0,0,0,0,0,...le(2407+5*f.ch,2),0xc0,0,f.s&255],n=rt.length+f.b.length,us=Math.round(f.t*1000);o.push(...le(T0+Math.floor(us/1e6),4),...le(us%1e6,4),...le(n,4),...le(n,4),...rt,...f.b)}return Uint8Array.from(o)},
+ mount(ctx){
+  const {d}=ctx,h=K.h,TY=[['all','усі'],['beacon','Beacon'],['join','приєднання'],['eapol','EAPOL'],['deauth','від’єднання']],NT=['', SSID],st={i:0,ty:'all',net:'',f:null};
+  const list=()=>d.Fr.filter(f=>(st.ty==='all'||f.kind===st.ty)&&(!st.net||f.ssid===st.net));let L=list(),sel=0;
+  const rig=new K.Rig(ctx.host,{title:'Аналізатор кадрів',over:true,tall:true,nopar:'Кадрів за цим фільтром немає',
+   keys:[{id:'frame',label:'Кадр',val:()=>L.length?'№ '+L[st.i].no:'–',param:{name:'Кадр у списку',min:1,get max(){return Math.max(1,L.length)},step:1,big:10,unit:'',d:0,get:()=>st.i+1,set:x=>{st.i=x-1;show()}}},
+    {id:'next',label:'Наступна точка',press:()=>{if(st.ty!=='beacon'&&st.ty!=='all'){st.ty='all';L=list()}const cur=L[st.i]?.bss,B=[...new Set(L.filter(f=>f.kind==='beacon').map(f=>f.bss))];if(!B.length)return;const nx=B[(B.indexOf(L[st.i]?.kind==='beacon'?cur:'')+1)%B.length];st.i=L.findIndex(f=>f.kind==='beacon'&&f.bss===nx);show(true)}},
+    {id:'rsn',label:'Поле RSN',press:()=>{const f=L[st.i],k=f&&f.F.findIndex(x=>x[5]==='cap');if(!f||f.kind!=='beacon')return rig.toast('Спершу виберіть маяк.');if(k<0)return rig.toast('У цьому маяку елемента RSN немає.');st.f=k;show()}},
+    {id:'type',label:'Тип',val:()=>TY.find(x=>x[0]===st.ty)[1],on:()=>st.ty!=='all',press:()=>{st.ty=TY[(TY.findIndex(x=>x[0]===st.ty)+1)%TY.length][0];ref()}},
+    {id:'ssid',label:'Мережа',val:()=>st.net||'усі',on:()=>!!st.net,press:()=>{st.net=st.net?'':SSID;ref()}}],
+   record:{small:'RSN вибраного маяка · R',fn:()=>{const f=L[st.i];if(!f||f.kind!=='beacon')return rig.toast('Записують поля маяка. Виберіть кадр Beacon.');if(ctx.rows.some(r=>r.b===f.bss))return rig.toast('Цю точку вже записано.');const B=f.B;return ctx.add({b:B.b,ssid:B.ssid,akm:B.r?B.r.akm.map(k=>'00-0F-AC:'+k).join(' і '):null,cap:B.r?B.r.cap:null,s:f.s,no:f.no})}}});
+  const ref=()=>{const c=L[st.i];L=list();st.i=Math.max(0,L.indexOf(c));show(true)};
+  const hd=h('div.pk-h'),li=h('div.pk-l',{role:'listbox',tabindex:'0','aria-label':'Кадри, стрілки вгору та вниз вибирають кадр',onkeydown:e=>{const s={ArrowDown:1,ArrowUp:-1,PageDown:10,PageUp:-10}[e.key];if(!s||!L.length)return;e.preventDefault();st.i=K.clamp(st.i+s,0,L.length-1);show();rig.pick('frame')}}),tr=h('div.pk-t'),hx=h('div.pk-x',{'aria-hidden':'true'});rig.over.append(h('div.pk',hd,li,h('div.pk-b',tr,hx)));rig.over.style.overflow='hidden';
+  const CL={eapol:'c4',deauth:'c3',join:'c2'};let shown=null;
+  function show(jump){
+   if(shown!==L){shown=L;li.replaceChildren(...L.map((f,i)=>h('div.pk-r'+(CL[f.kind]?'.'+CL[f.kind]:''),{role:'option',onclick:()=>{st.i=i;show();rig.pick('frame')}},h('span',String(f.no)),h('span',K.fmt(f.t/1000,4)),h('span.mono',f.ta),h('span',K.fmt(f.s,0)),h('span',f.info))))}
+   const f=L[st.i];[...li.children].forEach((e,i)=>e.setAttribute('aria-selected',i===st.i));const e=li.children[st.i];if(e){const a=e.offsetTop-li.offsetTop;if(a<li.scrollTop||a+e.offsetHeight>li.scrollTop+li.clientHeight)li.scrollTop=a-li.clientHeight/2}
+   hd.replaceChildren(h('b',L.length+' '+K.plural(L.length,'кадр','кадри','кадрів')),h('span','канал 6, 2437 МГц, 0,6 с'));if(!f){tr.replaceChildren();hx.replaceChildren();return}
+   if(st.f!=null&&!f.F[st.f])st.f=null;if(sel!==f.no){sel=f.no;if(st.f!=null&&!(f.F[st.f]&&f.F[st.f][5]))st.f=null}
+   const SEC=['IEEE 802.11','Фіксовані поля','Елементи кадру'],kids=[];let last=-1;f.F.forEach((x,i)=>{if(x[4]!==last){last=x[4];kids.push(h('h3',f.kind==='eapol'&&last===1?'EAPOL':SEC[last]))}kids.push(h('button',{type:'button','aria-pressed':String(st.f===i),onclick:()=>{st.f=i;show()}},h('span',x[0]),h('span',x[1])));if(x[5]==='cap'&&st.f===i){const c=f.B.r.cap;kids.push(h('div.bits',{role:'img','aria-label':'Біти від 15 до 0: '+c.toString(2).padStart(16,'0')},Array.from({length:16},(_,k)=>15-k).map(b=>h('span'+(c>>b&1?'.one':''),String(c>>b&1),h('small',String(b))))))}});
+   tr.replaceChildren(...kids);const on=tr.querySelector('[aria-pressed=true]');if(on){const e=on.nextElementSibling?.className==='bits'?on.nextElementSibling:on;const a=on.offsetTop-tr.offsetTop,z=e.offsetTop+e.offsetHeight-tr.offsetTop;if(a<tr.scrollTop||z>tr.scrollTop+tr.clientHeight)tr.scrollTop=Math.max(0,z-tr.clientHeight+16)}
+   const [o,n]=st.f!=null?[f.F[st.f][2],f.F[st.f][3]]:[-1,0],out=[];for(let i=0;i<f.b.length;i+=8)out.push(h('div',h('span.o',K.hex(i,4)),f.b.slice(i,i+8).map((x,j)=>h('i'+(i+j>=o&&i+j<o+n?'.on':''),K.hex(x)))));hx.replaceChildren(...out);hx.querySelector('.on')?.scrollIntoView({block:'nearest'});
+   rig.say('Кадр '+f.no+', '+f.info+(st.f!=null?'. '+f.F[st.f][0]+': '+f.F[st.f][1]:''))}
+  show();ctx.st=st;ctx.show=show;return rig}
+};
+(root.LABS=root.LABS||{})[2]=lab;if(node)module.exports=lab;
+})(typeof window==='object'?window:globalThis);
