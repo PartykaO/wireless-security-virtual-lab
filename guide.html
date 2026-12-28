@@ -118,6 +118,32 @@ body.reading .summary14 p{color:#e6f3ef;font-size:18px;margin:12px 0}
 #prep .concept #mini #switchT button[aria-pressed=true]{color:#082435;background:#86ebdc}
 @media(max-width:620px){#field section{grid-template-columns:1fr;gap:6px}#deep{padding:5px}#sims .simh{display:block}#sims label{display:block;margin-top:10px}}
 }
+</style><style>
+#status21,.strip21{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:#092f34;color:white;font-size:14px}
+#status21 a{color:#bcf5e7;text-decoration:none;font-weight:650}#status21 span,.strip21 strong{margin-left:auto}#status21 progress{accent-color:#ffb254;width:95px;height:10px}
+#field #launch21,.strip21 button{background:#ffc16b;color:#102d31;border:0;border-radius:3px;cursor:pointer;font:650 15px/1.4 system-ui;padding:12px 17px}
+#field #launch21:hover{background:#ffdb9e}
+#field a.start30{background:transparent;color:#005950;text-decoration:underline;font-size:15px;padding:10px}
+.hint21{border-left:3px solid #137667;background:#e6f2ed;padding:10px 14px;color:#143b3d}.hint21 summary{cursor:pointer;font-weight:650;color:#10544c}
+#station{background:#092f34;min-width:0;scroll-margin-top:72px}
+#station iframe{display:block;width:100%;height:72vh;border:0;background:#fff}
+#station:fullscreen iframe{height:calc(100vh - 60px)}.strip21 strong{margin:0 auto 0 0;color:#fcfffa}
+#station .strip21 button{background:#204d51;color:#fff;border:1px solid #7ba29e;font-size:14px;padding:7px 12px}
+#experiment,#record{scroll-margin-top:70px}
+@media screen and (min-width:1050px){
+body.split21 main{max-width:1900px;padding-inline:2vw}
+.split21 #field{display:grid;grid-template-columns:minmax(340px,30%) minmax(0,1fr);align-items:start}
+.split21 #station{position:sticky;top:68px}
+.split21 #station iframe{height:calc(100vh - 135px)}
+.split21 #station:fullscreen iframe{height:calc(100vh - 60px)}
+.split21 #field section{display:block;padding:20px}.split21 #field section small{display:block;margin-bottom:8px}
+.split21 #field p{font-size:15px}
+}
+@media screen and (max-width:1049px){
+.split21 #field{display:flex;flex-direction:column}.split21 #note21{display:contents}
+.split21 #station{order:1}.split21 #record,.split21 #record~*{order:2}
+#status21{gap:10px}#status21 progress{width:68px}}
+@media print{#station,#launch21,#status21{display:none!important}}
 </style></head><body class="reading"><div class="ws-top"><div class="ws-top-inner"><a class="ws-brand" href="./labs.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Лабораторія бездротової безпеки<small>Львівська політехніка · ТБЗЗ</small></span></a><div class="ws-links" role="navigation" aria-label="Основна навігація"><a href="./labs.html">Кабінет</a><a href="./desktop.html">Робочий стіл</a><a href="./cyber-defense.html">Кіберзахист</a><a href="./report-studio.html">Звіти</a><a href="./guide.html" aria-current="page">Інструкція</a></div></div></div>
 <main><nav class="pick" id="pick" aria-label="Лабораторні роботи"></nav><div id="out"></div></main>
 <script src="./lab-guides.js?v=13"></script>
@@ -290,6 +316,47 @@ $('#txt30').onclick=()=>{
  const txt=['ТБЗЗ · ЛР '+n+' · Варіант '+st.v,g.short,question,action,...[left,rightLabel,reason].map((t,i)=>t+'\n'+fields[i].value.trim())].join('\n\n');
  const a=document.createElement('a');a.download='TBZZ-LR'+n+'-V'+st.v+'.txt';a.href=URL.createObjectURL(new Blob(['\uFEFF',txt],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say.textContent='Підготовлено '+a.download+'. Перевірте завантаження та подайте файл у ВНС.';
 };
+const external=$('#field a.start30'),experiment=external.closest('section');
+experiment.id='experiment';
+external.textContent='Окрема вкладка ↗';
+external.insertAdjacentHTML('beforebegin','<button type="button" id="launch21">Запустити стенд</button> ');
+experiment.querySelector('.tip').textContent='Для досліду потрібен лише цей крок. Покази запишіть у протокол нижче.';
+const note21=document.createElement('div');note21.id='note21';
+while(log.firstChild)note21.append(log.firstChild);
+log.append(note21);
+const station=document.createElement('div');station.id='station';station.hidden=true;
+station.innerHTML='<div class="strip21"><strong>Стенд · ЛР '+pad(n)+'</strong><button type="button" id="focus21">На весь екран</button><button type="button" id="hide21">Згорнути</button></div><iframe title="Симулятор: '+esc(g.short)+'"></iframe>';
+log.append(station);
+const screen21=station.querySelector('iframe'),launch=$('#launch21');
+const hints21=['Щоб знайти втрату, від показу на 5 м відніміть показ на 10 м. Збережіть обидва знаки мінус.','Спочатку знайдіть MFPR. Підтримка функції ще не означає, що її ввімкнення обов’язкове.','Випишіть назву поля окремо від його значення. Які інші пристрої можуть мати подібне поле?','Читайте сусідні рядки журналу. Перевірте, чи змінився номер стільника, навіть якщо покоління мережі те саме.','Перевірте, що обидва рази вибрано запис A, те саме вікно й однаковий масштаб.','Намалюйте числову пряму: що правіше розташований показ, то вищий рівень сигналу.','Позначте початки обох сплесків. Для періоду відраховуйте клітинки між ними, а не між краями паузи.','Використайте час створення запису «Стан», а не час підтвердження команди.','Спочатку звірте секунди в обох стовпцях. Рядок із рискою пропустіть.','Для кожної вимоги запитайте: чи є в журналі саме та подія, яка могла б її підтвердити?'];
+experiment.querySelector('.tip').insertAdjacentHTML('afterend','<details class="hint21"><summary>Потрібна підказка?</summary><p>'+hints21[n-1]+'</p></details>');
+sims.after(Object.assign(document.createElement('div'),{id:'status21'}));
+function meter21(){
+ const count=fields.filter(f=>f.value.trim()).length;
+ $('#status21').innerHTML='<a href="#experiment">Дослід ↓</a><a href="#record">Протокол ↓</a><span>Заповнено '+count+' з 3</span><progress aria-label="Заповнення протоколу" max="3" value="'+count+'"></progress>';
+}
+function remember21(section){
+ if(!valid(st.v))return;
+ try{localStorage.setItem('tbzz.recent21',JSON.stringify({n,v:+st.v,section}))}catch{}
+}
+function hide21(){
+ document.body.classList.remove('split21');station.hidden=true;launch.textContent=screen21.hasAttribute('src')?'Повернути стенд':'Запустити стенд';launch.setAttribute('aria-expanded','false');
+}
+launch.onclick=()=>{
+ if(!station.hidden){hide21();return}
+ if(!valid(variantInput.value)){$('#vNote').textContent='Перед запуском введіть номер варіанта від 1 до '+maxV+'.';variantInput.focus();return}
+ if(screen21.getAttribute('src')!==external.href)screen21.src=external.href;
+ station.hidden=false;document.body.classList.add('split21');launch.textContent='Згорнути стенд';launch.setAttribute('aria-expanded','true');remember21('experiment');
+ (matchMedia('(min-width:1050px)').matches?experiment:station).scrollIntoView({block:'start'});
+};
+$('#hide21').onclick=()=>{hide21();launch.focus()};
+$('#focus21').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await station.requestFullscreen()}catch{external.click()}};
+document.addEventListener('fullscreenchange',()=>$('#focus21').textContent=document.fullscreenElement?'Зменшити':'На весь екран');
+if(!station.requestFullscreen)$('#focus21').hidden=true;
+variantInput.addEventListener('input',()=>{if(screen21.hasAttribute('src')&&(!valid(variantInput.value)||screen21.getAttribute('src')!==external.href)){screen21.removeAttribute('src');hide21()}meter21()});
+log.addEventListener('input',()=>{meter21();remember21('record')});
+external.addEventListener('click',()=>remember21('experiment'));
+meter21();
 function open30(){const target=document.getElementById(location.hash.slice(1));if(target&&fold.contains(target)){fold.open=true;target.scrollIntoView()}}
 addEventListener('hashchange',open30);open30();
 prog();if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}
