@@ -9,7 +9,9 @@ function make(v){
  /* три попередні стани, останній справжній, запит із підтвердженням і повтор */
  const gap=Math.min(300,Math.floor((last-40)/3));st(last-3*gap+K.int(r,-14,14),seq,m0);st(last-2*gap+K.int(r,-14,14),seq+1,m0);st(last-gap+K.int(r,-14,14),seq+2,m1);st(last,seq+3,m1);
  const rq=req===m1?(m1+1)%4:req,t0=Math.min(NOW-170,Math.max(last+70,NOW-K.int(r,330,520)));M.push({k:'req',tc:t0,tr:t0+K.int(r,30,50),m:rq});M.push({k:'ack',tc:t0+K.int(r,52,64),tr:0,m:rq});M[M.length-1].tr=M[M.length-1].tc+K.int(r,30,46);
- const src=M[0];M.push({k:'state',tc:src.tc,tr:NOW-K.int(r,14,30),q:src.q,m:src.m,rep:true});M.sort((a,b)=>a.tr-b.tr);M.forEach((x,i)=>x.no=i+1);
+ const src=M[0];M.push({k:'state',tc:src.tc,tr:NOW-K.int(r,14,30),q:src.q,m:src.m,rep:true});M.sort((a,b)=>a.tr-b.tr);
+ /* числа на стрілках не йдуть за часом і в кожного варіанта свої: інакше повтор завжди мав би останній номер */
+ const nn=K.shuffle(K.rng(v*733+19),M.map((_,i)=>i+1));M.forEach((x,i)=>x.no=nn[i]);M.sort((a,b)=>a.no-b.no);
  /* політ за останню хвилину */
  const type=['quad','wing','hyb'][(v+Math.floor(v/3))%3],V=[],top={quad:K.int(r,11,17),wing:K.int(r,24,31),hyb:K.int(r,23,33)}[type],low={quad:0,wing:K.int(r,15,18),hyb:0}[type],h0=K.int(r,16,34),h1=h0+K.int(r,7,13);let dir=r()*6.28,x=0,y=0;const TR=[];
  for(let t=0;t<=60;t++){const d=t<h0?h0-t:t>h1?t-h1:0;let s=low+(top-low)*Math.min(1,d/7);if(d>7)s-=(top-low)*.12*(1+Math.sin(t*.7+v));if(d===0)s=low;V.push(Math.max(low,Math.min(top,Math.round(s*10)/10)));dir+=type==='wing'?.06*Math.sin(t/7)+.035:d===0?0:.11*Math.sin(t/5+v)+.02;TR.push([x,y]);x+=Math.cos(dir)*V[t];y+=Math.sin(dir)*V[t]}

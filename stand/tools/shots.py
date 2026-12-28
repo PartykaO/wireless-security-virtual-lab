@@ -8,7 +8,7 @@ from PIL import Image
 D=os.path.dirname(os.path.abspath(__file__))+'/';ROOT=os.path.abspath(D+'../..');OUT=ROOT+'/guide/'
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
-SRV=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=ROOT));threading.Thread(target=SRV.serve_forever,daemon=True).start();BASE=f'http://127.0.0.1:{SRV.server_port}/'
+SRV=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=ROOT));SRV.handle_error=lambda *a:None;threading.Thread(target=SRV.serve_forever,daemon=True).start();BASE=f'http://127.0.0.1:{SRV.server_port}/'
 S=open(D+'setups.js',encoding='utf-8').read();T=open(D+'targets.js',encoding='utf-8').read()
 want=(sys.argv[1] if len(sys.argv)>1 else 'start,end,1,2,3,4,5,6,7,8,9,10').split(',');modes=sys.argv[2] if len(sys.argv)>2 else 'dm';sizes={}
 def save(png,name,q):

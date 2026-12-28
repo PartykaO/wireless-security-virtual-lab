@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 R=os.path.abspath(os.path.dirname(os.path.abspath(__file__))+'/../..')+'/'
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
-SRV=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=R));threading.Thread(target=SRV.serve_forever,daemon=True).start()
+SRV=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=R));SRV.handle_error=lambda *a:None;threading.Thread(target=SRV.serve_forever,daemon=True).start()
 T=R+'_pdf/';shutil.rmtree(T,ignore_errors=True);os.makedirs(T)
 D=json.loads(subprocess.check_output(['node','-e',f"require('{R}stand/how-data.js');console.log(JSON.stringify({{H:globalThis.HOW,L:require('{R}stand/catalog.js').L}}))"]))
 H,L=D['H'],D['L'];e=html.escape
