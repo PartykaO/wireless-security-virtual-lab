@@ -77,6 +77,17 @@ body.reading{--bg:#f5f7fb;--panel:#fff;--line:#dce4f0;--text:#172846;--muted:#53
 #prep .concept button.wrong[aria-pressed=true]{background:#462f21;border-color:#ffb582}
 #prep .concept a{color:#96e9e2;text-decoration:underline}#prep .concept h2{line-height:1.3;margin:9px 0}
 @media print{#prep .concept,#prep .concept *{color:black!important;background:white!important}}
+</style><style>
+#mini,#meterT{padding:clamp(12px,3vw,24px);border-radius:16px;background:#0d2038;color:#eff7ff;margin:16px 0;border:1px solid #395571;max-width:720px;box-sizing:border-box}
+#meterT{padding:12px 16px;color:#95efdf;font-size:15px}#prep #mini h3,#prep #mini label,#prep #mini strong{color:#fff;font-weight:700;line-height:1.5}
+#switchT,.lineT,.scaleT{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#prep #mini button{width:auto;padding:12px 16px;border-radius:10px;cursor:pointer;color:white;min-height:44px}
+#prep #switchT button[aria-pressed=true],#prep #calcT button{background:#86ebdc;color:#082435}
+#bars{margin:12px 0 22px;font-size:16px}#bars strong{float:right;margin-left:6px}
+.trackT{clear:both;background:#304561;border-radius:6px;overflow:hidden;margin:7px 0 14px}.trackT div{height:14px}
+.scaleT{justify-content:space-between;color:#bccfe2;font-size:14px}
+#answerT{width:145px;max-width:100%;font-size:16px;background:white;color:#152339;padding:12px;border-radius:8px;border:1px solid #96bbc5}
+#prep #replyT{color:#a8f3e6}#mini :focus-visible{outline:3px solid #ffca79;outline-offset:3px}
 </style></head><body class="reading"><div class="ws-top"><div class="ws-top-inner"><a class="ws-brand" href="./labs.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Лабораторія бездротової безпеки<small>Львівська політехніка · ТБЗЗ</small></span></a><div class="ws-links" role="navigation" aria-label="Основна навігація"><a href="./labs.html">Кабінет</a><a href="./desktop.html">Робочий стіл</a><a href="./cyber-defense.html">Кіберзахист</a><a href="./report-studio.html">Звіти</a><a href="./guide.html" aria-current="page">Інструкція</a></div></div></div>
 <main><nav class="pick" id="pick" aria-label="Лабораторні роботи"></nav><div id="out"></div></main>
 <script src="./lab-guides.js?v=13"></script>
@@ -178,7 +189,7 @@ function changeVariant(){
   });
   $('#tmsg').textContent='';prog();
  }
- st.v=String(+x);save();syncLinks();
+ st.v=String(+x);save();syncLinks();restoreT();
 }
 variantInput.oninput=changeVariant;
 variantInput.onchange=()=>{
@@ -192,11 +203,41 @@ $('#tasks').onsubmit=e=>{e.preventDefault();const v=+variantInput.value,max=maxV
  const data={type:'TBZZ_security_part',version:1,lab:n,variant:v,title:g.short,asset:g.sec.asset,threat:g.sec.threat,evidence:g.sec.tasks.map((t,i)=>(i+1)+'. '+t+'\n'+st.tasks[i].trim()).join('\n\n'),'Безпекові завдання':g.sec.tasks.map((t,i)=>({'Завдання':t,'Відповідь':st.tasks[i].trim()})),'Самоперевірка':g.sec.quiz.map((x,i)=>({'Запитання':x[0],'Правильно':st.quiz[i]===x[2]?'так':st.quiz[i]==null?'без відповіді':'ні'}))};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='TBZZ_LR'+pad(n)+'_security_v'+pad(v)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('#tmsg').textContent='Файл '+a.download+' завантажено. Додайте його в редакторі звітів ЛР '+n+'.'};
 $('#print').onclick=e=>{e.preventDefault();document.querySelectorAll('img[loading]').forEach(i=>i.loading='eager');Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(()=>print())};
-document.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{
- const right=[0,1,0,1,0,1,1,0,0,1][n-1],correct=+b.dataset.try===right;
- document.querySelectorAll('[data-try]').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));x.classList.toggle('wrong',x===b&&!correct)});
- $('#explainT').textContent=(correct?'Правильно. ':'Спробуйте ще раз. ')+theoryData[n-1][7];
-});
+const [heading,hint,ask,unit,lo,hi,...pairs]=[["Рівень сигналу й шуму","Шкала починається з −100 дБм. Відніміть рівень шуму від рівня сигналу. Зверніть увагу на знак мінус.","Яке відношення сигналу до шуму, дБ?","дБм",-100,-40,["Аудиторія А","Сигнал",-68,"Шум",-94,26,"−68 − (−94) = 26 дБ."],["Аудиторія Б","Сигнал",-68,"Шум",-74,6,"−68 − (−74) = 6 дБ. Сигнал той самий, але шум сильніший."]],["Вимоги до захисту кадрів","Кожна точка доступу (ТД) належить до однієї категорії. Політика вимагає обов’язкового захисту керівних кадрів (PMF).","Скільки ТД допускають підключення без PMF?","ТД",0,6,["Корпус А","PMF обов’язковий",4,"PMF за вибором",2,2,"Дві ТД дозволяють клієнтам обійтися без PMF."],["Корпус Б","PMF обов’язковий",2,"PMF за вибором",5,5,"П’ять ТД підтримують PMF, але не вимагають його."]],["Інтервал між повідомленнями","Датчик передає одне повідомлення кожні 10 с. Порівняйте час двох сусідніх записів шлюзу. Порахуйте очікувані записи між ними, без крайніх точок.","Скількох записів бракує в журналі шлюзу?","с",0,60,["Журнал А","Попередній запис",22,"Наступний запис",42,1,"Між 22 і 42 с очікуємо запис на 32-й секунді."],["Журнал Б","Попередній запис",12,"Наступний запис",52,3,"Очікуємо записи на 22-й, 32-й і 42-й секундах. Причини пропусків ще не знаємо."]],["Поріг сповіщення","У навчальній моделі сповіщення виникає, якщо за хвилину кількість змін стільника не менша за поріг. Поріг задає аналітик, а не телефон.","Скількох змін стільника ще бракує до порога?","змін",0,8,["Маршрут А","За хвилину",2,"Поріг",5,3,"5 − 2 = 3. Журнал поки не відповідає умові."],["Маршрут Б","За хвилину",5,"Поріг",5,0,"Рівність уже задовольняє умову. Сповіщення саме по собі не доводить втручання."]],["Межі смуги","Обидві частоти відлічено від 915 МГц. Щоб визначити ширину смуги, відніміть менше зміщення від більшого.","Яка ширина смуги, кГц?","кГц",0,600,["Сигнал А","Нижня межа відносно 915 МГц",100,"Верхня межа відносно 915 МГц",300,200,"300 − 100 = 200 кГц."],["Сигнал Б","Нижня межа відносно 915 МГц",150,"Верхня межа відносно 915 МГц",500,350,"500 − 150 = 350 кГц. Спільна початкова частота не впливає на різницю."]],["Хибні тривоги","Кожній тривозі відповідає одна подія. Зіставте всі тривоги з тими, для яких незалежна перевірка підтвердила порушення.","Скільки тривог були хибними?","подій",0,10,["Поріг А","Усі тривоги",5,"Підтверджені порушення серед тривог",3,2,"5 − 3 = 2. Пропущені порушення до тривог не входять."],["Поріг Б","Усі тривоги",7,"Підтверджені порушення серед тривог",4,3,"7 − 4 = 3. Більше виявлень може означати й більше хибних тривог."]],["Синхронізація годинників","Показано секунди від 10:00:00. Годинник камери поспішає на 3 с. Спочатку відніміть ці 3 с від показу камери, потім порівняйте час подій.","Яка абсолютна різниця після поправки, с?","с",0,15,["Подія А","Радіоприймач",4,"Камера",7,0,"7 − 3 = 4 с. Час збігається."],["Подія Б","Радіоприймач",6,"Камера",11,2,"11 − 3 = 8 с. Камера зафіксувала подію на 2 с пізніше."]],["Вік повідомлення","Обидва покази відлічено від 12:00:00. Вік даних визначають на момент відображення, а не на момент надсилання команди.","Який вік даних під час відображення, с?","с",0,15,["Запис А","Вимірювання",4,"Відображення",6,2,"6 − 4 = 2 с. Вимірювання передувало команді на п’ятій секунді."],["Запис Б","Вимірювання",7,"Відображення",12,5,"12 − 7 = 5 с. Навіть вимірювання після команди може надходити із затримкою."]],["Дві оцінки положення","Рух прямолінійний, початок відліку спільний. Спочатку покази становили 28 м і 8 м. На схемі — покази через секунду для двох можливих випадків.","На скільки метрів зросла розбіжність за секунду?","м",0,40,["Стале зміщення","ГНСС",30,"Одометр",10,0,"Було 28 − 8 = 20 м, стало 30 − 10 = 20 м. Зміна нульова, хоча розбіжність є."],["Зміщення зростає","ГНСС",35,"Одометр",10,5,"Було 20 м, стало 35 − 10 = 25 м. Розбіжність зросла на 5 м."]],["Перевірка прав доступу","Гість не має права змінювати параметр, а інженер має. Кожен виконав три спроби. Діаграма показує лише успішні зміни.","Скільки результатів із шести суперечать політиці?","змін",0,3,["Стенд А","Гість",0,"Інженер",0,3,"Усі три відмови інженеру суперечать очікуванням. Можливо, служба недоступна."],["Стенд Б","Гість",1,"Інженер",3,1,"Одна успішна зміна від імені гостя порушує політику."]]][n-1];
+const right=[0,1,0,1,0,1,1,0,0,1][n-1];
+const wrap=$('.concept');
+wrap.querySelector('h3').insertAdjacentHTML('beforebegin','<div id="mini"><small>ПРАКТИКА · ДВА ВИПАДКИ</small><h3>'+heading+'</h3><p>'+hint+'</p><div id="switchT"></div><div id="bars"></div><form id="calcT"><label for="answerT">'+ask+'</label><div class="lineT"><input id="answerT" inputmode="numeric" autocomplete="off" placeholder="Ціле число"><button>Перевірити</button></div></form><p id="replyT" role="status"></p><button id="nextT" type="button"></button></div><small id="lastT">ПІДСУМКОВЕ ЗАПИТАННЯ</small>');
+wrap.querySelector('h2').insertAdjacentHTML('afterend','<div id="meterT" role="status"></div>');
+let side=0,mem=true;
+const stateT=()=>st.theory17||(st.theory17={done:[false,false,false],answers:['','']});
+const opts=[...document.querySelectorAll('[data-try]')];
+function meter(){
+ const d=stateT().done;
+ $('#meterT').textContent='Теорія: '+d.filter(Boolean).length+' із 3 · '+(d.every(Boolean)?'Можна переходити до досліду.':'Два обчислення й одне запитання.')+(mem?' Прогрес зберігається в цьому браузері.':' Зберегти прогрес не вдалося.');
+ $('#switchT').innerHTML=pairs.map((p,i)=>'<button type="button" aria-pressed="'+(i===side)+'">'+(d[i]?'✓ ':'')+p[0]+'</button>').join('');
+ [...$('#switchT').children].forEach((b,i)=>b.onclick=()=>{side=i;draw();$('#answerT').focus()});
+ $('#nextT').textContent=side===0?'Другий випадок →':!d[0]?'Перший випадок →':'До запитання ↓';
+}
+function draw(){
+ const s=stateT(),p=pairs[side];
+ $('#bars').innerHTML=[1,3].map((j,k)=>'<div>'+p[j]+' <strong>'+p[j+1]+' '+unit+'</strong><div class="trackT"><div style="width:'+100*(p[j+1]-lo)/(hi-lo)+'%;background:'+(k?'#ffca79':'#65e3ce')+'"></div></div></div>').join('')+'<div class="scaleT"><span>'+lo+' '+unit+'</span><span>'+hi+' '+unit+'</span></div>';
+ $('#answerT').value=s.answers[side];$('#replyT').textContent=s.done[side]?'Правильно. '+p[6]:'';
+ meter();
+}
+$('#calcT').onsubmit=e=>{
+ e.preventDefault();const v=$('#answerT').value.trim(),p=pairs[side],s=stateT();
+ if(!/^\d+$/.test(v)){$('#replyT').textContent='Введіть невід’ємне ціле число без одиниць вимірювання.';return}
+ if(+v!==p[5]){$('#replyT').textContent='Перевірте міркування. '+["Від’ємний рівень шуму віднімаємо зі знаком мінус.","Знайдіть рядок, у якому захист залишено на вибір клієнта.","Поділіть інтервал на 10 с і відніміть один кінцевий запис.","Від порога відніміть кількість зареєстрованих змін.","Потрібна різниця меж, а не їх середнє значення.","Вилучіть підтверджені порушення із загальної кількості тривог.","Скоригуйте тільки показ камери.","Від часу відображення відніміть час вимірювання.","Від теперішньої різниці відніміть початкову різницю 20 м.","Додайте успіхи гостя й відмови інженеру."][n-1];return}
+ s.done[side]=true;s.answers[side]=v;mem=save();meter();$('#replyT').textContent='Правильно. '+p[6];
+};
+$('#nextT').onclick=()=>{if(!side||!stateT().done[0]){side=1-side;draw();$('#answerT').focus()}else{opts[0].focus();$('#lastT').scrollIntoView({block:'center'})}};
+function selectT(j){
+ opts.forEach((x,i)=>{x.setAttribute('aria-pressed',String(i===j));x.classList.toggle('wrong',i===j&&j!==right)});
+ $('#explainT').textContent=j==null?'':(j===right?'Правильно. ':'Спробуйте ще раз. ')+theoryData[n-1][7];
+}
+opts.forEach((b,i)=>b.onclick=()=>{if(i===right){stateT().done[2]=true;mem=save();meter()}selectT(i)});
+function restoreT(){const d=stateT().done;side=d[0]&&!d[1]?1:0;selectT(d[2]?right:null);draw()}
+restoreT();
 prog();if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}
 })();
 </script></body></html>
