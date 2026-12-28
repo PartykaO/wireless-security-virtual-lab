@@ -89,4 +89,21 @@ summary{cursor:pointer;font-weight:600;line-height:1.4;padding:6px 0}
  .tps,.hp{grid-template-columns:1fr}.two{columns:1}
  .sk th,.sk td{padding-right:10px}.sk .l{display:none}.sk .s{display:inline}.sk td{width:18%}.sk tbody th a{grid-template-columns:26px 1fr}.sk tbody th{font-size:15px}
  #totals dd{font-size:30px}}
+@media(max-width:860px){
+ .pg{grid-template-columns:minmax(0,1fr)}
+ .tw{min-width:0;overflow-x:auto}
+}
+@media(max-width:410px){
+ .sk th,.sk td{padding-right:4px}
+ .sk tr>:last-child{padding-right:0}
+ .sk thead th,.sk tbody th{font-size:13px}
+ .sk tbody th a{grid-template-columns:20px 1fr}
+ .sk tbody th span,.sk td{font-size:18px}
+}
+@media(max-width:359px){
+ .sk tbody th a{display:block}
+ .sk tbody th span{display:block}
+ .sk tbody th,.sk thead th{font-size:12px}
+ .sk th,.sk td{padding-right:3px}
+}
 @media print{.bar,.hero,#practice,.find,.mo,.ln .btn,.sum .acts,.ft{display:none!important}.sec{padding:0 0 10pt}}
