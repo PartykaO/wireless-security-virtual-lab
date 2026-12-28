@@ -1,7 +1,7 @@
 /* Лабораторія працює й без інтернету. Спершу мережа, тож оновлення видно одразу;
    якщо мережі немає або вона мовчить 6 секунд, відкривається остання збережена копія. */
-const NAME='tbzz-3',CORE=['labs.html','stand.html','guide.html','teacher.html','lab-guides.js',
- ...['catalog','kit','core','rig','shell','home','guide','guide-data','teacher','judge-json',...Array.from({length:10},(_,i)=>'lab'+String(i+1).padStart(2,'0'))].map(x=>'stand/'+x+'.js'),
+const NAME='tbzz-4',CORE=['labs.html','stand.html','guide.html','teacher.html','lab-guides.js',
+ ...['catalog','kit','core','rig','shell','home','guide','guide-data','how-data','teacher','judge-json',...Array.from({length:10},(_,i)=>'lab'+String(i+1).padStart(2,'0'))].map(x=>'stand/'+x+'.js'),
  ...['stand','home','guide','teacher','skin'].map(x=>'stand/'+x+'.css'),
  ...['golos-text-cyrillic-wght-normal','golos-text-latin-wght-normal','sofia-sans-xc-uk','sofia-sans-xc-latin','jetbrains-mono-cyrillic-400-normal','jetbrains-mono-latin-400-normal'].map(x=>'ai-range/fonts/'+x+'.woff2')].map(x=>'./'+x);
 self.addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));

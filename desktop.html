@@ -652,7 +652,7 @@ function course(w){
   w.pane.innerHTML='<div class="pad"><div class="row"><h2>Лабораторні роботи</h2><span class="gap"></span><span class="tag '+(total?'ok':'')+'">Завершено '+total+' / 10</span></div><p>Позначки спільні з навчальним кабінетом. Це самооцінка, а не оцінка викладача.</p><div>'+
     labNames.slice(1).map((name,i)=>{const n=i+1,st=labSteps(n);return '<div class="labRow"><span class="number">'+pad(n)+'</span><b>'+name+'</b><div class="row"><button data-app="'+labID(n)+'">Відкрити</button>'+(apps['bench'+n]?'<button data-app="bench'+n+'">Стенд</button>':'')+'<button data-app="'+byLab('guide',n)+'">Інструкція</button><button data-app="'+byLab('defense',n)+'">Захист</button><button data-app="'+byLab('report',n)+'">Звіт</button></div>'+
     '<div class="steps3">'+stepNames.map((t,k)=>'<label><input type="checkbox" data-step="'+n+'-'+k+'" '+(st[k]?'checked':'')+' aria-label="ЛР '+n+': '+t+'">'+t+'</label>').join('')+'</div></div>'}).join('')+
-    '</div><div class="row"><a href="./labs.html">До навчального кабінету</a><span class="gap"></span><a href="./illustrated-guide.pdf" target="_blank" rel="noopener">Практикум PDF ↗</a></div></div>';
+    '</div><div class="row"><a href="./labs.html">До навчального кабінету</a><span class="gap"></span><a href="./illustrated-guide.pdf" target="_blank" rel="noopener">Інструкції PDF ↗</a></div></div>';
   w.pane.onchange=e=>{
     const [n,k]=(e.target.dataset.step||'').split('-');if(!n)return;
     const p=progress(),st=labSteps(n);st[k]=e.target.checked;p[n]=st;

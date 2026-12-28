@@ -203,7 +203,7 @@ select{max-width:100%;width:100%}
 .pk-h b{color:#ffd60a;font:700 21px/1 Sofia,"Arial Narrow",sans-serif}
 .pk-l{overflow:auto;scrollbar-width:thin;scrollbar-color:#4b5863 #000}
 .pk-r{display:grid;grid-template-columns:34px 62px 138px 42px 1fr;gap:8px;padding:4px 12px;cursor:pointer;border-bottom:1px solid #161c21;color:#dfe6eb;white-space:nowrap}
-.pk-r span{overflow:hidden;text-overflow:ellipsis}.pk-r .mono{font-size:12.5px;line-height:1.5}
+.pk-r span{overflow:hidden;text-overflow:ellipsis}.pk-r .mono{font-size:12.5px;line-height:1.5}.pk-r .mono i{font-style:normal}
 .pk-r:hover{background:#141a1f}.pk-r[aria-selected=true]{background:#ffd60a;color:#000}
 .pk-r.c2{color:#8fe3ff}.pk-r.c3{color:#ff9fe3}.pk-r.c4{color:#7bedb0}.pk-r[aria-selected=true]{color:#000}
 .pk-b{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-top:2px solid #3b4751;min-height:0}
@@ -245,7 +245,8 @@ dialog::backdrop{background:#0009}
  .task{grid-column:1;grid-row:1}.rig{grid-column:2;grid-row:1/3}.log{grid-column:1;grid-row:2;max-height:38dvh;border-left:0;border-right:1px solid var(--line);border-top:1px solid var(--line)}
  .meter{padding-top:14px}}
 @media(max-width:860px){
- .pk-r{grid-template-columns:26px 122px 1fr;gap:6px;padding:5px 8px}.pk-r span:nth-child(2),.pk-r span:nth-child(4){display:none}.pk-b{grid-template-columns:1fr}.pk-x{display:none}.pk-t button{padding-left:14px;min-height:34px}.bits{padding-left:14px}
+ /* на телефоні видно кінець адреси: сторонню точку видає останній знак */
+ .pk-r{grid-template-columns:24px 96px 27px 1fr;gap:6px;padding:5px 8px}.pk-r span:nth-child(2),.pk-r .mono i{display:none}.pk-r .mono:has(i)::before{content:"…"}.pk-b{grid-template-columns:1fr}.pk-x{display:none}.pk-t button{padding-left:14px;min-height:34px}.bits{padding-left:14px}
  .bar{padding-inline:10px;gap:2px 8px;position:sticky;top:0;min-height:52px}.which{flex:1;min-width:0}.which>button{width:100%;gap:6px;padding-inline:4px}.which b{font-size:22px;overflow:hidden;text-overflow:ellipsis}.side{gap:0}.side .chip.time,.side button.th{display:none}.side button.v{padding:0 6px}
  .bar a.home svg{width:30px}
  .phases{gap:0}.phases button{flex-direction:column;gap:3px;padding:5px 4px 4px;font-size:12.5px;min-width:0}.phases li{flex:1;display:flex;justify-content:center}

@@ -55,14 +55,14 @@ const lab={n:1,make,
   ctx.heat=()=>{hk=''};
   function heat(w,h){const k=w+'x'+h+'/'+st.a;if(k===hk)return heatC;hk=k;const cw=Math.ceil(w/5),ch=Math.ceil(h/5);heatC=heatC||document.createElement('canvas');heatC.width=cw;heatC.height=ch;const x=heatC.getContext('2d'),im=x.createImageData(cw,ch),s=(W1-W0)/w*5;for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const px=W0+(i+.5)*s,py=(j+.5-ch/2)*s,q=K.clamp((D.lev(Math.hypot(px,py),st.a)+97)/72,0,1),k=Math.round(q*255)*3,o=(j*cw+i)*4;im.data[o]=K.lut[k]*.72;im.data[o+1]=K.lut[k+1]*.72;im.data[o+2]=K.lut[k+2]*.72;im.data[o+3]=255}x.putImageData(im,0,0);return heatC}
   function draw(c,w,h,t){
-   if(st.run&&t-last>38){last=t;const x=sig();buf.push(x);if(buf.length>50)buf.shift();hist.push(x);if(hist.length>120)hist.shift()}
+   if(st.run&&t-last>38){/* за рідких кадрів відліків за раз більше, щоб усереднення не затягувалося */let k=K.clamp(Math.round((t-last)/40),1,25);last=t;while(k--){const x=sig();buf.push(x);if(buf.length>50)buf.shift();hist.push(x);if(hist.length>120)hist.shift()}}
    const small=w<520,m=small?10:16,top=small?64:72,mh=Math.round((h-top)*(small?.5:.54)),s=(w)/(W1-W0),X=x=>(x-W0)*s,cy=top+mh/2;G={s,X,cy,top,mh};
    const p=cur();K.text(c,'Відстань',m,20,{size:15,color:C.dim});const a=K.text(c,K.fmt(st.d,st.d%1?1:0)+' м',m,small?52:56,{size:small?31:38,w:700,color:'#fff'}),x2=m+a+(small?18:34);
    K.text(c,'Рівень',x2,20,{size:15,color:C.dim});K.text(c,K.fmt(p)+' дБм',x2,small?52:56,{size:small?31:38,w:700,color:C.ch1});
    const sd=2.1/Math.sqrt(Math.min(buf.length||1,st.N));K.text(c,full()?'похибка ±'+K.fmt(sd)+' дБ':'усереднення '+buf.length+' / '+st.N,w-m,20,{align:'right',size:15,color:full()?C.dim:C.ch2});K.text(c,K.group(D.f)+' МГц, '+(D.P+st.a)+' дБм',w-m,41,{align:'right',size:small?15:17});
    /* план */
    c.save();c.beginPath();c.rect(0,top,w,mh);c.clip();c.imageSmoothingEnabled=true;c.drawImage(heat(w,mh),0,top,w,mh);
-   for(const q of PT){c.beginPath();c.arc(X(0),cy,q*s,0,7);c.strokeStyle='#ffffff38';c.lineWidth=1;c.stroke();if(q>5||!small)K.text(c,q+' м',X(0)+q*s*.72,cy-q*s*.72-3,{size:14,color:'#e9eef2',halo:3})}
+   for(const q of PT){c.beginPath();c.arc(X(0),cy,q*s,0,7);c.strokeStyle='#ffffff38';c.lineWidth=1;c.stroke();if((q>5||!small)&&cy-q*s*.72-18>top)K.text(c,q+' м',X(0)+q*s*.72,cy-q*s*.72-3,{size:14,color:'#e9eef2',halo:3})}
    const d80=10**((D.p1+st.a+80)/(10*D.n));c.beginPath();c.arc(X(0),cy,d80*s,0,7);c.strokeStyle=C.ch2;c.lineWidth=2;c.setLineDash([7,5]);c.stroke();c.setLineDash([]);if(d80*s<X(W1)-X(0)-10)K.text(c,'−80 дБм',X(0)+d80*s*.8+6,cy+d80*s*.6+4>top+mh-8?top+mh-26:cy+d80*s*.6+4,{size:15,color:C.ch2,halo:4});
    c.fillStyle='#ffffff14';c.fillRect(X(60),top,w-X(60),mh);K.line(c,X(60),top,X(60),top+mh,'#fff',2,[2,6]);K.line(c,X(60)+3,top,X(60)+3,top+mh,'#fff',1);
    c.save();c.translate(X(60)+17,top+mh-10);c.rotate(-Math.PI/2);K.text(c,'огорожа, 60 м',0,0,{size:15,color:'#fff',halo:3});c.restore();if(!small)K.text(c,'вулиця',X(71),top+20,{align:'center',size:16,color:'#fff',halo:3});

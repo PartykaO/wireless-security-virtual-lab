@@ -29,6 +29,14 @@ function caseBox(p,i){
 const theory=h('section',{id:'prep'},html('h1',E(title)),h('p.le',C.lec),html('p',E(p1)),html('p',E(p2)),h('div.ex',h('b','Розібраний приклад'),html('p',E(sample))),html('h2',E(mh)),html('p',E(mt)),h('div.two',pairs.map(caseBox)),
  h('h2','Що варто запам’ятати'),h('ul',g.know.map(x=>html('li',E(x)))),h('div.ex',h('b','Приклад розрахунку'),html('p',E(g.ex))),h('h2','Перевірте себе'),choice(ask,[a0,a1],D.right[n-1],why,0),choice(sx,[sa,sb],D.ok[n-1],sw,1));
 
+/* ---------- покрокова інструкція ---------- */
+const HW=root.HOW,mini=matchMedia('(max-width:700px)'),pic=(id,t)=>{const z=HW.size[id]||[1410,1120,780,1500],a=h('a',{href:'./guide/'+id+'.webp',target:'_blank',rel:'noopener'},h('picture',h('source',{media:'(max-width:700px)',srcset:'./guide/'+id+'m.webp',width:z[2],height:z[3]}),h('img',{src:'./guide/'+id+'.webp',width:z[0],height:z[1],loading:'lazy',alt:'Знімок стенда: '+t})));a.onclick=()=>{a.href='./guide/'+id+(mini.matches?'m':'')+'.webp'};return a},
+ body=(x,id)=>[html('p',E(x.p)),pic(id,x.t),h('ol.mk',x.m.map((t,k)=>h('li',h('b',String(k+1)),html('span',E(t))))),x.x?html('p',E(x.x)):null],
+ common=(x,id)=>h('details.cm',{open:n===1},h('summary',x.t),body(x,id));
+const how=h('section',{id:'how'},h('h2','Як виконати'),h('p','На знімках демонстраційний варіант 99, у вашому варіанті числа інші. Знімок відкривається на весь екран.'),
+ common(HW.start,'how-start'),HW[n].map((x,i)=>h('section.stp',h('h3',h('span',String(i+1)),html('span',E(x.t))),body(x,'how'+n+'-'+(i+1)))),common(HW.end,'how-end'),
+ h('p',h('a',{href:'./illustrated-guide.pdf'},'Інструкції до всіх десяти робіт одним файлом, PDF')));
+
 /* ---------- безпека ---------- */
 const s=g.sec,tab=(H,R)=>h('div.tw',h('table',h('thead',h('tr',H.map(x=>h('th',{scope:'col'},x)))),h('tbody',R.map(r=>h('tr',r.map(c=>html('td',E(c)))))))),seed=(a,x)=>{a=a.map((y,i)=>[y,i]);for(let i=a.length-1;i>0;i--){x=(x*1103515245+12345)%2147483648;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 function quiz(x,i){const f=h('p.fb',{hidden:true,role:'status'}),fs=h('fieldset.qu',html('legend',E(x[0])),seed(x[1],n*31+i*7+5).map(([t,k])=>h('label.opt',h('input',{type:'radio',name:'z'+i,checked:st.quiz[i]===k,onchange:()=>{st.quiz[i]=k;save();mark()}}),html('span',E(t)))),f),mark=()=>{const a=st.quiz[i];if(a==null)return;const ok=a===x[2];fs.classList.toggle('good',ok);fs.classList.toggle('wrong',!ok);f.hidden=false;f.className='fb '+(ok?'ok':'no');f.replaceChildren(K.icon(ok?'ok':'no'),html('span',(ok?'Правильно. ':'Ще ні. ')+E(x[3])))};mark();return fs}
@@ -48,10 +56,10 @@ const ext=h('details.big',{id:'steps'},h('summary','Розширена робо�
  h('section',{id:'transfer'},html('h3',E(D.bridge[n-1][0])),html('p',E(D.bridge[n-1][1])),h('p',h('b','До роботи з приладами. '),html('span',E(D.bench[n-1])))),
  h('section',{id:'hand'},h('h3','Що здати за розширену роботу'),h('ul',[...g.submit,'Відповіді з цієї сторінки, файл TBZZ_LR'+K.pad(n)+'_security','Порівняння правил, файл TBZZ_CYBER_LR'+K.pad(n),'Один підсумковий звіт у PDF'].map(x=>html('li',E(x)))),h('div.go2',link('./report-studio.html?lab='+n,'Відкрити редактор звітів','.btn'),h('button.btn.alt',{type:'button',onclick:()=>{$$('img[loading]').forEach(i=>i.loading='eager');Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(()=>print())}},'Друк або PDF'))));
 
-const toc=[['prep','Теорія'],['security','Загрози та захист'],['steps','Розширена робота']],side=h('aside.toc',h('a.btn',{href:'./stand.html?lab='+n+(v?'&v='+v:'')},'Відкрити ЛР '+n,h('small',C.rig+', 30 хв')),h('ul',toc.map(([id,t])=>h('li',h('a',{href:'#'+id},t)))));
-$('#app').replaceWith(bar,h('main.pg',side,h('article.tx',theory,sec,ext,h('div.go2',{style:'margin-top:48px'},link('./stand.html?lab='+n,'Відкрити ЛР '+n+' на стенді','.btn'),n<10?h('a',{href:'?lab='+(n+1)+(v?'&v='+v:'')},'Теорія до ЛР '+(n+1)):null))));
+const toc=[['prep','Теорія'],['how','Як виконати'],['security','Загрози та захист'],['steps','Розширена робота']],side=h('aside.toc',h('a.btn',{href:'./stand.html?lab='+n+(v?'&v='+v:'')},'Відкрити ЛР '+n,h('small',C.rig+', 30 хв')),h('ul',toc.map(([id,t])=>h('li',h('a',{href:'#'+id},t)))));
+$('#app').replaceWith(bar,h('main.pg',side,h('article.tx',theory,how,sec,ext,h('div.go2',{style:'margin-top:48px'},link('./stand.html?lab='+n,'Відкрити ЛР '+n+' на стенді','.btn'),n<10?h('a',{href:'?lab='+(n+1)+(v?'&v='+v:'')},'Теорія до ЛР '+(n+1)):null))));
 /* розділ, на який ведуть старі посилання, відкривається сам */
 const go=()=>{const e=location.hash&&document.getElementById(location.hash.slice(1));if(!e)return;const d=e.closest('details');if(d)d.open=true;setTimeout(()=>e.scrollIntoView(),60)};addEventListener('hashchange',go);go();
 $$('.toc a[href="#steps"]').forEach(a=>a.onclick=()=>{ext.open=true});
-const io=new IntersectionObserver(x=>{for(const e of x)if(e.isIntersecting)$$('.toc li a').forEach(a=>a.getAttribute('href')==='#'+e.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))},{rootMargin:'-30% 0px -65% 0px'});[theory,sec,ext].forEach(e=>io.observe(e));document.documentElement.dataset.ready='1';
+const io=new IntersectionObserver(x=>{for(const e of x)if(e.isIntersecting)$$('.toc li a').forEach(a=>a.getAttribute('href')==='#'+e.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))},{rootMargin:'-30% 0px -65% 0px'});[theory,how,sec,ext].forEach(e=>io.observe(e));document.documentElement.dataset.ready='1';
 })(window);

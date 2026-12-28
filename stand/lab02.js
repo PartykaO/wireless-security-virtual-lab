@@ -95,7 +95,7 @@ const lab={n:2,make,
   const hd=h('div.pk-h'),li=h('div.pk-l',{role:'listbox',tabindex:'0','aria-label':'Кадри, стрілки вгору та вниз вибирають кадр',onkeydown:e=>{const s={ArrowDown:1,ArrowUp:-1,PageDown:10,PageUp:-10}[e.key];if(!s||!L.length)return;e.preventDefault();st.i=K.clamp(st.i+s,0,L.length-1);show();rig.pick('frame')}}),tr=h('div.pk-t'),hx=h('div.pk-x',{'aria-hidden':'true'});rig.over.append(h('div.pk',hd,li,h('div.pk-b',tr,hx)));rig.over.style.overflow='hidden';
   const CL={eapol:'c4',deauth:'c3',join:'c2'};let shown=null;
   function show(jump){
-   if(shown!==L){shown=L;li.replaceChildren(...L.map((f,i)=>h('div.pk-r'+(CL[f.kind]?'.'+CL[f.kind]:''),{role:'option',onclick:()=>{st.i=i;show();rig.pick('frame')}},h('span',String(f.no)),h('span',K.fmt(f.t/1000,4)),h('span.mono',f.ta),h('span',K.fmt(f.s,0)),h('span',f.info))))}
+   if(shown!==L){shown=L;li.replaceChildren(...L.map((f,i)=>h('div.pk-r'+(CL[f.kind]?'.'+CL[f.kind]:''),{role:'option',onclick:()=>{st.i=i;show();rig.pick('frame')}},h('span',String(f.no)),h('span',K.fmt(f.t/1000,4)),h('span.mono',/^0A:1F:/.test(f.ta)?[h('i','0A:1F:'),f.ta.slice(6)]:f.ta),h('span',K.fmt(f.s,0)),h('span',f.info))))}
    const f=L[st.i];[...li.children].forEach((e,i)=>e.setAttribute('aria-selected',i===st.i));const e=li.children[st.i];if(e){const a=e.offsetTop-li.offsetTop;if(a<li.scrollTop||a+e.offsetHeight>li.scrollTop+li.clientHeight)li.scrollTop=a-li.clientHeight/2}
    hd.replaceChildren(h('b',L.length+' '+K.plural(L.length,'кадр','кадри','кадрів')),h('span','канал 6, 2437 МГц, 0,6 с'));if(!f){tr.replaceChildren();hx.replaceChildren();return}
    if(st.f!=null&&!f.F[st.f])st.f=null;if(sel!==f.no){sel=f.no;if(st.f!=null&&!(f.F[st.f]&&f.F[st.f][5]))st.f=null}
