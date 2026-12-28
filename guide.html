@@ -88,6 +88,36 @@ body.reading{--bg:#f5f7fb;--panel:#fff;--line:#dce4f0;--text:#172846;--muted:#53
 .scaleT{justify-content:space-between;color:#bccfe2;font-size:14px}
 #answerT{width:145px;max-width:100%;font-size:16px;background:white;color:#152339;padding:12px;border-radius:8px;border:1px solid #96bbc5}
 #prep #replyT{color:#a8f3e6}#mini :focus-visible{outline:3px solid #ffca79;outline-offset:3px}
+</style><style>
+@media screen{
+body.reading{background:#f3f1ea;color:#162e32;--line:#bdcbc5}
+body.reading .pick a,body.reading .panel,body.reading .prep,body.reading .step{border-radius:3px}
+body.reading .pick a[aria-current]{background:#104c49;border-color:#104c49;color:white}
+body.reading .summary14{border-radius:2px;background:#092f34;border-left:8px solid #ffb254;padding:clamp(18px,4vw,38px)}
+body.reading .summary14 h1,#prep .concept :is(h2,h3),#field aside h2{color:#fff!important}
+body.reading .summary14 p{color:#e6f3ef;font-size:18px;margin:12px 0}
+.summary14 strong,#field aside small{color:#ffcb80}
+.summary14 small,#field small,#deep>summary{font:700 14px/1.5 ui-monospace,monospace;letter-spacing:.045em}
+.summary14 small{color:#a5e9dc}#sims{padding:14px 22px}#sims h2{color:#12383b}
+#field{background:#fffefa;border:1px solid #bac8bf}
+#field .ruler{height:12px;background:repeating-linear-gradient(90deg,#526d68 0 1px,transparent 1px 10px)}
+#field section{display:grid;grid-template-columns:125px 1fr;gap:16px;padding:clamp(16px,3vw,32px);border-bottom:1px solid #c3cfc9;min-width:0}
+#field section>div{min-width:0}#field small{color:#086057}#field h2{font-size:clamp(20px,2.4vw,26px);line-height:1.27;color:#123739;margin:0}
+#field p{font-size:17px;line-height:1.58;margin:10px 0}#field .tip,#field [role=status]{font-size:14px;color:#405953}
+#field a.start30,#field button#txt30{display:inline-block;text-decoration:none;background:#07574f;color:white;border:0;border-radius:3px;font:650 16px/1.4 system-ui;padding:12px 18px;cursor:pointer;margin:8px 0;white-space:normal}
+#field a.start30:hover,#field button#txt30:hover{background:#083733}
+#field .fieldpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin-top:14px}
+#field label{display:block;color:#193738;font-weight:650}
+#field textarea{display:block;width:100%;margin:7px 0;background:#f5f6f0;color:#112e32;border:1px solid #839891;border-radius:2px;padding:12px;font:16px/1.55 system-ui;resize:vertical}
+#field aside{background:#0e383b;color:#e5f6ed;padding:clamp(18px,3vw,32px)}
+#field aside small{color:#ffcb80}#field aside h2{margin-top:9px;max-width:42ch}#field aside p{color:#d6eae6;font-size:15px}
+#deep{margin:24px 0;padding:14px;background:#fffefa;color:#163b3b}#deep>summary{color:#134842;cursor:pointer;padding:10px}
+#prep .concept .go a,#prep .concept .go a:hover{background:#d1f6e9;color:#083936!important}
+#prep .concept button:not([aria-pressed=true]):not(#calcT button){color:white;background:#19394d}
+#prep .concept #mini #calcT button{color:#082435;background:#86ebdc}
+#prep .concept #mini #switchT button[aria-pressed=true]{color:#082435;background:#86ebdc}
+@media(max-width:620px){#field section{grid-template-columns:1fr;gap:6px}#deep{padding:5px}#sims .simh{display:block}#sims label{display:block;margin-top:10px}}
+}
 </style></head><body class="reading"><div class="ws-top"><div class="ws-top-inner"><a class="ws-brand" href="./labs.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Лабораторія бездротової безпеки<small>Львівська політехніка · ТБЗЗ</small></span></a><div class="ws-links" role="navigation" aria-label="Основна навігація"><a href="./labs.html">Кабінет</a><a href="./desktop.html">Робочий стіл</a><a href="./cyber-defense.html">Кіберзахист</a><a href="./report-studio.html">Звіти</a><a href="./guide.html" aria-current="page">Інструкція</a></div></div></div>
 <main><nav class="pick" id="pick" aria-label="Лабораторні роботи"></nav><div id="out"></div></main>
 <script src="./lab-guides.js?v=13"></script>
@@ -119,7 +149,7 @@ const marks=m=>'<ol class="marks">'+m.map((t,i)=>'<li><b>'+(i+1)+'</b><span>'+es
 const all=[...g.steps,
  {t:'Перевірте захист на практиці',img:'sec-'+n,text:'Відкрийте «Кіберзахист» для ЛР '+n+' і створіть сценарій свого варіанта. Зафіксуйте два правила, відкрийте контрольну розмітку, потім зафіксуйте третє.',marks:['Правило захисту','Зафіксувати правило','Відкрити розмітку: лише після двох правил'],ok:'Зафіксовано три правила.',link:['./cyber-defense.html?lab='+n,'Відкрити «Кіберзахист»']},
  {t:'Виберіть правило за числами',img:'com-4',text:'Порівняйте пропуски FN, зайві перевірки FP і загальну ціну. Поясніть вибір і наведіть приклад помилки. Експортуйте JSON. На скриншоті приклад ЛР 2; у вашій роботі буде така сама таблиця.',marks:['Порівняння трьох правил','Обране правило','Обґрунтування'],ok:'Збережено файл TBZZ_CYBER з вашим варіантом.'},
- {t:'Оформіть звіт',img:'com-3',text:'У редакторі звітів виберіть ЛР '+n+', вкажіть варіант і додайте файли результатів. Заповніть п’ять основних полів і збережіть PDF. Звіт завантажте у ВНС самостійно.',marks:['Файли JSON, CSV і TXT','Власні скриншоти, якщо потрібні'],ok:'PDF збережено й завантажено у ВНС.',link:['./report-studio.html?lab='+n,'Відкрити редактор звітів']}];
+ {t:'Оформіть звіт',img:'com-3',text:'У редакторі звітів виберіть ЛР '+n+', вкажіть варіант і додайте файли результатів. Заповніть п’ять основних полів і збережіть PDF. Звіт завантажте у ВНС самостійно.',marks:['Файли JSON, CSV і TXT','Власні скриншоти, якщо потрібні'],ok:'PDF збережено й завантажено у ВНС.',link:['./report-studio.html?lab='+n,'Редактор розширеного звіту']}];
 const bridges=[
  ['Як оцінити запас радіолінії','Порівняйте виміряний рівень із чутливістю приймача. Поясніть, як розкид змінює запас. Відсутній вимір залишайте порожнім.'],
  ['Ідентифікатор і довіра','Зіставте ознаки захисту з політикою й перевірте інвентар окремо. Чому правильна назва мережі ще не підтверджує її походження?'],
@@ -140,7 +170,7 @@ function conceptBlock(i){
  const [title,firstP,nextP,sample,prompt,a,b,why]=theoryData[i-1];
  return '<div class="concept"><small>ТЕОРІЯ · ЛР '+i+' / ДОСЛІД</small><h2>'+esc(title)+'</h2><p>'+esc(firstP)+'</p><p>'+esc(nextP)+'</p><div class="caseT"><small>РОЗІБРАНИЙ ПРИКЛАД</small><p>'+esc(sample)+'</p></div><h3>'+esc(prompt)+'</h3>'+[a,b].map((v,j)=>'<button type="button" data-try="'+j+'" aria-pressed="false">'+esc(v)+'</button>').join('')+'<p role="status" id="explainT"></p><div class="go">'+simLink('./'+g.url,'Перейти до досліду →')+'<a href="#steps">Покрокова інструкція</a></div></div>'
 }
-$('#out').innerHTML='<div class="summary14"><h1>ЛР '+n+'. '+esc(g.short)+'</h1><p class="lead">'+esc(g.goal)+'</p><div class="go"><a href="#prep">Спочатку теорія</a>'+simLink('./'+g.url,'Відкрити роботу','primary')+'<a href="#security">До безпекової частини</a></div><p class="muted">Орієнтовно '+g.time+' хв на частину А. Роботу з додатковими даними плануйте окремо. На скриншотах демонстраційний варіант '+(g.demo||99)+'. Ваші числа будуть іншими.</p></div>'+
+$('#out').innerHTML='<div class="summary14"><h1>ЛР '+n+'. '+esc(g.short)+'</h1><p class="lead">'+esc(g.goal)+'</p><div class="go"><a href="#prep">Спочатку теорія</a>'+simLink('./'+g.url,'Відкрити роботу','primary')+'<a href="#security">До безпекової частини</a></div><p class="muted">30 хв на віртуальну частину. Роботу з додатковими даними плануйте окремо. На скриншотах демонстраційний варіант '+(g.demo||99)+'. Ваші числа будуть іншими.</p></div>'+
  '<section class="panel" id="sims"><div class="simh"><h2>Симулятори роботи</h2><label>Ваш варіант <input type="number" id="gv" min="1" max="'+(n===10?30:99)+'" placeholder="1–'+(n===10?30:99)+'" value="'+esc(st.v)+'"></label></div><p id="vNote" class="muted" role="status"></p><div class="simlist">'+(n===9?simLink('./annotation.html','Розмітка GNSS · Частина Б'):'')+g.sims.map(s=>'<a href="'+withV(s[0])+'" data-sim="'+esc(s[0])+'"><b>'+esc(s[1])+'</b><span>'+esc(s[2])+'</span></a>').join('')+'</div></section>'+
  '<section class="prep" id="prep">'+conceptBlock(n)+'<h2>Що варто запам’ятати</h2><p>'+esc(g.lec)+'</p><ul>'+g.know.map(k=>'<li>'+esc(k)+'</li>').join('')+'</ul><details><summary>Приклад розрахунку</summary><p>'+esc(g.ex)+'</p></details></section>'+
  '<nav class="bar" aria-label="Розділи"><a href="#prep">Теорія</a><a href="#steps">Кроки</a><a href="#security">Кібербезпека</a><a href="#transfer">До практики</a><a href="#hand">Що здати</a><span id="prog" role="status"></span></nav>'+
@@ -178,7 +208,7 @@ const syncLinks=()=>{
 function changeVariant(){
  const x=variantInput.value;
  if(!valid(x)){syncLinks();return}
- if(valid(st.v)&&+st.v!==+x){
+ if((valid(st.v)&&+st.v!==+x)||(!valid(st.v)&&stored(key+'.'+(+x)))){
   save();
   st={...empty(),...stored(key+'.'+(+x))};
   document.querySelectorAll('[data-step]').forEach(el=>el.checked=!!st.steps[+el.dataset.step]);
@@ -189,7 +219,7 @@ function changeVariant(){
   });
   $('#tmsg').textContent='';prog();
  }
- st.v=String(+x);save();syncLinks();restoreT();
+ st.v=String(+x);save();syncLinks();restoreT();read30();
 }
 variantInput.oninput=changeVariant;
 variantInput.onchange=()=>{
@@ -238,6 +268,30 @@ function selectT(j){
 opts.forEach((b,i)=>b.onclick=()=>{if(i===right){stateT().done[2]=true;mem=save();meter()}selectT(i)});
 function restoreT(){const d=stateT().done;side=d[0]&&!d[1]?1:0;selectT(d[2]?right:null);draw()}
 restoreT();
+const [question,brief,action,left,rightLabel,reason,bench]=[["Як зміниться потужність сигналу, якщо подвоїти відстань?","У моделі сигнал слабшає з відстанню. Показник загасання n описує вплив середовища. Що від’ємніше значення в дБм, то слабший сигнал.","На вкладці «Канал» задайте n = 2. Запишіть потужність на відстані 5 м, потім на 10 м. Решту параметрів залиште незмінними.","5 м · потужність, дБм","10 м · потужність, дБм","На скільки децибелів послабився сигнал? Що станеться із запасом до порога приймання?","Як розташувати антени, щоб при зміні відстані зберегти їхню орієнтацію?"],["Чи однаковий захист пропонують дві точки доступу?","Назва мережі (SSID) може повторюватися. У кадрі маяка (Beacon) біт MFPC означає підтримку захисту керівних кадрів, а MFPR — вимогу його застосовувати.","Застосуйте варіант. На вкладці «02 Кадри» відкрийте маяки точок A і B. Для кожної знайдіть обидва біти.","Точка A · MFPC і MFPR","Точка B · MFPC і MFPR","Де захист обов’язковий? Поясніть, чому маяк не доводить, що клієнт підключився.","Який кадр від власного клієнта допоможе перевірити узгоджені параметри?"],["За якими ознаками можна розпізнати пристрій?","У журналі подій назва поля та його значення дають різні підказки. Наприклад, пара DevAddr і FCnt характерна для LoRaWAN, а сервіс 180F — для Bluetooth Low Energy.","Створіть запис свого варіанта. Виберіть тільки перший пристрій. Знайдіть у його подіях два різні поля й запишіть значення.","Перше поле та значення","Друге поле та значення","Яку технологію підказують поля? Чому визначення технології не дає права довіряти пристрою?","Яке поле ви шукатимете в журналі власного датчика?"],["Що змінилося під час переходу між стільниками?","Стільник — зона обслуговування радіомережі. Під час руху телефон може змінити стільник без зміни покоління зв’язку.","Створіть журнал. На вкладці «03 Журнал мережі» знайдіть першу зміну стільника. Якщо зміни немає, порівняйте перший і останній рядки.","До · час, стільник, покоління","Після · час, стільник, покоління","Що залишилося незмінним? Якого доказу бракує, щоб вважати подію небезпечною?","Як позначити час і місце спостереження на маршруті з телефоном?"],["Як налаштування спектра впливає на видимість піків?","Швидке перетворення Фур’є (ШПФ, FFT) показує частотні складові сигналу. За сталої частоти дискретизації більше точок ШПФ дає дрібніший крок частотної сітки.","Відкрийте запис A. Увімкніть вікно Ганна. Порівняйте вигляд одного й того самого піка для 256 і 2048 точок. Не змінюйте масштаб.","256 точок · вигляд піка","2048 точок · вигляд піка","Чи стало легше визначити положення піка? Чому зміна графіка не доводить зміни передавача?","Які параметри приймача треба зафіксувати перед порівнянням спектрів?"],["Коли детектор подасть сигнал?","Детектор спрацьовує, якщо принаймні два з трьох показів не нижчі за поріг. Наприклад, −70 дБм вище за −75 дБм.","Виберіть набір і першу подію. Для тих самих трьох показів порахуйте, скільки з них досягають кожного порога.","−65 дБм · кількість і рішення","−75 дБм · кількість і рішення","Чи змінилося рішення? Чому рівень сигналу не підтверджує наявності дозволу?","Як перевірити, чи однаково три приймачі вимірюють той самий сигнал?"],["Чим тривалість сплеску відрізняється від періоду?","Тривалість вимірюють від початку сплеску до його кінця. Період — між початками сусідніх сплесків. На часовій осі одна клітинка відповідає 5 мс.","Виберіть перший запис із двома видимими сплесками. Порахуйте клітинки вздовж осі часу для обох інтервалів і переведіть їх у мілісекунди.","Тривалість · клітинки та мс","Період · клітинки та мс","Яка пауза між сплесками? Чи вистачає цих двох ознак для однозначного розпізнавання джерела?","Яку тривалість запису вибрати, щоб побачити щонайменше два сплески?"],["Чи можна довіряти останньому повідомленню про режим?","Вік повідомлення — різниця між поточним часом і часом його створення. Підтвердження отримання команди не замінює повідомлення «Стан».","Виберіть один сеанс із повідомленням «Стан». Від 2000 мс відніміть мітку останнього такого повідомлення. Порівняйте вік із двома межами.","Межа 500 мс · вік і рішення","Межа 1000 мс · вік і рішення","За якої межі приймете дані? Якщо рішення однакові, поясніть чому.","Як перевірити, чи синхронізовані годинники пристрою та приймача?"],["Чи однаково два датчики оцінюють положення?","Для спільного початку відліку й однакового часу розбіжність — це модуль різниці координат. Риска означає відсутність вимірювання, а не нуль.","В одному сеансі знайдіть дві секунди, для яких є покази ГНСС та одометра. Для кожної запишіть час, обидва покази й модуль різниці.","Перша секунда · покази й різниця, м","Друга секунда · покази й різниця, м","Чи перевищено 5 м хоча б раз серед двох вимірювань? Чого не можна сказати про причину?","Як задати спільну нульову точку для приймача й одометра?"],["Як відрізнити порушення від браку доказів?","Вимога описує очікуваний результат, а журнал — спостереження. Якщо потрібної події в журналі немає, виконання вимоги може залишитися неперевіреним.","Виберіть варіант від 1 до 30. Для перших двох вимог знайдіть у журналі відповідний факт або вкажіть, якого запису бракує.","Вимога 1 · факт і рішення","Вимога 2 · факт і рішення","Який висновок підтверджено даними? Для однієї вимоги запропонуйте повторну перевірку.","Які дані зі стенда варто зберегти до і після перевірки?"]][n-1];
+const intro=$('.summary14'),sims=$('#sims'),fold=document.createElement('details');
+fold.id='deep';fold.innerHTML='<summary>Для поглиблення · теорія, повний практикум і розширений звіт</summary><p>За бажанням. Завдання й вимоги до файлів нижче стосуються лише розширеної роботи.</p>';
+while(sims.nextElementSibling)fold.append(sims.nextElementSibling);
+fold.append($('.simlist'));$('#out').append(fold);
+sims.querySelector('h2').textContent='Налаштування досліду';
+intro.innerHTML='<small>ТБЗЗ / ПОЛЬОВИЙ ЗОШИТ &nbsp; · &nbsp; '+pad(n)+' / 10</small><h1>'+esc(g.short)+'</h1><p>'+question+'</p><strong>30 хв · віртуальна частина</strong>';
+const log=document.createElement('div');log.id='field';
+log.innerHTML='<div class="ruler" aria-hidden="true"></div><section><small>00–05 хв</small><div><h2>Перед дослідом</h2><p>'+brief+'</p></div></section><section><small>05–20 хв</small><div><h2>Один дослід</h2><p>'+action+'</p>'+simLink('./'+g.url,'Відкрити симулятор ↗','start30')+'<p class="tip">У симуляторі виконайте лише цей пункт. Поверніться сюди, щоб записати покази.</p></div></section><section id="record"><small>20–25 хв</small><div><h2>Два спостереження</h2><div class="fieldpair"></div></div></section><section><small>25–30 хв</small><div><h2>Висновок</h2><p>'+reason+'</p><textarea aria-label="Висновок" rows="3" placeholder="Обґрунтуйте відповідь у 2–3 реченнях."></textarea><button id="txt30" type="button">Завантажити протокол · TXT</button><p role="status" id="saved30"></p><p class="tip">До ВНС подайте лише цей файл. Додаткові графіки та JSON для короткої роботи не потрібні.</p></div></section><aside><small>ДАЛІ / РЕАЛЬНИЙ СТЕНД</small><h2>'+bench+'</h2><p>Обговоріть на занятті з обладнанням. У протокол відповідь не додавайте.</p></aside>';
+sims.after(log);syncLinks();$('#field a').target='_blank';$('#field a').rel='noopener';
+$('.fieldpair').innerHTML=[left,rightLabel].map(t=>'<label>'+t+'<textarea rows="2"></textarea></label>').join('');
+const fields=[...log.querySelectorAll('textarea')];
+function read30(){fields.forEach((el,i)=>el.value=st.field30?.[i]||'');$('#saved30').textContent=''}
+read30();
+log.oninput=()=>{st.field30=fields.map(el=>el.value);$('#saved30').textContent=save()?'Чернетку збережено в цьому браузері.':'Збережіть файл до закриття вкладки.'};
+$('#txt30').onclick=()=>{
+ const say=$('#saved30');
+ if(!valid($('#gv').value)){say.textContent='Спершу вкажіть номер варіанта.';$('#gv').focus();return}
+ const missing=fields.find(x=>!x.value.trim());if(missing){say.textContent='Заповніть обидва спостереження та висновок.';missing.focus();return}
+ const txt=['ТБЗЗ · ЛР '+n+' · Варіант '+st.v,g.short,question,action,...[left,rightLabel,reason].map((t,i)=>t+'\n'+fields[i].value.trim())].join('\n\n');
+ const a=document.createElement('a');a.download='TBZZ-LR'+n+'-V'+st.v+'.txt';a.href=URL.createObjectURL(new Blob(['\uFEFF',txt],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say.textContent='Підготовлено '+a.download+'. Перевірте завантаження та подайте файл у ВНС.';
+};
+function open30(){const target=document.getElementById(location.hash.slice(1));if(target&&fold.contains(target)){fold.open=true;target.scrollIntoView()}}
+addEventListener('hashchange',open30);open30();
 prog();if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}
 })();
 </script></body></html>
