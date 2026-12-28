@@ -182,3 +182,15 @@ body .ws-top .ws-brand{font-size:14px}}
  body .ws-top .ws-links a { padding:8px 5px; font-size:12px; }
  body .ws-top .ws-links:has(a:nth-child(5)) a[aria-current=page] { display:none; }
 }
+
+@media screen{
+body.ws-legacy{background:#f0f0e9;color:#142e35}
+body.ws-legacy header,body.ws-module>header,body .ws-top,body .lab-help{background:#0a3337!important;color:#f4faf7!important;border-radius:0;border-color:#537775}
+body.ws-legacy header :is(h1,h2,h3),body.ws-module>header :is(h1,h2,h3),body .lab-help :is(h2,h3,b),body .ws-top .ws-brand{color:#fff!important}
+body.ws-legacy header :is(p,small,a),body.ws-module>header :is(p,small,a),body .ws-top .ws-links a:not([aria-current]),body .ws-top .ws-brand small{color:#d7f2eb!important}
+body.ws-legacy .panel :is(h2,h3,h4){color:#11383b;background:#fff}
+body.ws-module .panel :is(h2,h3,h4){background:#10393e;color:#fff;padding:6px 10px;border-left:3px solid #ffb254}
+body.ws-module .panel,body.ws-legacy .panel{border-radius:4px}
+body .lab-help a.lh-main{background:#ffc472!important;color:#152f31!important;border-radius:3px}
+body.ws-legacy main>h2,body.ws-legacy main>h3{color:#143236}
+}
