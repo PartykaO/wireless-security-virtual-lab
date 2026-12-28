@@ -18,6 +18,7 @@ function show(){
   }
   box.innerHTML='<div class="lh-top"><b>ЛР '+n+' · '+esc(g.short)+'</b><a class="lh-main" href="'+u+'">Інструкція зі скриншотами</a></div>'+
     '<p class="lh-sims">Симулятори: '+g.sims.map(s=>'<a href="'+esc(forward(s[0]))+'">'+esc(s[1])+'</a>').join(' · ')+'</p>'+
+    '<details><summary>Теорія до досліду</summary><p>'+esc(g.know[0])+'</p><p>'+esc(g.ex)+'</p><a target="_blank" rel="noopener" href="'+u+'#prep">Пояснення та самоперевірка у новій вкладці ↗</a></details>'+
     '<details><summary>Кроки роботи ('+g.steps.length+')</summary><ol>'+g.steps.map((s,i)=>'<li><a href="'+u+'#step'+(i+1)+'">'+esc(s.t)+'</a>. '+esc(s.ok)+'</li>').join('')+'</ol></details>'+
     '<details><summary>Кібербезпека в цій роботі</summary><p><b>Захищаємо:</b> '+esc(g.sec.asset)+' <b>Загроза:</b> '+esc(g.sec.threat)+'</p><p>Дайте відповіді за своїми результатами:</p><ol>'+g.sec.tasks.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><p><a href="'+u+'#security">Відкрити безпекову частину</a> · <a href="./cyber-defense.html?lab='+n+tail+'">Перевірити політики захисту</a></p></details>';
 }
