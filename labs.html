@@ -153,7 +153,7 @@
 <div id="illustrated-guide" class="card"><h3>Як виконати роботу</h3><ol><li>Відкрийте потрібну лабораторну. Вкажіть свій варіант і перевірте його у вікні симулятора.</li><li>Збережіть результати досліду, відповіді з інструкції та окремий JSON із «Кіберзахисту».</li><li>У редакторі підготуйте PDF. Завантажте файли до ВНС самостійно. Для частини Б орієнтуйтеся на завдання викладача.</li></ol>
 <div class="routes"><a href="./guide.html">Інструкції зі знімками</a><a href="./illustrated-guide.pdf">Попереднє видання PDF</a><a href="./index.html#guide">Довідка практикуму</a></div></div>
 <div class="card" id="devices"><h3>Робота без обладнання</h3><p>Для симуляцій використовуйте лише навчальні дані. Не вводьте ідентифікатори реальних пристроїв, приватні координати й записи сторонніх мереж. Для практичних занять на приладах діють окремі вказівки викладача.</p><a href="./devices.html">Прилади кафедри</a></div>
-<div class="card"><h3>Що зберігає браузер</h3><p>Локальні позначки та чернетки не синхронізуються з ВНС. Розділ «Мій прогрес» дозволяє завантажити копію позначок. Збережіть результати досліду окремими файлами перед зміною браузера.</p><p>ТБЗЗ · Версія інтерфейсу 1.6 · Кафедра захисту інформації</p></div></section>
+<div class="card"><h3>Що зберігає браузер</h3><p>Локальні позначки та чернетки не синхронізуються з ВНС. Розділ «Мій прогрес» дозволяє завантажити копію позначок. Збережіть результати досліду окремими файлами перед зміною браузера.</p><p>ТБЗЗ · Версія інтерфейсу 1.7 · Кафедра захисту інформації</p></div></section>
 <noscript>Для роботи симуляторів і збереження позначок потрібен JavaScript.</noscript></main></div>
 <dialog id="variant"><form id="variantForm"><div class="sectionHead"><h2>Мій варіант</h2><button type="button" id="cancel" aria-label="Закрити"><svg class="ico" width="20" height="20" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <p>Укажіть номери від викладача. Залиште поле порожнім, щоб обирати варіант у кожній інструкції.</p>
@@ -203,4 +203,14 @@ else{el('.tick').innerHTML='<a style="margin-top:12px" href="#progress">Пере
 }
 refresh();new MutationObserver(refresh).observe($('#count'),{childList:true});window.addEventListener('hashchange',refresh);
 });
+</script><script>
+function showTheory(){
+ document.querySelectorAll('a[data-path$="#prep"]').forEach(a=>{
+ const n=a.dataset.n,v=new URL(a.href).searchParams.get('v');
+ try{const t=JSON.parse(localStorage.getItem('tbzz.guide.v1.'+n+(v?'.'+v:''))||'{}');
+ a.textContent='Теорія ЛР '+n+' · '+(t.theory17?.done?.filter(Boolean).length||0)+'/3'+(!v&&t.v?' (вар. '+t.v+')':'')}catch{}
+ })
+}
+addEventListener('pageshow',showTheory);addEventListener('storage',showTheory);
+document.addEventListener('input',()=>setTimeout(showTheory,50));document.addEventListener('change',()=>setTimeout(showTheory,50));
 </script></body></html>
