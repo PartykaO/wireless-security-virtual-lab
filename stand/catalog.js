@@ -15,7 +15,7 @@ const L=[
 const PH=[['predict','Прогноз',3],['measure','Вимір',10],['analyse','Аналіз',8],['defend','Захист',5],['conclude','Висновок',4]];
 /* уміння, які показує карта прогресу */
 const SK={m:'Вимірювати',a:'Рахувати й розпізнавати',d:'Захищати',e:'Доводити висновок'};
-const C={L,PH,SK,ver:'3.1',
+const C={L,PH,SK,ver:'3.2',
  key:(n,v)=>'tbzz.stand.v1.'+n+'.'+v,
  read(n,v){try{return JSON.parse(localStorage.getItem(C.key(n,v))||'null')}catch{return null}},
  /* обраний варіант: одне число на всі роботи */

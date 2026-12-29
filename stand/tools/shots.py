@@ -44,7 +44,7 @@ with sync_playwright() as p:
                 o=pg.evaluate(f'TG[{n}][{k}][1]')
                 if mode=='d' and o.get('h'):pg.set_viewport_size({'width':1280,'height':o['h']});pg.wait_for_timeout(150)
                 try:
-                    pg.evaluate(f'RUN({n},{k})');pg.wait_for_timeout(150);(mode=='m' and o.get('hm') and pg.add_style_tag(content=o['hm']+'{display:none!important}'));u=pg.evaluate(f'MARK(TG[{n}][{k}][0])');box=crop(pg,mode,o['b'],u);nm=f'how{n}-{k+1}'
+                    pg.evaluate(f'RUN({n},{k})');pg.wait_for_timeout(150);(o.get('h'+mode) and pg.add_style_tag(content=o['h'+mode]+'{display:none!important}'));u=pg.evaluate(f'MARK(TG[{n}][{k}][0])');box=crop(pg,mode,o['b'],u);nm=f'how{n}-{k+1}'
                     sizes.setdefault(nm,{})[mode]=save(pg.screenshot(clip=box,full_page=True),nm+('m' if mode=='m' else ''),80 if mode=='d' else 74)
                 except Exception as e:print('ПОМИЛКА',n,k,mode,str(e)[:400])
                 c.close();k+=1

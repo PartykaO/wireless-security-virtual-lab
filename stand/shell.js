@@ -51,6 +51,7 @@ function paint(){
  state();rows()}
 function field(q){
  const w=h('div.q',{'data-q':q.id}),lab=T(q.label),note=q.note?h('p.note',{html:T(q.note)}):null,a=S.ans[q.id];let body;
+ /* довідкова таблиця просто над запитанням, щоб на телефоні не гортати до неї вгору */if(q.pre)w.insertAdjacentHTML('beforeend',T(q.pre));
  const set=x=>{S.ans[q.id]=x;delete S.bad[q.id];w.classList.remove('wrong','good');$('.fb',w)?.remove();touch();calc();save();paintPhases();meter();if(L.change)L.change(q.id,api)};
  if(q.type==='pick'||q.type==='multi'){const multi=q.type==='multi',opts=T(q.opts);body=h('fieldset',h('legend',{html:lab}),note,opts.map(([val,t])=>h('label.opt',h('input',{type:multi?'checkbox':'radio',name:'q-'+q.id,value:String(val),checked:multi?(a||[]).includes(val):a===val,onchange:e=>{if(multi){const c=new Set(S.ans[q.id]||[]);e.target.checked?c.add(val):c.delete(val);set(opts.map(o=>o[0]).filter(x=>c.has(x)))}else set(val)}}),h('span',{html:t}))));w.append(body)}
  else if(q.type==='sel'){const s=h('select',{id:'f-'+q.id},h('option',{value:''},'Оберіть'),T(q.opts).map(([val,t])=>h('option',{value:String(val)},t)));s.value=a??'';s.onchange=()=>set(s.value);w.append(h('label',{for:'f-'+q.id,html:lab}),...(note?[note]:[]),s)}

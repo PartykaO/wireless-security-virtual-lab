@@ -20,7 +20,8 @@ window.SETUPS={
  5:[
   ['measure',`press('peak');await w(80);press('rec');setsel('fft','2048');await w(300);press('peak');setsel('span','100 кГц');await w(500);press('rec');press('peak');await w(900)`],
   ['analyse',`add(0,1,2);A.go('analyse');await w(150);setsel('view','Сузір’я');await w(1200)`],
-  ['defend',`add(0,1,2);A.go('defend');await w(150);setsel('fft','2048');setsel('win','Ганна');setsel('span','500 кГц');await w(300);setk('marker',M.rows[3].f);await w(900)`]],
+  ['defend',`add(0,1,2);A.go('defend');await w(150);setsel('fft','2048');setsel('win','Ганна');setsel('span','500 кГц');await w(300);setk('marker',M.rows[3].f);await w(900)`],
+  ['defend',`add(0,1,2,3,4);A.go('defend');await w(150);setsel('fft','2048');setsel('win','Ганна');setsel('span','500 кГц');setk('gain',15);await w(300);setk('marker',M.rows[4].f);await w(900)`]],
  6:[
   ['measure',`setk('ev',2);await w(300)`],
   ['measure',`add(0);setk('thr',-65);await w(300)`],

@@ -177,6 +177,7 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.85}
 select{max-width:100%;width:100%}
 .good select{border-color:var(--ok)}.wrong select{border-color:var(--bad)}
 .reg{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.q>.reg{margin:8px 0 18px;font-size:14.5px}.q>.reg th,.q>.reg td{padding-right:6px}.q>.reg td:nth-child(2){white-space:nowrap}
 .reg th{text-align:left;color:var(--sub);font-weight:500;font-size:14px;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}.reg td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .mono{font-family:JB,ui-monospace,monospace;font-size:.93em}
 
