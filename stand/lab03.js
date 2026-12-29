@@ -66,12 +66,14 @@ const lab={n:3,make,
   function draw(c,w,H){const small=w<520,hh=H*.5,m=small?10:16,A={x:m+26,y:small?76:84,w:w-2*m-30,h:hh-(small?112:124),x0:0,x1:d.T,y0:-100,y1:-40};const a=d.F[st.a-1],b=d.F[st.b-1],dt=Math.abs(b.t-a.t);
    K.text(c,'Між курсорами',m,20,{size:15,color:C.dim});const q=K.text(c,tm(dt,d.u),m,small?52:56,{size:small?31:38,w:700,color:C.ch1});K.text(c,'кадри '+st.a+' і '+st.b,m+q+14,small?52:56,{size:small?17:20});
    K.text(c,'прийнято '+n+' '+K.plural(n,'кадр','кадри','кадрів'),w-m,20,{align:'right',size:15,color:C.dim});if(st.g)K.text(c,'перевірка лічильника увімкнена',w-m,41,{align:'right',size:small?14:16,color:C.ch4});
-   const min=d.u==='хв',s=[.5,1,2,5,10,20,30,60,120,300,600,900,1200,1800].find(x=>d.T/x<=(small?5:9)*1)||3600,xt=[];for(let x=0;x<=d.T+.001;x+=s)xt.push(x);const ax=K.axes(c,{...A,xt,yt:[-80,-60],fx:x=>min?K.fmt(x/60,0):K.fmt(x,s<1?1:0),fy:y=>K.fmt(y,0),yl:'рівень, дБм',xl:min?'хвилини':'секунди'});geo={ax,A};
+   const min=d.u==='хв',s=[.5,1,2,5,10,20,30,60,120,300,600,900,1200,1800].find(x=>d.T/x<=(small?5:9)*1)||3600,xt=[];for(let x=0;x<=d.T+.001;x+=s)xt.push(x);const ax=K.axes(c,{...A,xt,yt:[-80,-60],fx:x=>min?K.fmt(x/60,0):K.fmt(x,s<1?1:0),fy:y=>K.fmt(y,0),xl:min?'хвилини':'секунди'});geo={ax,A};K.text(c,'дБм',A.x-7,A.y+6,{align:'right',size:14,color:C.dim});
    for(const [t,p] of noise)K.line(c,ax.X(t),A.y+A.h,ax.X(t),ax.Y(p),'#2f3a43',2);
    const xa=ax.X(a.t),xb=ax.X(b.t);c.fillStyle='#ffd60a1c';c.fillRect(Math.min(xa,xb),A.y,Math.abs(xb-xa),A.h);
-   d.F.forEach((x,i)=>{const X=ax.X(x.t),on=i+1===st.a||i+1===st.b,rj=st.g&&!acc[i];c.fillStyle=rj?C.ch3:on?'#fff':C.ch1;c.fillRect(X-(small?2:3),ax.Y(x.s),small?4:6,A.y+A.h-ax.Y(x.s));K.text(c,String(x.no),X,ax.Y(x.s)-5,{align:'center',size:15,w:700,color:rj?C.ch3:on?'#fff':C.text});
+   d.F.forEach((x,i)=>{const X=ax.X(x.t),on=i+1===st.a||i+1===st.b,rj=st.g&&!acc[i];c.fillStyle=rj?C.ch3:on?'#fff':C.ch1;c.fillRect(X-(small?2:3),ax.Y(x.s),small?4:6,A.y+A.h-ax.Y(x.s));if(!on)K.text(c,String(x.no),X,ax.Y(x.s)-5,{align:'center',size:15,w:700,color:rj?C.ch3:C.text});
     if(st.g){const y=A.y+A.h-9;K.dot(c,X,y,5,acc[i]?C.ch4:C.ch3,'#000')}});
-   K.line(c,xa,A.y-3,xa,A.y+A.h,C.ch2,2);K.line(c,xb,A.y-3,xb,A.y+A.h,C.ch2,2,[5,4]);K.tag(c,'1',xa,A.y-20,C.ch2,{align:'center',max:w-4,min:2});K.tag(c,'2',xb,A.y-20,C.ch2,{align:'center',max:w-4,min:2})}
+   K.line(c,xa,A.y-3,xa,A.y+A.h,C.ch2,2);K.line(c,xb,A.y-3,xb,A.y+A.h,C.ch2,2,[5,4]);
+   /* номери кадрів під курсорами пишемо поверх ліній */for(const i of new Set([st.a-1,st.b-1])){const x=d.F[i];K.text(c,String(x.no),ax.X(x.t),ax.Y(x.s)-5,{align:'center',size:15,w:700,color:st.g&&!acc[i]?C.ch3:'#fff',halo:6})}
+   const nr=Math.abs(xb-xa)<20,sd=xb>=xa;K.tag(c,'1',xa+(nr?sd?-1:1:0),A.y-20,C.ch2,{align:nr?sd?'right':'left':'center',max:w-4,min:2});K.tag(c,'2',xb+(nr?sd?1:-1:0),A.y-20,C.ch2,{align:nr?sd?'left':'right':'center',max:w-4,min:2})}
   const rig=new K.Rig(ctx.host,{title:'Приймач IoT',over:true,tall:true,aria:'Часова шкала прийнятих кадрів',draw,
    keys:[{id:'a',label:'Курсор 1',val:()=>'кадр '+st.a,param:{name:'Кадр під першим курсором',min:1,max:n,step:1,big:3,unit:'',d:0,get:()=>st.a,set:x=>{st.a=x;show()}}},
     {id:'b',label:'Курсор 2',val:()=>'кадр '+st.b,param:{name:'Кадр під другим курсором',min:1,max:n,step:1,big:3,unit:'',d:0,get:()=>st.b,set:x=>{st.b=x;show()}}},

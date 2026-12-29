@@ -59,11 +59,11 @@ const lab={n:1,make,
    const small=w<520,m=small?10:16,top=small?64:72,mh=Math.round((h-top)*(small?.5:.54)),s=(w)/(W1-W0),X=x=>(x-W0)*s,cy=top+mh/2;G={s,X,cy,top,mh};
    const p=cur();K.text(c,'Відстань',m,20,{size:15,color:C.dim});const a=K.text(c,K.fmt(st.d,st.d%1?1:0)+' м',m,small?52:56,{size:small?31:38,w:700,color:'#fff'}),x2=m+a+(small?18:34);
    K.text(c,'Рівень',x2,20,{size:15,color:C.dim});K.text(c,K.fmt(p)+' дБм',x2,small?52:56,{size:small?31:38,w:700,color:C.ch1});
-   const sd=2.1/Math.sqrt(Math.min(buf.length||1,st.N));K.text(c,full()?'похибка ±'+K.fmt(sd)+' дБ':'усереднення '+buf.length+' / '+st.N,w-m,20,{align:'right',size:15,color:full()?C.dim:C.ch2});K.text(c,K.group(D.f)+' МГц, '+(D.P+st.a)+' дБм',w-m,41,{align:'right',size:small?15:17});
+   const sd=2.1/Math.sqrt(Math.min(buf.length||1,st.N));K.text(c,full()?'похибка ±'+K.fmt(sd)+' дБ':'усереднення '+buf.length+' / '+st.N,w-m,20,{align:'right',size:15,color:full()?C.dim:C.ch2});K.text(c,K.group(D.f)+' МГц, '+K.fmt(D.P+st.a,0)+' дБм',w-m,41,{align:'right',size:small?15:17});
    /* план */
    c.save();c.beginPath();c.rect(0,top,w,mh);c.clip();c.imageSmoothingEnabled=true;c.drawImage(heat(w,mh),0,top,w,mh);
    for(const q of PT){c.beginPath();c.arc(X(0),cy,q*s,0,7);c.strokeStyle='#ffffff38';c.lineWidth=1;c.stroke();if((q>5||!small)&&cy-q*s*.72-18>top)K.text(c,q+' м',X(0)+q*s*.72,cy-q*s*.72-3,{size:14,color:'#e9eef2',halo:3})}
-   const d80=10**((D.p1+st.a+80)/(10*D.n));c.beginPath();c.arc(X(0),cy,d80*s,0,7);c.strokeStyle=C.ch2;c.lineWidth=2;c.setLineDash([7,5]);c.stroke();c.setLineDash([]);if(d80*s<X(W1)-X(0)-10)K.text(c,'−80 дБм',X(0)+d80*s*.8+6,cy+d80*s*.6+4>top+mh-8?top+mh-26:cy+d80*s*.6+4,{size:15,color:C.ch2,halo:4});
+   const d80=10**((D.p1+st.a+80)/(10*D.n));c.beginPath();c.arc(X(0),cy,d80*s,0,7);c.strokeStyle=C.ch2;c.lineWidth=2;c.setLineDash([7,5]);c.stroke();c.setLineDash([]);
    c.fillStyle='#ffffff14';c.fillRect(X(60),top,w-X(60),mh);K.line(c,X(60),top,X(60),top+mh,'#fff',2,[2,6]);K.line(c,X(60)+3,top,X(60)+3,top+mh,'#fff',1);
    c.save();c.translate(X(60)+17,top+mh-10);c.rotate(-Math.PI/2);K.text(c,'огорожа, 60 м',0,0,{size:15,color:'#fff',halo:3});c.restore();if(!small)K.text(c,'вулиця',X(71),top+20,{align:'center',size:16,color:'#fff',halo:3});
    /* робоче місце та вимоги */
@@ -72,9 +72,14 @@ const lab={n:1,make,
    /* точка доступу */
    K.dot(c,X(0),cy,6,'#fff');for(const q of[11,17]){c.beginPath();c.arc(X(0),cy,q,-2.3,-.85);c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}
    /* приймач */
-   const rx=X(st.d*Math.cos(st.th||0)),ry=cy+st.d*Math.sin(st.th||0)*s;G.rx=rx;G.ry=ry;K.line(c,X(0),cy,rx,ry,'#ffffffa0',1,[3,4]);K.dot(c,rx,ry,13,'#0009',C.ch1);K.dot(c,rx,ry,4,C.ch1);c.restore();
+   const rx=X(st.d*Math.cos(st.th||0)),ry=cy+st.d*Math.sin(st.th||0)*s;G.rx=rx;G.ry=ry;K.line(c,X(0),cy,rx,ry,'#ffffffa0',1,[3,4]);K.dot(c,rx,ry,13,'#0009',C.ch1);K.dot(c,rx,ry,4,C.ch1);
+   /* напис біля пунктиру: перше місце на самому колі, де він не торкається огорожі та інших написів */
+   const r80=d80*s;if(r80<X(W1)-X(0)-10){const bw=48,OB=[[X(60)-4,top,X(60)+6,top+mh],[X(60),top+mh-98,X(60)+21,top+mh-6],[rx-15,ry-15,rx+15,ry+15],[wx-12,wy-10,wx+12,wy+10],[X(0)-19,cy-19,X(0)+19,cy+10]];if(!small)OB.push([X(71)-26,top+4,X(71)+26,top+26]);if(!small||def)OB.push([wx-60,wy+9,wx+60,wy+30]);if(def)OB.push([wx-36,wy-36,wx+34,wy-12],[X(60)-(small?26:34)-36,cy-48,X(60),cy-22]);for(const q of PT)if(q>5||!small)OB.push([X(0)+q*s*.72-2,cy-q*s*.72-16,X(0)+q*s*.72+32,cy-q*s*.72+2]);
+    const free=(x,y,O)=>x>3&&x+bw<w-3&&y-14>top&&y+4<top+mh&&!O.some(o=>x<o[2]&&x+bw>o[0]&&y-13<o[3]&&y+3>o[1]);
+    search:for(const O of[OB,OB.slice(1)])/* на телефоні місця за огорожею замало, тоді напис може лягти на саму лінію */for(const u of[r80*.6,.3*mh,.2*mh,.38*mh,-.3*mh,-.2*mh,-.38*mh,.1*mh,-.1*mh,r80*.8,-r80*.8,r80*.95,-r80*.95])for(const k of[1,-1]){if(Math.abs(u)>r80*.96)continue;const x=X(0)+Math.sqrt(r80*r80-u*u)+(k>0?7:-7-bw),y=cy+u+5;if(free(x,y,O)){K.text(c,'−80 дБм',x,y,{size:15,color:C.ch2,halo:4});break search}}}
+   c.restore();
    /* графік */
-   const A={x:small?40:54,y:top+mh+26,w:0,h:0,x0:2,x1:80,y0:Math.min(-100,Math.floor((D.lev(60)-6)/10)*10),y1:Math.ceil((D.lev(2)+4)/10)*10,log:true};A.w=w-A.x-(small?12:18);A.h=h-A.y-(small?38:40);const yt=[],ys=(A.y1-A.y0)/20>4?20:10;for(let y=A.y0;y<=A.y1;y+=ys)yt.push(y);
+   const A={x:small?40:54,y:top+mh+26,w:0,h:0,x0:2,x1:80,y0:Math.min(-100,Math.floor((D.lev(60)-6)/10)*10),y1:Math.ceil((D.lev(2)+4)/10)*10,log:true};A.w=w-A.x-(small?12:18);A.h=h-A.y-(small?38:40);const yt=[],ys=(A.y1-A.y0)/20>4||A.h*10/(A.y1-A.y0)<16?20:10;for(let y=Math.ceil(A.y0/ys)*ys;y<=A.y1;y+=ys)yt.push(y);
    const ax=K.axes(c,{...A,xt:[2,5,10,20,40,60],yt,fy:y=>K.fmt(y,0),yl:'дБм',xl:'відстань, м'});c.save();c.beginPath();c.rect(A.x,A.y-8,A.w+1,A.h+8);c.clip();K.line(c,A.x,ax.Y(-80),A.x+A.w,ax.Y(-80),C.ch2,1.5,[7,5]);
    const R=ctx.rows.filter(q=>q.a===0&&q.d>=2),dx=ax.X(st.d);K.line(c,dx,A.y,dx,A.y+A.h,'#ffffff40',1,[3,4]);
    if(st.fit&&new Set(R.map(q=>q.d)).size>1){const F=K.fit(R.map(q=>Math.log10(q.d)),R.map(q=>q.p)),f=x=>F.a+F.b*Math.log10(x);K.line(c,ax.X(2),ax.Y(f(2)),ax.X(80),ax.Y(f(80)),'#fff',2);const y=ax.Y(f(26));K.text(c,K.fmt(F.b)+' дБ на декаду',Math.min(ax.X(14),A.x+A.w-150),Math.max(A.y+20,ax.Y(f(14))-14),{size:19,w:700,color:'#fff',halo:5})}

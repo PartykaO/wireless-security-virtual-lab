@@ -159,7 +159,7 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.85}
 .knob:active{cursor:grabbing}.knob svg{width:100%;height:100%;display:block}
 .read{min-width:0;flex:1}
 .read .p{font-size:14px;color:var(--sub);line-height:1.3}
-.read .n{display:flex;align-items:baseline;gap:7px}
+.read .n{display:flex;align-items:baseline;gap:7px;margin-top:3px}.read .n input:focus-visible{outline-offset:0}
 .read .n input{font:700 40px/1.05 Sofia,"Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;border:0;border-bottom:2px dotted var(--keyln);background:none;padding:0;width:5.2ch;min-height:0;border-radius:0}
 .read .n span{font:600 22px/1 Sofia,"Arial Narrow",sans-serif;color:var(--sub)}
 .step2{display:flex;gap:6px}

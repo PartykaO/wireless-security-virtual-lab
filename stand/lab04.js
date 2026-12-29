@@ -60,6 +60,10 @@ const lab={n:4,make,
  mount(ctx){
   const {d}=ctx,C=K.C,st={t:0,run:false};ctx.st=st;let last=0,geo=null;
   const path=u=>{const x=.04+.92*u;return[x,.6+.2*Math.sin(u*5.2+.4)-.12*Math.sin(u*11)]},TW=d.C.map((c,i)=>({x:[.14,.45,.8][i],y:[.24,.2,.27][i]}));if(d.same){TW[1]={x:TW[0].x+.17,y:.2};TW[0]={...TW[1]}}
+  /* невідома станція стоїть на одному місці весь епізод: подалі від веж, їхніх написів і дороги */
+  const spot=(c,s,w,X,Y)=>{let a=st.t,b=st.t;while(a>0&&d.R[a-1].cell<0)a--;while(b<T&&d.R[b+1].cell<0)b++;const m=path((a+b)/2/T),up=m[1]>=.7,y=up?.2:.88,x=X(m[0]),k=x>w*.6?-1:1;c.font=K.font(16,700);const half=c.measureText(s).width/2;
+   const free=q=>q>half+6&&q<w-half-6&&(up?d.C.every((z,i)=>Math.abs(X(TW[i].x)-q)>half+22):Math.abs(path(K.clamp((q/w-.04)/.92,0,1))[1]-y)>.2);
+   const q=[105,-105,80,-80,130,-130,55,-55,155,-155,180,-180].map(o=>x+o*k).find(free);return[q??K.clamp(x+105*k,64,w-64),Y(y)]};
   function draw(c,w,h,t){
    if(st.run&&t-last>110){last=t;st.t=st.t>=T?0:st.t+1;rig.refresh()}
    const small=w<520,o=d.R[st.t],m=small?10:16,an=o.cell<0,col=an?C.ch3:C.ch1,big=small?26:34;
@@ -68,12 +72,12 @@ const lab={n:4,make,
    const mt=small?78:92,mh=Math.round((h-mt)*(small?.4:.44)),X=u=>w*u,Y=u=>mt+mh*u;c.save();c.beginPath();c.rect(0,mt,w,mh);c.clip();c.fillStyle='#0a1014';c.fillRect(0,mt,w,mh);c.strokeStyle='#141c22';c.lineWidth=1;for(let i=1;i<14;i++){K.line(c,w*i/14,mt,w*i/14,mt+mh,'#131b21');}for(let i=1;i<6;i++)K.line(c,0,mt+mh*i/6,w,mt+mh*i/6,'#131b21');
    c.beginPath();for(let i=0;i<=80;i++){const p=path(i/80);i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))}c.strokeStyle='#33404a';c.lineWidth=small?9:13;c.lineCap='round';c.lineJoin='round';c.stroke();c.strokeStyle='#5d6b76';c.lineWidth=1.5;c.setLineDash([8,8]);c.stroke();c.setLineDash([]);c.lineCap='butt';
    const pp=path(st.t/T),px=X(pp[0]),py=Y(pp[1]);
-   if(d.type===2){const a=path(d.a0/T),b=path(d.a1/T);c.fillStyle='#1b242b';c.fillRect(X(a[0]),Y(Math.min(a[1],b[1]))-16,X(b[0])-X(a[0]),40);K.text(c,'тунель',(X(a[0])+X(b[0]))/2,Y(Math.max(a[1],b[1]))+38,{align:'center',size:15,color:C.dim})}
+   if(d.type===2){const a=path(d.a0/T),b=path(d.a1/T);c.fillStyle='#1b242b';c.fillRect(X(a[0]),Y(Math.min(a[1],b[1]))-16,X(b[0])-X(a[0]),40);const ly=Y(Math.max(a[1],b[1]))+38;K.text(c,'тунель',(X(a[0])+X(b[0]))/2,ly>mt+mh-6?Y(Math.min(a[1],b[1]))-23:ly,{align:'center',size:15,color:C.dim})}
    d.C.forEach((q,i)=>{const T0=TW[i],tx=X(T0.x),ty=Math.max(Y(T0.y),mt+38),on=o.cell===i;if(on){K.line(c,tx,ty,px,py,C.ch1,2.5);const a=Math.atan2(py-ty,px-tx);c.beginPath();c.moveTo(tx,ty);c.arc(tx,ty,mh*.62,a-.5,a+.5);c.closePath();c.fillStyle='#ffd60a1f';c.fill()}
     c.beginPath();c.moveTo(tx,ty-15);c.lineTo(tx-9,ty+13);c.lineTo(tx+9,ty+13);c.closePath();c.fillStyle=on?C.ch1:'#8b97a1';c.fill();if(!(d.same&&i===0))K.text(c,hx(q.e,5),tx,ty-21,{align:'center',size:small?15:17,w:700,color:on?C.ch1:C.text,halo:4})});
-   if(an){const lbl=o.cell===-3?'GSM':o.cell===-2?'нова станція':'невідома станція',qx=K.clamp(px+(px>w*.6?-105:105),64,w-64),qy=mt+mh*(pp[1]<.7?.88:.2);K.line(c,qx,qy,px,py,C.ch3,2.5,[6,5]);K.dot(c,qx,qy,15,'#000',C.ch3);K.text(c,'?',qx,qy+7,{align:'center',size:22,w:700,color:C.ch3});K.text(c,lbl,qx,qy-21<mt+16?qy+33:qy-21,{align:'center',size:16,w:700,color:C.ch3,halo:4})}
+   if(an){const lbl=o.cell===-3?'GSM':o.cell===-2?'нова станція':'невідома станція',[qx,qy]=spot(c,lbl,w,X,Y);K.line(c,qx,qy,px,py,C.ch3,2.5,[6,5]);K.dot(c,qx,qy,15,'#000',C.ch3);K.text(c,'?',qx,qy+7,{align:'center',size:22,w:700,color:C.ch3});K.text(c,lbl,qx,qy-21<mt+16?qy+33:qy-21,{align:'center',size:16,w:700,color:C.ch3,halo:4})}
    K.dot(c,px,py,11,'#000',an?C.ch3:'#fff');K.dot(c,px,py,5,an?C.ch3:'#fff');c.restore();
-   const A={x:small?38:52,y:mt+mh+26,w:0,h:0,x0:0,x1:T,y0:-115,y1:-55};A.w=w-A.x-(small?10:18);A.h=h-A.y-(small?34:38);const ax=K.axes(c,{...A,xt:small?[0,60,120,180]:[0,30,60,90,120,150,180],yt:[-100,-80,-60],fy:y=>K.fmt(y,0),yl:'рівень, дБм',xl:'секунди'});geo={ax,A};c.save();c.beginPath();c.rect(A.x,A.y,A.w,A.h);c.clip();
+   const A={x:small?38:52,y:mt+mh+26,w:0,h:0,x0:0,x1:T,y0:-115,y1:-55};A.w=w-A.x-(small?10:18);A.h=h-A.y-38;const ax=K.axes(c,{...A,xt:small?[0,60,120,180]:[0,30,60,90,120,150,180],yt:[-100,-80,-60],fy:y=>K.fmt(y,0),yl:'рівень, дБм',xl:'секунди'});geo={ax,A};c.save();c.beginPath();c.rect(A.x,A.y,A.w,A.h);c.clip();
    d.C.forEach((q,i)=>{c.beginPath();d.R.forEach((z,k)=>{const y=ax.Y(z.lv[i]);k?c.lineTo(ax.X(k),y):c.moveTo(ax.X(k),y)});c.strokeStyle=['#45d2ff66','#46e08c66','#b9c3cc66'][i];c.lineWidth=1.5;c.stroke()});
    for(let k=1;k<=T;k++){const a=d.R[k-1],b=d.R[k];c.beginPath();c.moveTo(ax.X(k-1),ax.Y(a.p));c.lineTo(ax.X(k),ax.Y(b.p));c.strokeStyle=b.cell<0?C.ch3:C.ch1;c.lineWidth=3;c.stroke();if(a.id!==b.id)K.line(c,ax.X(k),A.y,ax.X(k),A.y+A.h,'#ffffff30',1,[3,4])}
    K.line(c,ax.X(st.t),A.y,ax.X(st.t),A.y+A.h,'#fff',1.5);K.dot(c,ax.X(st.t),ax.Y(o.p),5,'#fff');c.restore();
