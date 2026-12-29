@@ -27,7 +27,7 @@ function parts(n,v,s){
  for(const [id,name] of CAT.PH){const st=L.steps[id],q=[];
   for(const x of inputs(st,d,s)){const r=by[x.id];q.push({q:strip(label(x,d,s)),a:strip(val(L,x,s,d)),ok:id==='predict'?null:r?r.ok:null})}
   P.push({id,name,title:strip(typeof st.title==='function'?st.title(d):st.title),q,items:it.filter(x=>x.s===id),hints:s.hints?.[id]||0,tries:s.tries?.[id]||0,shown:!!s.shown?.[id]})}
- return {n,v,c,L,d,it,P,rows:s.rows.map(r=>L.row(r,d)),sum:total(it),s}}
+ return {n,v,c,L,d,it,P,rows:s.rows.map(r=>{try{return L.row(r,d)}catch{return{t:'Пошкоджений запис',d:'–'}}}),sum:total(it),s}}
 function pack(n,v,s){
  const o={k:'tbzz3',n,v,a:s.ans,r:s.rows,m:{t0:s.t0,t1:s.t1||null,sp:Math.round(s.spent||0),tr:s.tries||{},hi:s.hints||{},sh:s.shown||{}}};const j=JSON.stringify(o);return K.b64e(j)+'.'+K.code('Явір'+j+n+'/'+v)}
 function text(n,v,s){
