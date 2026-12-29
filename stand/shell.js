@@ -42,10 +42,12 @@ function paintPhases(){for(const li of el.phases.children){const id=li.dataset.p
 function paint(){
  calc();paintPhases();el.app.dataset.step=S.step;const s=st();
  el.h1=h('h1',{tabindex:'-1'},T(s.title));el.brief.replaceChildren(el.h1);el.brief.insertAdjacentHTML('beforeend',T(s.text)||'');
+ if(['analyse','defend','conclude'].includes(S.step)&&!done('measure'))el.brief.append(h('div.box.todo',h('b','Вимір ще не завершено'),h('p','Відповіді на цьому кроці спираються на записи з журналу.'),h('button.txt',{type:'button',onclick:()=>go('measure')},'До виміру')));
  el.work.replaceChildren();el.qs={};
  const free=mine().filter(x=>!CORE.inputs(s,d,S).some(q=>q.id===x.id));el.list=free.length?h('ul.list'):null;if(el.list)el.work.append(el.list);
  for(const q of CORE.inputs(s,d,S))el.work.append(field(q));
  el.acts=h('div.acts');el.extra=h('div');el.work.append(el.acts,el.extra);
+ for(const x of mine()){const w=el.qs[x.id],b=S.bad[x.id];if(w&&b===(x.ok!==true))mark(w,x)}
  state();rows()}
 function field(q){
  const w=h('div.q',{'data-q':q.id}),lab=T(q.label),note=q.note?h('p.note',{html:T(q.note)}):null,a=S.ans[q.id];let body;
@@ -54,10 +56,11 @@ function field(q){
  else if(q.type==='sel'){const s=h('select',{id:'f-'+q.id},h('option',{value:''},'Оберіть'),T(q.opts).map(([val,t])=>h('option',{value:String(val)},t)));s.value=a??'';s.onchange=()=>set(s.value);w.append(h('label',{for:'f-'+q.id,html:lab}),...(note?[note]:[]),s)}
  else if(q.type==='range'){const o=h('output'),r=h('input',{type:'range',id:'f-'+q.id,min:q.min,max:q.max,step:q.step,value:String(a??q.start??q.min)});const p=()=>o.textContent=(a==null&&S.ans[q.id]==null?'?':K.fmt(+r.value,q.d||0)+(q.unit?' '+q.unit:''));r.oninput=()=>{set(+r.value);p()};p();w.append(h('label',{for:'f-'+q.id,html:lab}),...(note?[note]:[]),h('div.rng',r,o))}
  else if(q.type==='area'){const t=h('textarea',{id:'f-'+q.id,placeholder:q.ph||'',rows:'5'});t.value=a||'';t.oninput=()=>set(t.value);w.append(h('label',{for:'f-'+q.id,html:lab}),...(note?[note]:[]));const ev=[...new Set(L.evidence(v,S,d).filter(Boolean))].slice(0,10);if(ev.length)w.append(h('div.chips',{role:'group','aria-label':'Вставити виміряне значення'},ev.map(x=>h('button',{type:'button',onclick:()=>{const i=t.selectionStart??t.value.length;t.setRangeText(x,i,t.selectionEnd??i,'end');t.focus();set(t.value)}},x))));w.append(t)}
- else{const i=h('input',{type:'text',id:'f-'+q.id,inputmode:q.text?'text':'decimal',autocomplete:'off',spellcheck:'false',placeholder:q.ph||''});i.value=a??'';i.oninput=()=>set(i.value);i.onkeydown=e=>{if(e.key==='Enter')check()};w.append(h('label',{for:'f-'+q.id,html:lab}),...(note?[note]:[]),h('div.in',i,h('span',q.unit||'')))}
+ else{if(!q.text)w.dataset.num='1';const i=h('input',{type:'text',id:'f-'+q.id,inputmode:q.text?'text':'decimal',autocomplete:'off',spellcheck:'false',placeholder:q.ph||''});i.value=a??'';i.oninput=()=>set(i.value);i.onkeydown=e=>{if(e.key==='Enter')check()};w.append(h('label',{for:'f-'+q.id,html:lab}),...(note?[note]:[]),h('div.in',i,/* цифрова клавіатура iPhone не має мінуса */q.neg?h('button.pm',{type:'button','aria-label':'Змінити знак числа',onclick:()=>{const t=i.value.trim();i.value=/^[-−–]/.test(t)?t.replace(/^[-−–]\s*/,''):'−'+t;set(i.value);i.focus()}},'±'):null,h('span',q.unit||'')))}
  return el.qs[q.id]=w}
 const fb=(ok,t)=>h('p.fb'+(ok?'.ok':'.no'),K.icon(ok?'ok':'no'),h('span',t));
-function verdicts(){for(const x of mine()){const w=el.qs[x.id];if(!w)continue;w.classList.toggle('good',x.ok===true);w.classList.toggle('wrong',x.ok!==true);$('.fb',w)?.remove();if(x.ok!==true)w.append(fb(false,x.ok===null?'Ще немає відповіді.':x.say||'Перевірте ще раз.'));else if(x.good)w.append(fb(true,x.good))}}
+function mark(w,x){w.classList.toggle('good',x.ok===true);w.classList.toggle('wrong',x.ok!==true);$('.fb',w)?.remove();if(x.ok!==true)w.append(fb(false,x.ok===null?'Ще немає відповіді.':w.dataset.num&&!Number.isFinite(K.num(S.ans[x.id]))?'Тут потрібне число, наприклад 12,5.':x.say||'Перевірте ще раз.'));else if(x.good)w.append(fb(true,x.good))}
+function verdicts(){for(const x of mine()){const w=el.qs[x.id];if(w)mark(w,x)}}
 function check(){
  touch();calc();const m=mine(),all=m.every(x=>x.ok===true);
  if(S.step==='predict'){if(!all){verdicts();return}go('measure');return}
@@ -88,12 +91,16 @@ function checklist(){el.list.replaceChildren(...mine().filter(x=>!el.qs[x.id]).m
 function rows(fresh){
  el.rows.replaceChildren(...S.rows.map((r,i)=>{const x=L.row(r,d);return h('div.row'+(fresh&&i===S.rows.length-1?'.new':''),h('div',h('div.t',(i+1)+'. '+x.t),h('div.d',{html:x.h||K.esc(x.d)})),h('button',{type:'button','aria-label':'Вилучити запис '+(i+1),onclick:()=>{S.rows.splice(i,1);after(false)}},K.icon('bin')))}));
  el.rows.hidden=!S.rows.length;el.empty.hidden=!!S.rows.length;el.cnt.textContent=S.rows.length?S.rows.length+' '+K.plural(S.rows.length,'запис','записи','записів'):'';
- if(fresh&&el.rows.lastChild)el.rows.lastChild.scrollIntoView({block:'nearest'})}
-function after(f){touch();const was=S.step==='measure'&&done('measure');calc();save();rows(f);paintPhases();state();if(S.step==='measure'&&!was&&done('measure'))rig.toast('Усі виміри є. Переходьте до аналізу.');rig.refresh();rig.redraw()}
-function add(r){
+ /* журнал гортаємо всередині себе: на телефоні сторінка не має тікати від приладу після кожного запису */
+ if(fresh&&el.rows.lastChild&&!phone()){const a=el.rows.lastChild.getBoundingClientRect(),b=el.log.getBoundingClientRect(),m=el.track.parentElement.getBoundingClientRect(),low=Math.min(b.bottom,m.top>b.top+90?m.top:b.bottom);if(a.bottom>low)el.log.scrollTop+=a.bottom-low+4;else if(a.top<b.top)el.log.scrollTop-=b.top-a.top+4}}
+const phone=()=>innerWidth<=860;
+/* was береться до зміни журналу: calc() ще не перерахував пункти */
+function after(f,note){touch();const was=S.step==='measure'&&done('measure');calc();save();rows(f);paintPhases();state();if(S.step==='measure'&&!was&&done('measure'))rig.toast('Усі виміри є. Переходьте до аналізу.');else if(note)rig.toast(note);if(f){rig.live.textContent='Записано: '+L.row(S.rows[S.rows.length-1],d).d;if(phone())rig.done('Записано, у журналі '+S.rows.length)}rig.refresh();rig.redraw()}
+/* note – коротке пояснення до запису, якщо воно потрібне студентові */
+function add(r,note){
  if(S.ans.guess==null||S.ans.guess===''){rig.toast('Спершу запишіть прогноз: перший крок ліворуч.');if(S.step!=='predict')go('predict',false);return false}
  if(S.rows.length>=40){rig.toast('У журналі вже 40 записів. Вилучіть зайві.');return false}
- r.i=++S.seq;S.rows.push(r);after(true);return true}
+ r.i=++S.seq;S.rows.push(r);after(true,note);return true}
 function meter(){const t=CORE.total(it),p=Math.round(100*t.ok/t.all);el.pct.textContent=p+' %';el.fill.style.width=p+'%';el.track.setAttribute('aria-valuenow',p);el.fin.textContent=p===100?'Протокол для ВНС':'Переглянути протокол';el.fin.className='btn'+(p===100?'':' alt')}
 
 /* ---------- час роботи ---------- */
@@ -109,7 +116,7 @@ function finish(){
  const left=[...new Set(it.filter(x=>x.ok!==true).map(x=>name(x.s)))];
  const D=dlg(full?'Роботу виконано':'Протокол: '+t.ok+' з '+t.all+' пунктів',
   h('p',full?'Час роботи: '+Math.max(1,Math.round(S.spent/60))+' хв. Завантажте один файл і подайте його у ВНС. Висновок оцінює викладач.':'Ще не завершено: '+left.join(', ')+'. Протокол можна зберегти й так, але викладач побачить незавершені пункти.'),
-  h('div.acts',h('button.btn',{type:'button',onclick:()=>{down(file,'\ufeff'+txt);S.saved=true;save();note.textContent='Файл '+file+' збережено. Подайте його у ВНС.'}},'Завантажити протокол'),h('button.btn.alt',{type:'button',onclick:()=>{D.close();printout()}},'Друк або PDF'),h('button.txt',{type:'button',onclick:()=>down('TBZZ-LR'+n+'-V'+v+'.csv',CORE.csv(n,v,S),'text/csv')},'Журнал у CSV'),...(L.files?L.files(api).map(f=>h('button.txt',{type:'button',onclick:()=>down(f.name,f.data(),f.type)},f.label)):[])));
+  h('div.acts',h('button.btn',{type:'button',onclick:()=>{down(file,'\ufeff'+txt);S.saved=true;save();note.textContent='Файл '+file+' збережено. Подайте його у ВНС.'}},'Завантажити протокол'),h('button.btn.alt',{type:'button',onclick:()=>{D.close();printout()}},'Друк або PDF'),h('button.txt',{type:'button',onclick:()=>down('TBZZ-LR'+n+'-V'+v+'.csv',CORE.csv(n,v,S),'text/csv')},'Журнал у CSV'),...(L.files?L.files(api).map(f=>h('button.txt',{type:'button',onclick:()=>down(f.name,typeof f.data==='function'?f.data():f.data,f.type)},f.label)):[])));
  const note=h('p',{role:'status'});$('.dlg',D).append(note,h('pre',human.trim()),...(full&&nx?[h('div.acts',h('a.btn.alt',{href:'?lab='+nx.n+'&v='+v},'Далі: ЛР '+nx.n+'. '+nx.t))]:[]))}
 function printout(){
  $('.print')?.remove();const p=CORE.parts(n,v,S),shot=rig.shot();

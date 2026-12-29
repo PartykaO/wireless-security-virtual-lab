@@ -17,7 +17,7 @@ def page(b,mode,h):
     vp={'width':1280,'height':h} if mode=='d' else {'width':390,'height':844}
     c=b.new_context(viewport=vp,device_scale_factor=1.5 if mode=='d' else 2,is_mobile=mode=='m',has_touch=mode=='m',locale='uk-UA',timezone_id='Europe/Kyiv',color_scheme='light');return c,c.new_page()
 def ready(pg,n):
-    pg.goto(f'{BASE}stand.html?lab={n}&v=99&tour=0');pg.wait_for_function('document.documentElement.dataset.ready==="1"');pg.add_script_tag(content=S);pg.add_script_tag(content=T);pg.add_style_tag(content='.toast{display:none!important}*{caret-color:transparent!important}')
+    pg.goto(f'{BASE}stand.html?lab={n}&v=99&tour=0');pg.wait_for_function('document.documentElement.dataset.ready==="1"');pg.add_script_tag(content=S);pg.add_script_tag(content=T);pg.add_style_tag(content='.toast,.rec.okd::after{display:none!important}*{caret-color:transparent!important}')
 def crop(pg,mode,boxes,u):
     if mode=='m':
         H=pg.evaluate('document.documentElement.scrollHeight');y=max(0,u['y']-10);return {'x':0,'y':y,'width':390,'height':min(H,u['y']+u['h']+16)-y}

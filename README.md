@@ -1,5 +1,5 @@
 # Технології бездротового зв’язку та їх захист · Віртуальна лабораторія
-Ольга Партика · Національний університет «Львівська політехніка» · версія 3.0, 28.12.2026
+Ольга Партика · Національний університет «Львівська політехніка» · версія 3.1, 29.12.2026
 
 [Лабораторія](https://partykao.github.io/wireless-security-virtual-lab/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/wireless-security-virtual-lab/guide.html) · [Редактор звітів](https://partykao.github.io/wireless-security-virtual-lab/report-studio.html)
 

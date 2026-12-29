@@ -85,6 +85,7 @@ kbd,.k{display:inline-block;font-weight:600;background:var(--soft);border:1px so
 fieldset{border:0;margin:0;padding:0;min-width:0}
 .in{display:flex;align-items:center;gap:9px}
 .in input{width:130px}
+.in .pm{width:44px;min-height:44px;border:1.5px solid var(--keyln);border-radius:4px;background:var(--key);color:var(--ink);font:700 22px/1 Sofia,"Arial Narrow",sans-serif;cursor:pointer}.in .pm:hover{border-color:var(--ink)}
 input[type=text],textarea,select{background:var(--soft);border:1.5px solid var(--keyln);border-radius:4px;padding:9px 12px;min-height:44px}
 textarea{width:100%;min-height:112px;resize:vertical;line-height:1.45;display:block}
 input::placeholder,textarea::placeholder{color:var(--sub);opacity:.85}
@@ -150,6 +151,7 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.85}
 .key[aria-pressed=true]::before{background:var(--lit);box-shadow:0 0 0 1px #0003}
 .key:hover{border-color:var(--ink)}.key:active{border-bottom-width:1px;margin-top:2px}
 .key:disabled{opacity:.45;cursor:not-allowed}
+.rec.okd::after{content:attr(data-ok);position:absolute;inset:-1px;display:grid;place-items:center;border-radius:inherit;background:var(--ok);color:#fff;font:700 22px/1.1 Sofia,"Arial Narrow",sans-serif}
 .key.hint,.rec.hint,.knob.hint,.screen.hint{animation:hint 1s 4}
 @keyframes hint{50%{box-shadow:0 0 0 5px var(--lit)}}
 .deck{display:flex;align-items:center;gap:16px;padding:12px 2px 0}
@@ -165,7 +167,7 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.85}
 .step2 button:hover,.run:hover{border-color:var(--ink)}
 .run{padding:0 14px;font-size:19px;display:flex;gap:8px;align-items:center}
 .run i{width:10px;height:10px;border-radius:50%;background:#1fa35c}.run.off i{background:#d23c1c}
-.rec{background:var(--lit);color:#10161b;border:1px solid #a88c00;border-bottom-width:4px;border-radius:5px;min-height:58px;padding:6px 22px;font:700 24px/1.05 Sofia,"Arial Narrow",sans-serif;white-space:nowrap}
+.rec{position:relative;background:var(--lit);color:#10161b;border:1px solid #a88c00;border-bottom-width:4px;border-radius:5px;min-height:58px;padding:6px 22px;font:700 24px/1.05 Sofia,"Arial Narrow",sans-serif;white-space:nowrap}
 .rec small{display:block;font:500 13px/1.2 Golos,sans-serif;margin-top:2px}
 .rec:hover{filter:brightness(1.05)}.rec:active{border-bottom-width:1px;margin-top:3px}
 .rec:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
@@ -239,8 +241,10 @@ dialog::backdrop{background:#0009}
 
 /* ---------- розміри ---------- */
 @media(max-width:1330px){.bar{gap:8px 12px}.phases button{padding-inline:8px}.app{grid-template-columns:minmax(310px,360px) minmax(0,1fr) 236px}.task{padding-inline:20px}}
+/* відсоток і протокол лишаються на видноті, хоч би яким довгим був журнал */
+@media(min-width:1181px){.meter{position:sticky;bottom:-24px;background:var(--paper);padding-bottom:24px;margin-bottom:-24px}}
 @media(max-width:1180px){
- .bar{flex-wrap:wrap;padding-bottom:2px}.which{margin-right:auto}.phases{order:5;width:100%;justify-content:space-between}
+ .bar{flex-wrap:wrap;padding-bottom:2px}.which{margin-right:auto;position:static}.pop{top:54px;left:12px;right:12px;width:auto;max-width:430px}.phases{order:5;width:100%;justify-content:space-between}
  .app{grid-template-columns:minmax(300px,350px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - 106px)}
  .task{grid-column:1;grid-row:1}.rig{grid-column:2;grid-row:1/3}.log{grid-column:1;grid-row:2;max-height:38dvh;border-left:0;border-right:1px solid var(--line);border-top:1px solid var(--line)}
  .meter{padding-top:14px}}

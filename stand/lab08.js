@@ -22,10 +22,12 @@ const lab={n:8,make,
  row:r=>r.k==='v'?{t:'Політ, '+K.fmt(r.t,0)+'-та секунда',d:'швидкість '+K.fmt(r.v)+' м/с',h:K.fmt(r.v)+' <em>м/с</em>'}:{t:'Повідомлення '+r.no+': '+LB[r.kind]+' «'+r.m+'»'+(r.q!=null?', номер '+r.q:''),d:'створено '+r.tc+' мс, отримано '+r.tr+' мс',h:r.tc+' <em>мс створено</em>'+r.tr+' <em>мс отримано</em>'},
  check(v,s,d=make(v)){
   const R=s.rows.filter(r=>r.k==='v'?d.V[r.t]===r.v:(z=>z&&z.tc===r.tc&&z.tr===r.tr)(d.M[r.no-1])),a=s.ans,x=k=>K.num(a[k]),has=q=>R.some(r=>r.k==='m'&&r.no===q.no),mode=d.age<=1000?d.last.m:4;
+  /* на графіку вершини відрізняються на кілька пікселів, тож близьку до найвищої теж приймаємо */
+  const sp=R.filter(r=>r.k==='v').map(r=>r.v),lo=Math.min(...sp),hi=Math.max(...sp),half=(d.mn+d.mx)/2,okL=lo<=d.mn+.6,okH=hi>=d.mx-1.5;
   return [
    {id:'lst',s:'measure',k:'m',name:'Останній створений «Стан»',ok:has(d.last)||null,note:!has(d.last)&&has(d.rep)?'Це повідомлення отримано останнім, але створено раніше за інші.':null},
    {id:'ack',s:'measure',k:'m',name:'Повідомлення «Запит прийнято»',ok:has(d.ack)||null},
-   {id:'mn',s:'measure',k:'m',name:'Найменша швидкість за хвилину польоту',ok:R.some(r=>r.k==='v'&&r.v<=d.mn+.6)||null},{id:'mx',s:'measure',k:'m',name:'Найбільша швидкість за хвилину польоту',ok:R.some(r=>r.k==='v'&&r.v>=d.mx-.6)||null},
+   {id:'mn',s:'measure',k:'m',name:'Найменша швидкість за хвилину польоту',ok:okL||null,note:!okL&&lo<half?'Записано '+K.fmt(lo)+' м/с, а на графіку є нижча ділянка.':null},{id:'mx',s:'measure',k:'m',name:'Найбільша швидкість за хвилину польоту',ok:okH||null,note:!okH&&sp.length&&hi>half?'Записано '+K.fmt(hi)+' м/с, а на графіку є вища точка.':null},
    {id:'age',s:'analyse',k:'a',name:'Вік останнього «Стану» на 2000-й мілісекунді',ok:a.age?K.near(x('age'),d.age,1):null,say:K.near(x('age'),NOW-d.last.tr,1)?'Ви відняли час отримання. Вік рахують від створення.':'Від 2000 мс відніміть час створення останнього «Стану».',want:'2000 − '+d.last.tc+' = '+d.age+' мс'},
    {id:'d5',s:'analyse',k:'a',name:'Рішення за межі 500 мс',ok:a.d5?a.d5===(d.age<=500?'y':'n'):null,say:'Дані приймають, якщо вік не перевищує межі.',want:d.age<=500?'прийняти':'відхилити'},
    {id:'d10',s:'analyse',k:'a',name:'Рішення за межі 1000 мс',ok:a.d10?a.d10===(d.age<=1000?'y':'n'):null,say:'Порівняйте той самий вік із межею 1000 мс.',want:d.age<=1000?'прийняти':'відхилити'},

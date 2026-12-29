@@ -25,9 +25,9 @@ window.SETUPS={
   ['measure',`setk('ev',2);await w(300)`],
   ['measure',`add(0);setk('thr',-65);await w(300)`],
   ['analyse',`add(0,1,2);A.go('analyse');await w(150);setk('thr',-75);await w(300)`],
-  ['defend',`add(0,1,2);A.go('defend');await w(150);press('reg');setk('thr',-74);await w(150);add(3);setk('ev',2);setk('px',22);setk('py',30);await w(400)`]],
+  ['defend',`add(0,1,2);A.go('defend');await w(150);press('reg');setk('thr',-74);await w(150);add(3);setk('ev',2);setk('px',M.rows[4].x);setk('py',M.rows[4].y);await w(400)`]],
  7:[
-  ['measure',`setsel('zoom','60 мс');await w(200);setk('t1',M.rows[0].t1);setk('t2',M.rows[0].t2);setk('f1',M.rows[0].f1);setk('f2',M.rows[0].f2);await w(700)`],
+  ['measure',`setsel('zoom','60 мс');await w(200);setk('t1',M.rows[0].t1);setk('t2',M.rows[0].t2);setk('f1',M.rows[0].f1);setk('f2',M.rows[0].f2);press('bw');await w(700)`],
   ['measure',`add(0,1);setsel('zoom','60 мс');await w(150);press('mode');await w(100);setk('t1',M.rows[2].t1);setk('t2',M.rows[2].t2);await w(700)`],
   ['analyse',`add(0,1,2);A.go('analyse');await w(700)`],
   ['defend',`add(0,1,2);A.go('defend');await w(200);press('ep');await w(900)`]],

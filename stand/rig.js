@@ -38,33 +38,43 @@ K.Rig=class{
   for(const n of['pointerup','pointercancel'])this.knob.addEventListener(n,()=>{on=false});
   let wa=0;const wheel=e=>{if(!this.p)return;e.preventDefault();wa+=Math.sign(e.deltaY||e.deltaX);this.step(-Math.sign(wa)*(e.shiftKey?10:1));wa=0};
   this.knob.addEventListener('wheel',wheel,{passive:false});if(this.canvas&&!this.o.nowheel)this.scr.addEventListener('wheel',e=>{if(document.activeElement===this.scr)wheel(e)},{passive:false});
-  this.inp.addEventListener('change',()=>{const p=this.p,x=K.num(this.inp.value);if(p&&Number.isFinite(x))this.put(x);else this.refresh()});
-  this.inp.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();this.step(1)}if(e.key==='ArrowDown'){e.preventDefault();this.step(-1)}});
+  this.inp.addEventListener('input',()=>{this.dirty=true});for(const n of['change','blur'])this.inp.addEventListener(n,()=>this.commit());
+  this.inp.addEventListener('keydown',e=>{if(e.key==='Enter')this.commit();if(e.key==='ArrowUp'){e.preventDefault();this.step(1)}if(e.key==='ArrowDown'){e.preventDefault();this.step(-1)}});
   this.inp.addEventListener('focus',()=>this.inp.select());
  }
  onKey(e){if(e.ctrlKey||e.metaKey||e.altKey)return;const p=this.p,k=e.key,big=p?p.big||p.step*10:0;let d=null;
   if((k==='r'||k==='R'||k==='к'||k==='К')&&this.rec&&!this.rec.disabled){e.preventDefault();return this.record()}
   if(!p)return;if(k==='ArrowRight'||k==='ArrowUp')d=e.shiftKey?big:p.step;else if(k==='ArrowLeft'||k==='ArrowDown')d=-(e.shiftKey?big:p.step);else if(k==='PageUp')d=big;else if(k==='PageDown')d=-big;else if(k==='Home')return e.preventDefault(),this.put(p.min);else if(k==='End')return e.preventDefault(),this.put(p.max);
   if(d!==null){e.preventDefault();this.put(p.get()+d)}}
- step(n){const p=this.p;if(p){this.turn+=n*9;this.put(p.get()+n*p.step)}}
+ /* число, введене в поле, набуває чинності за Enter, після виходу з поля або перед наступною дією з приладом.
+    Поле завжди показує те, що прилад справді встановив; для суто від’ємних величин мінус можна не писати */
+ txt(x){const p=this.p;return(p.fmt||(z=>K.fmt(z,p.d||0)))(x??p.get())}
+ show(){if(!this.p||this.dirty)return;const s=this.txt();if(this.inp.value!==s){this.inp.value=s;if(document.activeElement===this.inp)this.inp.select()}}
+ commit(){if(!this.dirty)return;this.dirty=false;const p=this.p,s=this.inp.value.trim();if(!p)return;let x=K.num(s);if(p.max<=0&&x>0)x=-x;
+  if(Number.isFinite(x)){this.put(x);if(x<p.min-p.step||x>p.max+p.step)this.toast('Можливі значення: від '+this.txt(p.min)+' до '+this.txt(p.max)+(p.unit&&!/^з /.test(p.unit)?' '+p.unit:'')+'.')}else if(s)this.toast('Тут потрібне число.');this.show()}
+ step(n){this.commit();const p=this.p;if(p){this.turn+=n*9;this.put(p.get()+n*p.step)}}
  put(x){const p=this.p;x=K.clamp(Math.round((x-p.min)/p.step)*p.step+p.min,p.min,p.max);p.set(+x.toFixed(6));this.refresh();this.s&&this.s.redraw()}
  /* зробити параметр активним: з клавіші або програмно */
- pick(id){const i=this.keys.findIndex(k=>k.id===id);if(i>=0&&this.keys[i].param){this.cur=i;this.refresh()}}
- press(k,i){if(k.param)this.cur=i;else if(k.press)k.press();this.refresh();this.s&&this.s.redraw();this.o.onkey&&this.o.onkey(k.id)}
+ pick(id){this.commit();const i=this.keys.findIndex(k=>k.id===id);if(i>=0&&this.keys[i].param){this.cur=i;this.refresh()}}
+ press(k,i){this.commit();if(k.param)this.cur=i;else if(k.press)k.press();this.refresh();this.s&&this.s.redraw();this.o.onkey&&this.o.onkey(k.id)}
  refresh(){
   if(this.cur>=0){const k=this.keys[this.cur];if(k.off&&k.off())this.cur=this.keys.findIndex(q=>q.param&&!(q.off&&q.off()))}
   const vis=this.keys.map((k,i)=>[k,i]).filter(([k])=>!(k.hide&&k.hide()));
   if(this.soft.childElementCount!==vis.length||vis.some(([k],j)=>this.soft.children[j].dataset.k!==k.id)){this.soft.replaceChildren(...vis.map(([k,i])=>h('button.key'+(k.press&&!k.val?'.act':''),{type:'button','data-k':k.id,onclick:()=>this.press(k,i)},h('span'),h('b'))))}
   vis.forEach(([k,i],j)=>{const b=this.soft.children[j];b.firstChild.textContent=k.label;b.lastChild.textContent=k.val?k.val():'';b.lastChild.hidden=!k.val;b.disabled=!!(k.off&&k.off());if(k.param)b.setAttribute('aria-pressed',i===this.cur);else if(k.on)b.setAttribute('aria-pressed',!!k.on());else b.removeAttribute('aria-pressed')});
   const p=this.p,k=this.keys[this.cur];this.knob.hidden=this.pm.hidden=!p;this.inp.parentElement.hidden=!p;this.pn.textContent=p?p.name||k.label:(this.o.nopar||'');
-  if(p){if(document.activeElement!==this.inp||!this.inp.matches(':focus-visible'))this.inp.value=(p.fmt||(x=>K.fmt(x,p.d||0)))(p.get());this.inp.style.width=(Math.max(3,this.inp.value.length)+.6)+'ch';this.pu.textContent=p.unit||'';this.knob.setAttribute('aria-valuemin',p.min);this.knob.setAttribute('aria-valuemax',p.max);this.knob.setAttribute('aria-valuenow',p.get());this.knob.setAttribute('aria-valuetext',k.label+': '+this.inp.value+' '+(p.unit||''));this.paintKnob()}
+  if(p){this.show();this.inp.style.width=(Math.max(3,this.inp.value.length)+.6)+'ch';this.inp.inputMode=p.min<0&&p.max>0?'text':'decimal';this.pu.textContent=p.unit||'';this.knob.setAttribute('aria-valuemin',p.min);this.knob.setAttribute('aria-valuemax',p.max);this.knob.setAttribute('aria-valuenow',p.get());this.knob.setAttribute('aria-valuetext',k.label+': '+this.txt()+' '+(p.unit||''));this.paintKnob()}
   if(this.runB){const r=this.o.run.get();this.runB.classList.toggle('off',!r);this.runB.replaceChildren(h('i'),r?(this.o.run.on||'Стоп'):(this.o.run.offt||'Пуск'));this.runB.setAttribute('aria-pressed',r)}
-  if(this.o.state)this.o.state(this)}
+  this.poke();if(this.o.state)this.o.state(this)}
  paintKnob(){const p=this.p;if(!p)return;const t=(p.get()-p.min)/(p.max-p.min||1),a0=-225,a=a0+270*K.clamp(t,0,1),P=x=>(50+47*Math.cos(x*Math.PI/180)).toFixed(2)+' '+(50+47*Math.sin(x*Math.PI/180)).toFixed(2);K.$('.arc',this.knob).setAttribute('d','M'+P(a0)+'A47 47 0 '+(a-a0>180?1:0)+' 1 '+P(a));K.$('.dial',this.knob).setAttribute('transform','rotate('+(a+90).toFixed(1)+' 50 50)')}
- record(){if(this.rec&&this.rec.disabled)return;const r=this.o.record.fn();this.refresh();return r}
+ record(){this.commit();if(this.rec&&this.rec.disabled)return;const r=this.o.record.fn();this.refresh();return r}
  lock(why){if(!this.rec)return;this.rec.disabled=!!why;this.rec.title=why||''}
  toast(t){K.$('.toast',this.scr)?.remove();const e=h('div.toast',{role:'status'},t);this.scr.append(e);clearTimeout(this.tt);this.tt=setTimeout(()=>e.remove(),3200)}
- say(t){clearTimeout(this.st);this.st=setTimeout(()=>{if(this.live.textContent!==t)this.live.textContent=t},500)}
+ /* коротке підтвердження просто на клавіші «Записати»: на телефоні журналу поруч не видно */
+ done(t){const b=this.rec;if(!b)return;b.dataset.ok=t;b.classList.remove('okd');void b.offsetWidth;b.classList.add('okd');clearTimeout(this.ot);this.ot=setTimeout(()=>b.classList.remove('okd'),1300)}
+ /* озвучення для читача з екрана: останній показ через пів секунди після дії. Прилад, що малює безперервно, не відсуває його */
+ say(t){this.sn=t}
+ poke(){clearTimeout(this.st);this.st=setTimeout(()=>{if(this.sn&&this.live.textContent!==this.sn)this.live.textContent=this.sn},500)}
  title(l,r){if(l!=null)this.capL.textContent=l;if(r!=null)this.capR.textContent=r}
  redraw(){this.s&&this.s.redraw()}
  play(f){this.s&&this.s.play(K.calm()?Math.min(f,2):f)}

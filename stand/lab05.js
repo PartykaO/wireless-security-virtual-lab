@@ -11,10 +11,12 @@ const lab={n:5,make,
  row:r=>({t:'ШПФ '+r.N+', '+(r.w==='hann'?'вікно Ганна':'прямокутне вікно')+', підсилення '+r.g+' дБ',d:F(r.f)+' кГц, '+K.fmt(r.p)+' дБ',h:F(r.f)+' <em>кГц</em>'+K.fmt(r.p)+' <em>дБ</em>'}),
  check(v,s,d=make(v)){
   const R=s.rows,a=s.ans,at=(f,t,q)=>R.some(r=>K.near(r.f,f,t)&&q(r)),x1=K.num(a.b1),x2=K.num(a.b2),D=K.num(a.D),w=K.num(a.fw);
+  /* останній запис із дрібною сіткою, що не потрапив на жодну лінію пари */
+  const l1=at(d.f1,.9,r=>r.N>=2048),l2=at(d.f2,.9,r=>r.N>=2048),fine=R.filter(r=>r.N>=2048).pop(),off=fine&&!K.near(fine.f,d.f1,.9)&&!K.near(fine.f,d.f2,.9)?'Записано '+F(fine.f)+' кГц, а це не одна з двох найвищих ліній. Натисніть «Наступний пік».':l1!==l2?'Одну лінію записано. Ще раз натисніть «Наступний пік» і запишіть другу.':null;
   return [
    {id:'r1',s:'measure',k:'m',name:'Пік за 256 точок ШПФ',ok:R.some(r=>r.N===256&&r.f>d.f1-9&&r.f<d.f2+9)||null},
-   {id:'r2',s:'measure',k:'m',name:'Перша лінія пари за 2048 точок або більше',ok:at(d.f1,.9,r=>r.N>=2048)||null},
-   {id:'r3',s:'measure',k:'m',name:'Друга лінія пари за 2048 точок або більше',ok:at(d.f2,.9,r=>r.N>=2048)||null},
+   {id:'r2',s:'measure',k:'m',name:'Перша лінія пари за 2048 точок або більше',ok:l1||null,note:l1?null:off},
+   {id:'r3',s:'measure',k:'m',name:'Друга лінія пари за 2048 точок або більше',ok:l2||null,note:l1&&!l2?off:null},
    {id:'b1',s:'analyse',k:'a',name:'Крок сітки за 256 точок',ok:a.b1?K.near(x1,7812.5,8):null,say:K.near(x1,7.8125,.02)?'Це значення в кілогерцах. Запишіть у герцах.':'Поділіть 2 000 000 Гц на кількість точок.',want:'2 000 000 / 256 = 7812,5 Гц'},
    {id:'b2',s:'analyse',k:'a',name:'Крок сітки за 2048 точок',ok:a.b2?K.near(x2,976.5625,1.6):null,say:K.near(x2,.9766,.01)?'Це значення в кілогерцах. Запишіть у герцах.':'Точок увосьмеро більше, тож крок має бути увосьмеро меншим.',want:'2 000 000 / 2048 = 976,6 Гц'},
    {id:'D',s:'analyse',k:'a',name:'Відстань між лініями',ok:a.D?K.near(Math.abs(D),d.D,1.05):null,say:'Відніміть менший зсув частоти від більшого. Візьміть два записи за 2048 точок або більше.',want:K.fmt(d.D)+' кГц (похибка до 1 кГц допустима)'},
@@ -40,7 +42,7 @@ const lab={n:5,make,
    solution:d=>'2 000 000 / 256 = 7812,5 Гц і 2 000 000 / 2048 = 976,6 Гц. Лінії стоять на '+F(d.f1)+' та '+F(d.f2)+' кГц.',
    after:d=>'<b>Чому 256 точок не вистачило</b>Лінії розділяє '+K.fmt(d.D)+' кГц, а крок сітки за 256 точок становить 7,8 кГц. Обидві потрапили в сусідні точки й злилися. Модуляція описує спосіб передавання, але не називає власника передавача.'},
   defend:{title:'Справжній передавач чи артефакт?',text:()=>'<p>На максимальному підсиленні з’явилися слабкі лінії. Частина з них народилася в самому приймачі. Одна належить невідомому передавачу.</p><ul><li>Знайдіть слабку лінію <b>осторонь від пари</b>, на відстані 30–70 кГц. Запишіть її.</li><li>Зменште <span class="k">Підсилення</span> на 12 дБ або більше й запишіть ту саму лінію знову.</li></ul>',where:['win','gain','peak'],
-   inputs:[{id:'fw',label:'Зсув частоти справжнього слабкого передавача',unit:'кГц'},{id:'art',type:'pick',label:'Що це за лінії по боках пари, на такій самій відстані від неї?',opts:[['tx','Ще два передавачі'],['imd','Спотворення перевантаженого приймача'],['noise','Випадковий шум']]}],
+   inputs:[{id:'fw',label:'Зсув частоти справжнього слабкого передавача',unit:'кГц',neg:true},{id:'art',type:'pick',label:'Що це за лінії по боках пари, на такій самій відстані від неї?',opts:[['tx','Ще два передавачі'],['imd','Спотворення перевантаженого приймача'],['noise','Випадковий шум']]}],
    hints:['Прямокутне вікно розмиває сильний сигнал і ховає слабкий. Увімкніть вікно Ганна та щонайменше 2048 точок.','Поставте огляд 500 кГц і «Наступний пік» кілька разів, доки маркер не стане на лінію осторонь.','Зменште підсилення з 30 до 15 дБ. Лінія, що впала на 15 дБ, справжня. Лінії по боках пари падають утричі швидше й зникають.'],
    solution:d=>'Справжня лінія стоїть на '+F(d.fw)+' кГц: за меншого підсилення вона лишається. Лінії на '+F(d.f1-d.D)+' та '+F(d.f2+d.D)+' кГц створив перевантажений приймач.',
    after:d=>'<b>Перевірка перед тривогою</b>Лінії 2f₁ − f₂ і 2f₂ − f₁ зникли разом із перевантаженням, а '+F(d.fw)+' кГц лишилася. Лише про неї варто повідомляти. Наступний крок – звірити частоту з переліком дозволених передавачів.'},
@@ -53,10 +55,12 @@ const lab={n:5,make,
  iq(d,n,g){const r=K.rng(d.seed+9),o=new Float32Array(2*n),G=10**((g-30)/20),L=[[d.a1,d.f1],[d.a2,d.f2],[d.aw,d.fw]].map(([a,f])=>[a,2*Math.PI*f/FS,r()*6.283]),w3=2*Math.PI*d.f3/FS,P=points(d.mod);let q=K.pick(r,P),nx=K.pick(r,P),p3=0;
   for(let i=0;i<n;i++){let x=0,y=0;for(const l of L){x+=l[0]*Math.cos(l[2]);y+=l[0]*Math.sin(l[2]);l[2]=(l[2]+l[1])%(2*Math.PI)}const k=i%16;if(!k){q=nx;nx=K.pick(r,P)}const u=k/16,e=u*u*(3-2*u),si=q[0]*(1-e)+nx[0]*e,sq=q[1]*(1-e)+nx[1]*e,cc=Math.cos(p3),ss=Math.sin(p3);p3=(p3+w3)%(2*Math.PI);x+=.05*(si*cc-sq*ss)+K.gauss(r)*.0011;y+=.05*(si*ss+sq*cc)+K.gauss(r)*.0011;x*=G;y*=G;const z=1-.24*Math.min(x*x+y*y,1.2);o[2*i]=x*z+K.gauss(r)*9e-5;o[2*i+1]=y*z+K.gauss(r)*9e-5}return o},
  meta:d=>JSON.stringify({global:{'core:datatype':'cf32_le','core:sample_rate':FS*1000,'core:version':'1.0.0','core:hw':'synthetic signal generator, no radio hardware','core:description':'TBZZ LR5 variant '+d.v+', synthetic training recording'},captures:[{'core:sample_start':0,'core:frequency':2440000000}],annotations:[]},null,2),
+ /* сузір’я потрібне лише в аналізі: на інших кроках повертаємо спектр, бо клавіші виміру працюють тільки там */
+ enter(step,ctx){if(ctx.st&&step!=='analyse')ctx.st.view='spec'},
  mount(ctx){
   const {d}=ctx,C=K.C,rnd=K.rng(d.seed),NB=new Float32Array(1<<16);for(let i=0;i<NB.length;i++)NB[i]=K.gauss(rnd);
   const st={N:256,w:'rect',g:30,m:0,c:0,span:2000,view:'spec',run:true},NS=[256,1024,2048,4096,8192],SP=[2000,500,100,40];
-  let avg=null,avgN=0,wf=null,wctx=null,ph=[0,0,0],pk=-1,sym=[];
+  let avg=null,avgN=0,wf=null,wctx=null,ph=[0,0,0],seen=[],sym=[];
   const pts=points(d.mod);
   const rnd2=K.rng(d.seed+1);
   function frame(){
@@ -74,7 +78,7 @@ const lab={n:5,make,
    return P}
   const bin=()=>FS/st.N,idx=f=>K.clamp(Math.round(f/bin())+st.N/2,0,st.N-1),fr=i=>(i-st.N/2)*bin(),lev=f=>avg?K.dB(avg[idx(f)]):-120,x0=()=>st.c-st.span/2,x1=()=>st.c+st.span/2;
   const wipe=()=>{if(wctx){wctx.fillStyle='#000';wctx.fillRect(0,0,600,150)}};
-  const reset=()=>{avg=null;pk=-1;wipe();for(let i=0;i<4;i++)frame()};
+  const reset=()=>{avg=null;seen=[];wipe();for(let i=0;i<4;i++)frame()};
   const clampC=()=>{const m=(FS-st.span)/2;st.c=K.clamp(st.c,-m,m)};
   function peaks(){if(!avg)return[];const a=Math.max(1,idx(x0())),b=Math.min(st.N-2,idx(x1())),fl=K.median(Array.from(avg.subarray(a,b+1),K.dB)),o=[];for(let i=a;i<=b;i++){const p=avg[i];if(p>=avg[i-1]&&p>avg[i+1]&&K.dB(p)>fl+9){const w=Math.max(2,Math.round(st.w==='hann'?2:1));let top=true;for(let j=Math.max(0,i-w);j<=Math.min(st.N-1,i+w);j++)if(avg[j]>p)top=false;if(top)o.push([fr(i),K.dB(p)])}}return o.sort((x,y)=>y[1]-x[1]).filter((p,i,A)=>!A.slice(0,i).some(q=>Math.abs(q[0]-p[0])<1.5*bin()))}
   let last=0;
@@ -102,17 +106,17 @@ const lab={n:5,make,
   const rig=new K.Rig(ctx.host,{title:'Аналізатор спектра',aria:'Спектр і водоспад смуги 2 МГц',draw,
    run:{get:()=>st.run,set:x=>st.run=x},
    keys:[
-    {id:'marker',label:'Маркер',val:()=>F(fr(idx(st.m)))+' кГц',off:()=>st.view==='iq',param:{name:'Маркер, зсув від центру',get min(){return -FS/2},get max(){return FS/2-bin()},get step(){return bin()},get big(){return st.span/20},unit:'кГц',d:1,get:()=>fr(idx(st.m)),set:x=>{st.m=x;pk=-1;if(x<x0()||x>x1()){st.c=x;clampC()}}}},
-    {id:'peak',label:'Наступний пік',off:()=>st.view==='iq',press:()=>{const p=peaks();if(!p.length)return rig.toast('Піків у цьому огляді не видно.');pk=(pk+1)%p.length;st.m=p[pk][0];rig.pick('marker')}},
-    {id:'span',label:'Огляд',val:()=>st.span>=1000?'2 МГц':st.span+' кГц',off:()=>st.view==='iq',press:()=>{st.span=SP[(SP.indexOf(st.span)+1)%SP.length];if(st.span<FS)st.c=st.m;clampC();pk=-1;wipe()}},
-    {id:'center',label:'Центр',val:()=>F(st.c,0)+' кГц',off:()=>st.view==='iq'||st.span===FS,param:{name:'Центр огляду',min:-1000,max:1000,get step(){return st.span/50},get big(){return st.span/5},unit:'кГц',d:0,get:()=>st.c,set:x=>{st.c=x;clampC();pk=-1;wipe()}}},
+    {id:'marker',label:'Маркер',val:()=>F(fr(idx(st.m)))+' кГц',off:()=>st.view==='iq',param:{name:'Маркер, зсув від центру',get min(){return -FS/2},get max(){return FS/2-bin()},get step(){return bin()},get big(){return st.span/20},unit:'кГц',d:1,get:()=>fr(idx(st.m)),set:x=>{st.m=x;seen=[];if(x<x0()||x>x1()){st.c=x;clampC()}}}},
+    {id:'peak',label:'Наступний пік',off:()=>st.view==='iq',press:()=>{const p=peaks();if(!p.length)return rig.toast('Піків у цьому огляді не видно.');/* рівні трохи коливаються, тож беремо найвищий із ще не показаних піків: жодного не пропустимо */let q=p.find(x=>!seen.some(f=>Math.abs(f-x[0])<1.6*bin()));if(!q){seen=[];q=p[0]}seen.push(q[0]);st.m=q[0];rig.pick('marker')}},
+    {id:'span',label:'Огляд',val:()=>st.span>=1000?'2 МГц':st.span+' кГц',off:()=>st.view==='iq',press:()=>{st.span=SP[(SP.indexOf(st.span)+1)%SP.length];if(st.span<FS)st.c=st.m;clampC();seen=[];wipe()}},
+    {id:'center',label:'Центр',val:()=>F(st.c,0)+' кГц',off:()=>st.view==='iq'||st.span===FS,param:{name:'Центр огляду',min:-1000,max:1000,get step(){return st.span/50},get big(){return st.span/5},unit:'кГц',d:0,get:()=>st.c,set:x=>{st.c=x;clampC();seen=[];wipe()}}},
     {id:'fft',label:'Точок ШПФ',val:()=>String(st.N),off:()=>st.view==='iq',press:()=>{st.N=NS[(NS.indexOf(st.N)+1)%NS.length];reset()}},
     {id:'win',label:'Вікно',val:()=>st.w==='hann'?'Ганна':'Прямокутне',off:()=>st.view==='iq',press:()=>{st.w=st.w==='hann'?'rect':'hann';reset()}},
     {id:'gain',label:'Підсилення',val:()=>st.g+' дБ',off:()=>st.view==='iq',param:{min:0,max:30,step:3,big:6,unit:'дБ',d:0,get:()=>st.g,set:x=>{if(x!==st.g){st.g=x;reset()}}}},
     {id:'view',label:'Вигляд',val:()=>st.view==='spec'?'Спектр':'Сузір’я',press:()=>{st.view=st.view==='spec'?'iq':'spec'}}],
-   record:{small:'показ маркера · R',fn:()=>{const f=fr(idx(st.m));return ctx.add({f:+f.toFixed(3),p:+lev(f).toFixed(1),N:st.N,w:st.w,g:st.g})}},
-   state:r=>r.lock(st.view==='iq'?'Поверніться до спектра':'')});
-  K.pointer(rig.canvas,{down:(x,y)=>{if(st.view!=='spec')return false;const small=rig.s.w<520,ax=small?38:52,aw=rig.s.w-ax-(small?10:18);if(x<ax-8||x>ax+aw+8||y<60)return false;return{ax,aw}},move:(x,y,o)=>{const f=x0()+K.clamp((x-o.ax)/o.aw,0,1)*st.span;st.m=f;pk=-1;rig.pick('marker');rig.refresh();rig.redraw()},hover:()=>st.view==='spec'?'crosshair':'default'});
+   record:{small:'показ маркера · R',fn:()=>{const f=fr(idx(st.m));if(ctx.rows.some(r=>K.near(r.f,f,.002)&&r.N===st.N&&r.w===st.w&&r.g===st.g))return rig.toast('Цю точку з такими налаштуваннями вже записано.');return ctx.add({f:+f.toFixed(3),p:+lev(f).toFixed(1),N:st.N,w:st.w,g:st.g})}},
+   state:r=>{r.lock(st.view==='iq'?'Поверніться до спектра':'');if(r.rec)r.rec.lastChild.textContent=st.view==='iq'?'лише у вигляді «Спектр»':'показ маркера · R'}});
+  K.pointer(rig.canvas,{down:(x,y)=>{if(st.view!=='spec')return false;const small=rig.s.w<520,ax=small?38:52,aw=rig.s.w-ax-(small?10:18);if(x<ax-8||x>ax+aw+8||y<60)return false;return{ax,aw}},move:(x,y,o)=>{const f=x0()+K.clamp((x-o.ax)/o.aw,0,1)*st.span;st.m=f;seen=[];rig.pick('marker');rig.refresh();rig.redraw()},hover:()=>st.view==='spec'?'crosshair':'default'});
   st.m=fr(idx(d.f3+90));for(let i=0;i<6;i++)frame();rig.refresh();rig.play(12);
   ctx.st=st;ctx.peaks=peaks;return rig}
 };

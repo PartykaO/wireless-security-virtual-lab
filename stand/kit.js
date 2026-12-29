@@ -14,7 +14,8 @@ K.shuffle=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r
 K.clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 K.fmt=(x,d=1)=>Number.isFinite(x)?(Object.is(+x.toFixed(d),-0)?(0).toFixed(d):x.toFixed(d)).replace('.',',').replace('-','−'):'–';
 K.group=x=>String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f').replace('-','−');
-K.num=s=>{const t=String(s??'').trim().replace(/[\s\u202f\u00a0]/g,'').replace(/[−–—]/g,'-').replace(',','.');return /^[-+]?\d+(\.\d+)?$/.test(t)?+t:NaN};
+/* число з поля: кома або крапка, будь-який мінус, пробіли в тисячах; одиницю після числа («12,5 дБ», «30 %») відкидаємо */
+K.num=s=>{const t=String(s??'').replace(/[\s\u202f\u00a0]/g,'').replace(/^[≈~=]+/,'').replace(/[−–—]/g,'-').replace(',','.').replace(/\.$/,''),m=/^([-+]?(?:\d+(?:\.\d+)?|\.\d+))[a-zа-яіїєґ%°²\/]*$/i.exec(t);return m?+m[1]:NaN};
 K.median=a=>{const b=a.slice().sort((x,y)=>x-y),n=b.length;return n?n%2?b[n>>1]:(b[n/2-1]+b[n/2])/2:NaN};
 K.mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
 K.near=(a,b,t)=>Math.abs(a-b)<=t+1e-9;
