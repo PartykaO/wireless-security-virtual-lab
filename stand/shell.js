@@ -131,7 +131,7 @@ function variantDialog(){const i=h('input',{type:'text',inputmode:'numeric',id:'
 function help(){
  const [op,oh]=C.old.split('#'),ov=n===10?(v-1)%30+1:v,old=op+'?'+(op==='index.html'?'case=':'v=')+ov+(oh?'#'+oh:'');const link=(p,t)=>h('li',h('a',{href:'./'+p},t));
  const D=dlg('Довідка до ЛР '+n,h('p',C.full+'. '+C.lec+'.'),h('h3','Що треба знати'),h('ul',L.know.map(x=>h('li',{html:x}))),
-  h('h3','Як працювати з приладом'),h('ul',h('li','Клавіша праворуч від екрана вибирає параметр, жовта смужка показує активний. Ручка, кнопки «−» і «+» або стрілки на клавіатурі змінюють його значення.'),h('li','Значення можна ввести числом просто в полі біля ручки.'),h('li','«Записати» або клавіша R заносить показ у журнал. Переписувати числа вручну не треба.')),h('div.acts',h('button.btn.alt',{type:'button',onclick:()=>{D.close();coach()}},'Показати на приладі')),
+  h('h3','Як працювати з приладом'),h('ul',h('li','Клавіша праворуч від екрана вибирає параметр, жовта смужка показує активний. Ручка, кнопки «−» і «+» або стрілки на клавіатурі змінюють його значення.'),h('li','Значення можна ввести числом просто в полі біля ручки.'),h('li',n===10?'«Перевірити» або клавіша R проводить перевірку й заносить доказ у журнал. Переписувати його вручну не треба.':'«Записати» або клавіша R заносить показ у журнал. Переписувати числа вручну не треба.')),h('div.acts',h('button.btn.alt',{type:'button',onclick:()=>{D.close();coach()}},'Показати на приладі')),
   h('h3','Вигляд'),h('p',h('button.btn.alt',{type:'button',onclick:()=>{CAT.setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');el.th.replaceChildren(K.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon'))}},'Світла або темна тема')),h('h3','Для поглиблення'),h('ul',link('guide.html?lab='+n+(demo?'':'&v='+v)+'#how','Покрокова інструкція зі знімками'),link('guide.html?lab='+n+(demo?'':'&v='+v)+'#prep','Теорія й розв’язані приклади'),link(old,'Додатковий тренажер до цієї роботи'),link('devices.html','Робота з приладами кафедри')))}
 
 /* ---------- показ приладу ---------- */
@@ -150,7 +150,7 @@ function start(){
  demo=!v;if(demo)v=99;d=L.make(v);const old=demo?null:CAT.read(n,v);S=old&&Array.isArray(old.rows)?{...fresh(),...old}:fresh();calc();
  document.title='ЛР '+n+'. '+C.t+' · ТБЗЗ';
  el.brief=h('div.brief');el.work=h('div.work');el.task=h('section.task',{'aria-label':'Завдання'},el.brief,el.work);
- el.rows=h('div.rows');el.cnt=h('span');el.empty=h('p.empty','Поки порожньо. Натисніть «Записати», і показ з’явиться тут разом із налаштуваннями приладу.');
+ el.rows=h('div.rows');el.cnt=h('span');el.empty=h('p.empty',n===10?'Поки порожньо. Натисніть «Перевірити», і доказ з’явиться тут.':'Поки порожньо. Натисніть «Записати», і показ з’явиться тут разом із налаштуваннями приладу.');
  el.pct=h('b');el.fill=h('i');el.track=h('div.track',{role:'progressbar','aria-label':'Виконання роботи','aria-valuemin':'0','aria-valuemax':'100'},el.fill);el.fin=h('button.btn',{type:'button',onclick:()=>demo?variantDialog():finish()});
  el.log=h('aside.log',{'aria-label':'Журнал'},h('h2','Журнал',el.cnt),el.rows,el.empty,h('div.meter',h('div.top','Виконано',el.pct),el.track,el.fin));
  const host=h('div',{style:'display:contents'});el.app=h('main.app',el.task,host,el.log);document.body.replaceChildren(bar(),el.app);
