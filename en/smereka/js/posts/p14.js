@@ -3,7 +3,7 @@
   const node = typeof module !== 'undefined', { Kit: K, POSTS: P } = node ? require('../kit.js') : { Kit, POSTS }, C = node ? require('../core.js') : Core, M = node ? require('../ml.js') : ML, V = node ? require('../uav.js') : Uav;
   const HOP = [1, .7, .5, .35, .25], LEN = [3, 1, .7, .5, .35, .25], QUIET = [.35, .35], DEAR = ['bandwidth_mhz', 'span_mhz', 'flatness'];
   const DEF = [['base', 'unchanged'], ['low', 'threshold 0.2 instead of 0.5'], ['adv', 'train on changed modes'], ['dear', 'only features that are expensive to change']];
-  const MOVE = [['yes', 'Yes, F1 is higher by at least 0.02'], ['same', 'The difference is less than 0.02'], ['no', 'No, F1 is lower by at least 0.02']];
+  const MOVE = [['yes', 'Yes, F1 rose: Δ ≥ 0.02'], ['same', 'Almost no change: |Δ| < 0.02'], ['no', 'No, F1 fell: Δ ≤ −0.02']];
   const SAY = [['none', 'There is no UAV, because the score is close to zero'], ['ten', 'There is a UAV in about every tenth such window in any mode'], ['cond', 'How many of these windows have genuine UAVs depends on the transmitter mode, and the table is valid only for the mode that was measured']];
   const vec = (r, f) => f.map(k => r[k]), change = (r, h, d) => ({ ...r, hops_per_s: r.hops_per_s * h, burst_ms: Math.max(.05, r.burst_ms * d), duty_cycle: Math.min(.95, r.duty_cycle * d) }), quiet = R => R.map(r => r.cls === 'control' ? change(r, ...QUIET) : r);
   const times = z => '×' + String(z), range = d => Math.sqrt(Math.min(1, d)), dwell = (d, h) => 1000 / (d.hop * h), name = k => DEF.find(q => q[0] === k)[1];
@@ -57,7 +57,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = U.list({ id: 'p14v', label: 'Did giving up the level and the frequency help at the new places?', options: MOVE, value: a.move, off: x.done })+'<p><b>The cheapest mode that hides the drone from the unchanged detector.</b> '+(a.h === 1 && a.d === 1 ? 'Choose a cell in the table of the instrument.' : `Chosen: hops ${times(a.h)}, bursts ${times(a.d)}, ${U.pct(range(a.d))} of the range remains.`)+'</p>'+U.list({ id: 'p14w', label: 'Which protection gives the highest F1 in the worse of the two modes?', options: DEF.map(([k, t]) => [k, U.cap(t)]), value: a.pick, off: x.done })+U.list({ id: 'p14y', label: 'The operator sees a score of 0.1. What does this mean?', options: SAY, value: a.say, off: x.done });
+      x.form.innerHTML = U.list({ id: 'p14v', label: 'Did dropping the level and frequency help at the new locations? Δ is the F1 without them minus the F1 with all features, before rounding', options: MOVE, value: a.move, off: x.done })+'<p><b>The cheapest mode that hides the drone from the unchanged detector.</b> '+(a.h === 1 && a.d === 1 ? 'Choose a cell in the table of the instrument.' : `Chosen: hops ${times(a.h)}, bursts ${times(a.d)}, ${U.pct(range(a.d))} of the range remains.`)+'</p>'+U.list({ id: 'p14w', label: 'Which protection gives the highest F1 in the worse of the two modes?', options: DEF.map(([k, t]) => [k, U.cap(t)]), value: a.pick, off: x.done })+U.list({ id: 'p14y', label: 'The operator sees a score of 0.1. What does this mean?', options: SAY, value: a.say, off: x.done });
       x.form.onchange = () => { a.move = U.radio(x.form, 'p14v') ?? ''; a.pick = U.radio(x.form, 'p14w') ?? ''; a.say = U.radio(x.form, 'p14y') ?? ''; x.save(); };
     },
     review(x) {

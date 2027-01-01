@@ -7,7 +7,7 @@ const lab=n=>node?require('./lab'+K.pad(n)+'.js'):root.LABS&&root.LABS[n];
 /* рядок без пробілів, з єдиним мінусом і комою – щоб знайти виміряне число у висновку */
 /* одиниці після числа зводимо до латинських, щоб висновок однією мовою читала й панель іншою */
 const UN={'дбгц':'dbhz','дбм':'dbm','дб':'db','ггц':'ghz','мгц':'mhz','кгц':'khz','гц':'hz','мс':'ms','м/с':'m/s','хв':'min','год':'h','с':'s','м':'m'};
-const norm=s=>String(s??'').toLowerCase().replace(/(\d)[\s\u202f\u00a0]*(дбгц|дбм|дб|ггц|мгц|кгц|гц|мс|м\/с|хв|год|с|м)(?![а-яіїєґ])/g,(w,a,u)=>a+UN[u]).replace(/[\s\u202f\u00a0]/g,'').replace(/[−–—]/g,'-').replace(/(\d)\.(\d)/g,'$1,$2');
+const norm=s=>String(s??'').toLowerCase().replace(/дб[-·]гц/g,'дбгц').replace(/db[-·]hz/g,'dbhz').replace(/(\d)[\s\u202f\u00a0]*(дбгц|дбм|дб|ггц|мгц|кгц|гц|мс|м\/с|хв|год|с|м)(?![а-яіїєґ])/g,(w,a,u)=>a+UN[u]).replace(/[\s\u202f\u00a0]/g,'').replace(/[−–—]/g,'-').replace(/(\d)\.(\d)/g,'$1,$2');
 const has=(text,list)=>{const t=norm(text);return list.find(x=>{const y=norm(x);if(!y)return false;let i=t.indexOf(y);while(i>=0){const a=t[i-1]||' ',b=t[i+y.length]||' ';if(!(/[\d]/.test(y[0])&&/[\d,]/.test(a))&&!(/\d$/.test(y)&&/\d/.test(b)))return true;i=t.indexOf(y,i+1)}return false})};
 const MIN=60;
 /* журнал, записаний іншою мовою: кожна робота сама відтворює свої назви, якщо запис справді з цього варіанта */

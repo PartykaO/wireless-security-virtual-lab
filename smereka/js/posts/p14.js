@@ -3,7 +3,7 @@
   const node = typeof module !== 'undefined', { Kit: K, POSTS: P } = node ? require('../kit.js') : { Kit, POSTS }, C = node ? require('../core.js') : Core, M = node ? require('../ml.js') : ML, V = node ? require('../uav.js') : Uav;
   const HOP = [1, .7, .5, .35, .25], LEN = [3, 1, .7, .5, .35, .25], QUIET = [.35, .35], DEAR = ['bandwidth_mhz', 'span_mhz', 'flatness'];
   const DEF = [['base', 'без змін'], ['low', 'поріг 0,2 замість 0,5'], ['adv', 'навчити на змінених режимах'], ['dear', 'лише ознаки, які дорого змінити']];
-  const MOVE = [['yes', 'Так, F1 вища щонайменше на 0,02'], ['same', 'Різниця менша за 0,02'], ['no', 'Ні, F1 нижча щонайменше на 0,02']];
+  const MOVE = [['yes', 'Так, F1 зросла: Δ ≥ 0,02'], ['same', 'Майже без змін: |Δ| < 0,02'], ['no', 'Ні, F1 знизилася: Δ ≤ −0,02']];
   const SAY = [['none', 'БпЛА немає, бо оцінка близька до нуля'], ['ten', 'БпЛА є приблизно в кожному десятому такому вікні за будь-якого режиму'], ['cond', 'Скільки серед таких вікон справжніх БпЛА, залежить від режиму передавача, а таблиця чинна лише для виміряного режиму']];
   const vec = (r, f) => f.map(k => r[k]), change = (r, h, d) => ({ ...r, hops_per_s: r.hops_per_s * h, burst_ms: Math.max(.05, r.burst_ms * d), duty_cycle: Math.min(.95, r.duty_cycle * d) }), quiet = R => R.map(r => r.cls === 'control' ? change(r, ...QUIET) : r);
   const times = z => '×' + String(z).replace('.', ','), range = d => Math.sqrt(Math.min(1, d)), dwell = (d, h) => 1000 / (d.hop * h), name = k => DEF.find(q => q[0] === k)[1];
@@ -57,7 +57,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = U.list({ id: 'p14v', label: 'Чи допомогла відмова від рівня й частоти на нових місцях?', options: MOVE, value: a.move, off: x.done }) + `<p><b>Найдешевший режим, що ховає дрон від детектора без змін.</b> ${a.h === 1 && a.d === 1 ? 'Виберіть клітинку в таблиці приладу.' : `Вибрано: стрибки ${times(a.h)}, посилки ${times(a.d)}, лишається ${U.pct(range(a.d))} дальності.`}</p>` + U.list({ id: 'p14w', label: 'Який захист дає найвищу F1 у гіршому з двох режимів?', options: DEF.map(([k, t]) => [k, U.cap(t)]), value: a.pick, off: x.done }) + U.list({ id: 'p14y', label: 'Оператор бачить оцінку 0,1. Що це означає?', options: SAY, value: a.say, off: x.done });
+      x.form.innerHTML = U.list({ id: 'p14v', label: 'Чи допомогла відмова від рівня й частоти на нових місцях? Δ – це F1 без них мінус F1 з усіма ознаками, до округлення', options: MOVE, value: a.move, off: x.done }) + `<p><b>Найдешевший режим, що ховає дрон від детектора без змін.</b> ${a.h === 1 && a.d === 1 ? 'Виберіть клітинку в таблиці приладу.' : `Вибрано: стрибки ${times(a.h)}, посилки ${times(a.d)}, лишається ${U.pct(range(a.d))} дальності.`}</p>` + U.list({ id: 'p14w', label: 'Який захист дає найвищу F1 у гіршому з двох режимів?', options: DEF.map(([k, t]) => [k, U.cap(t)]), value: a.pick, off: x.done }) + U.list({ id: 'p14y', label: 'Оператор бачить оцінку 0,1. Що це означає?', options: SAY, value: a.say, off: x.done });
       x.form.onchange = () => { a.move = U.radio(x.form, 'p14v') ?? ''; a.pick = U.radio(x.form, 'p14w') ?? ''; a.say = U.radio(x.form, 'p14y') ?? ''; x.save(); };
     },
     review(x) {

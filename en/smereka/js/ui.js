@@ -77,7 +77,7 @@ const UI = (() => {
   function frames(row, n = 12) {
     const C = Core, f = C.framesAgain(row), ids = { deauth: [12, 10], auth: [11, 0, 2] };
     let sel = f; if (f.length > n) { const rare = f.filter(x => x.st !== 8), k = Math.min(n - 3, rare.length); const keep = new Set([...rare.slice(0, k), ...f.filter(x => x.st === 8).slice(0, n - k)]); sel = f.filter(x => keep.has(x)); }
-    return `<div class="scroll"><table class="fr"><thead><tr><th>Time, s</th><th>Frame type</th><th>Number</th><th>Level, dBm</th><th>Code</th><th>To</th></tr></thead><tbody>${sel.map(x => `<tr><td>${num(x.t, 3)}</td><td>${C.SUBNAME[x.st]}</td><td>${x.seq}</td><td>${Number.isNaN(x.rssi) ? 'none' : num(x.rssi, 1)}</td><td>${x.reason ?? ''}</td><td>${x.dst === 'ff' ? 'to all' : x.dst === 'ap' ? 'to the AP' : 'client '+x.dst.slice(1)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Showing ${sel.length} of ${f.length} ${plural(f.length, 'frame', 'frames', 'frames')} of this window.</p>`;
+    return `<div class="scroll"><table class="fr"><thead><tr><th>Time, s</th><th>Frame type</th><th>Number</th><th>Level, dBm</th><th>Code</th><th>To</th></tr></thead><tbody>${sel.map(x => `<tr><td>${num(x.t, 3)}</td><td>${C.SUBNAME[x.st]}</td><td>${x.seq}</td><td>${Number.isNaN(x.rssi) ? 'none' : num(x.rssi, 1)}</td><td>${x.reason ?? ''}</td><td>${x.dst === 'ff' ? 'to all' : x.dst === 'ap' ? 'to the AP' : 'client '+x.dst.slice(1)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Showing ${sel.length} of ${f.length} ${plural(f.length, 'frame', 'frames', 'frames')} of this window${sel.length < f.length ? ': frames other than beacons come first, beacons fill the remaining rows' : ''}.</p>`;
   }
 
   /* ---------- Feedback ---------- */

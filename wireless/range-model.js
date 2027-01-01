@@ -105,11 +105,19 @@ const Range=(()=>{
     const parts={goal:st.goal?0:40,service:Math.round(Math.max(0,st.service)/5),detect:st.firstHostile===null?20:delay===null?0:Math.max(0,20-4*delay),care:Math.max(0,10-3*unjust),notify:st.notified===null?0:Math.max(0,10-3*Math.max(0,st.notified-st.firstProof-1))};
     return {v,S,initial,turn:Math.min(log.length+1,TURNS),over,out,events,st,controls:c,proof:[...proof],parts,score:Object.values(parts).reduce((a,b)=>a+b,0),delay,unjust,now:out.at(-1)};
   }
+  /* Що команда може стверджувати за власними доказами (перевірені ворожі події) і що було насправді. */
+  function facts(r){
+    const goalOf=t=>Object.keys(PLAN).find(p=>PLAN[p].steps.some(s=>s.includes(t))),seen=r.events.filter(e=>e.hostile&&e.seen).sort((a,b)=>a.turn-b.turn),e=seen[0],h=r.st.hist.find(h=>h.tech),
+      ops=r.out.flatMap(o=>o.results||[]).map(([d])=>d.split(':')[0]);
+    return {goals:[...new Set(seen.map(e=>goalOf(e.tech)))],tech:e?e.tech:null,delay:e?(e.seen-e.turn)*STEP:null,
+      act:h?h.tech:null,actTurn:h?h.turn:null,actGoal:h?goalOf(h.tech):null,intent:r.S.order[0],
+      checks:ops.filter(o=>o==='chk').length,confirmed:seen.length,measures:ops.filter(o=>o!=='chk'&&o!=='locate').length};
+  }
   const clock=turn=>{const m=9*60+(turn-1)*STEP;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
   /* Short code of the run, so that the team can open the same state on another computer. */
   const AK=Object.keys(ACT);
   const encode=(v,log)=>v+'-'+log.map(t=>t.map(d=>{const [o,a]=d.split(':');return o==='chk'?'z'+(+a).toString(36):AK.indexOf(o).toString(36)}).join('')||'_').join('.');
   function decode(s){const m=/^(\d{1,2})-([0-9a-z._]*)$/.exec(String(s).trim());if(!m||+m[1]<1)return null;const log=m[2]===''?[]:m[2].split('.').map(t=>{const o=[];if(t==='_')return o;for(let i=0;i<t.length;){if(t[i]==='z'){const n=parseInt(t[i+1],36);if(!(n>0))return null;o.push('chk:'+n);i+=2}else{const a=AK[parseInt(t[i],36)];if(!a)return null;o.push(a);i++}}return o});return log.length>TURNS||log.includes(null)?null:{v:+m[1],log}}
-  return {TURNS,POINTS,SRC,ROLES,ACT,TECH,PLAN,run,start,clock,encode,decode,kit};
+  return {TURNS,POINTS,SRC,ROLES,ACT,TECH,PLAN,run,start,facts,clock,encode,decode,kit};
 })();
 if(typeof module!=='undefined')module.exports=Range;

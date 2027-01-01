@@ -30,12 +30,12 @@
         { t: 'Бюджет використано', ok: q.hour >= d.budget * .6 || q.avg >= m.q.avg - .01, w: 2, right: `Поріг ${U.num(m.t, 2)} дає ${U.num(at(v, a.kind, m.t).hour)} ${U.plural(Math.round(at(v, a.kind, m.t).hour), 'тривогу', 'тривоги', 'тривог')} і повноту ${U.pct(m.q.avg)}` },
         { t: 'Найслабше місце моделі', ok: a.weak === w[0] || gap < .02 && a.weak === w[1], w: 2, right: `${C.LABEL[w[0]]}: виявлено ${U.pct(q.rec[w[0]])}` }];
     },
-    brief: v => { const d = make(v); return `<p>Дані вже підготовлено так, як у пості 2: без ідентифікаторів і рівня сигналу, з перевіркою на чужому корпусі. Сенсор переглядає близько <b>${UI.num(d.perHour)}</b> звичайних вікон за годину. Черговий готовий розбирати щонайбільше <b>${d.budget}</b> хибних тривог на годину.</p><p>Навчіть п’ять моделей і поставте поріг, за якого черговий устигає, а модель помічає якнайбільше.</p>`; },
+    brief: v => { const d = make(v); return `<p>Дані вже підготовлено так, як у пості 2: без ідентифікаторів і рівня сигналу, з перевіркою на чужому корпусі. Сенсор переглядає близько <b>${UI.num(d.perHour)}</b> звичайних вікон за годину. Черговий готовий розбирати щонайбільше <b>${d.budget}</b> хибних тривог на годину, тобто ${UI.num(100 * d.budget / d.perHour, 2)}\u00a0% звичайних вікон.</p><p>Навчіть п’ять моделей і поставте поріг, за якого черговий устигає, а модель помічає якнайбільше.</p>`; },
     tool(x) {
       const U = UI, a = x.a, v = x.v, d = make(v);
       if (!a.run) { x.tool.innerHTML = `<div class="blank"><p>Кожна модель навчиться тричі: щораз один корпус лишається для перевірки.</p><button type="button" class="go" id="p3go">Навчити п’ять моделей</button></div>`; U.$('#p3go', x.tool).onclick = async () => { await U.busy(x.tool, 'Навчаю…', async say => { for (let i = 0; i < 5; i++) { await say('Навчаю: ' + M.MNAME[KINDS[i]], i / 5); trained(v, KINDS[i]); } }); a.run = true; x.save(); x.redraw(); }; return; }
       const cur = a.kind || 'LR', K5 = KINDS.map(k => [k, trained(v, k)]);
-      x.tool.innerHTML = `${U.table(['Модель', 'Деавтентифікація', 'Двійник', 'Флуд маяками', 'Середня', '1000 вікон, мс', 'Чисел у моделі'], K5.map(([k, m]) => ({ cls: k === a.kind ? 'now' : '', c: [cap(M.MNAME[k]), ...C.ATTACKS.map(q => U.pct(m.q.rec[q])), `<b>${U.pct(m.q.avg)}</b>`, U.num(m.ms, m.ms < 10 ? 1 : 0), U.num(m.full.size)] })), { cap: `Повнота за бюджету ${d.budget} хибних тривог на годину` })}
+      x.tool.innerHTML = `${U.table(['Модель', 'Деавтентифікація', 'Двійник', 'Флуд маяками', 'Середня', '1000 вікон, мс', 'Чисел у моделі'], K5.map(([k, m]) => ({ cls: k === a.kind ? 'now' : '', c: [cap(M.MNAME[k]), ...C.ATTACKS.map(q => U.pct(m.q.rec[q])), `<b>${U.pct(m.q.avg)}</b>`, U.num(m.ms, m.ms < 10 ? 1 : 0), U.num(m.full.size)] })), { cap: `Повнота за бюджету ${d.budget} хибних тривог на годину` })}<p class="hint">Час: скільки мілісекунд ваш браузер один раз оцінював 1000 вікон. На іншому пристрої число буде іншим.</p>
         ${U.seg({ id: 'p3k', label: 'Модель', options: KINDS.map(k => [k, cap(M.MNAME[k])]), value: a.kind, off: x.done })}
         <h3>Повнота і точність тривог</h3><p>Точність – частка справжніх серед тривог. Що ближче крива до правого верхнього кута, то краще. Показано лише цей кут.</p><div id="p3pr" class="plot"></div>
         <h3>Поріг</h3><p>Кожна риска – вікно, на якому модель перевіряли. Вікна праворуч від порога стають тривогами.</p><div id="p3h" class="plot"></div>
@@ -52,7 +52,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = `<p>${a.kind ? `Вибрано: ${M.MNAME[a.kind]}.` : 'Модель ще не вибрано.'} Ця модель і поріг підуть із вами в «Нічну зміну».</p>` + U.list({ id: 'p3w', label: 'Яку атаку вибрана модель пропускає найчастіше?', options: C.ATTACKS.map(k => [k, C.LABEL[k][0].toUpperCase() + C.LABEL[k].slice(1)]), value: a.weak, off: x.done });
+      x.form.innerHTML = `<p>${a.kind ? `Вибрано: ${M.MNAME[a.kind]}.` : 'Модель ще не вибрано.'} Ця модель і поріг підуть із вами в «Нічну зміну». Поки пост не виконано, там діє типовий поріг: 0,7\u00a0% хибних тривог.</p>` + U.list({ id: 'p3w', label: 'Яку атаку вибрана модель пропускає найчастіше?', options: C.ATTACKS.map(k => [k, C.LABEL[k][0].toUpperCase() + C.LABEL[k].slice(1)]), value: a.weak, off: x.done });
       U.$$('[name=p3w]', x.form).forEach(e => e.onchange = () => { a.weak = U.radio(x.form, 'p3w'); x.save(); });
     },
     review(x) {

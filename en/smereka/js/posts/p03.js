@@ -30,12 +30,12 @@
         { t: 'The budget is used', ok: q.hour >= d.budget * .6 || q.avg >= m.q.avg - .01, w: 2, right: `Threshold ${U.num(m.t, 2)} gives ${U.num(at(v, a.kind, m.t).hour)} ${U.plural(Math.round(at(v, a.kind, m.t).hour), 'alarm', 'alarms', 'alarms')} and a recall of ${U.pct(m.q.avg)}` },
         { t: 'The weakest spot of the model', ok: a.weak === w[0] || gap < .02 && a.weak === w[1], w: 2, right: `${C.LABEL[w[0]]}: ${U.pct(q.rec[w[0]])} detected` }];
     },
-    brief: v => { const d = make(v); return `<p>The data are already prepared as in module 2: without identifiers and the signal level, tested on another building. The sensor looks through about <b>${UI.num(d.perHour)}</b> ordinary windows per hour. The duty officer is ready to examine no more than <b>${d.budget}</b> false alarms per hour.</p><p>Train five models and set a threshold at which the duty officer keeps up and the model notices as much as possible.</p>`; },
+    brief: v => { const d = make(v); return `<p>The data are already prepared as in module 2: without identifiers and the signal level, tested on another building. The sensor looks through about <b>${UI.num(d.perHour)}</b> ordinary windows per hour. The duty officer is ready to examine no more than <b>${d.budget}</b> false alarms per hour, which is ${UI.num(100 * d.budget / d.perHour, 2)}% of ordinary windows.</p><p>Train five models and set a threshold at which the duty officer keeps up and the model notices as much as possible.</p>`; },
     tool(x) {
       const U = UI, a = x.a, v = x.v, d = make(v);
       if (!a.run) { x.tool.innerHTML = `<div class="blank"><p>Each model will be trained three times: one building is left for testing each time.</p><button type="button" class="go" id="p3go">Train five models</button></div>`; U.$('#p3go', x.tool).onclick = async () => { await U.busy(x.tool, 'Training…', async say => { for (let i = 0; i < 5; i++) { await say('Training: '+M.MNAME[KINDS[i]], i / 5); trained(v, KINDS[i]); } }); a.run = true; x.save(); x.redraw(); }; return; }
       const cur = a.kind || 'LR', K5 = KINDS.map(k => [k, trained(v, k)]);
-      x.tool.innerHTML = `${U.table(['Model', 'Deauthentication', 'Evil twin', 'Beacon flood', 'Mean', '1000 windows, ms', 'Numbers in the model'], K5.map(([k, m]) => ({ cls: k === a.kind ? 'now' : '', c: [cap(M.MNAME[k]), ...C.ATTACKS.map(q => U.pct(m.q.rec[q])), `<b>${U.pct(m.q.avg)}</b>`, U.num(m.ms, m.ms < 10 ? 1 : 0), U.num(m.full.size)] })), { cap: `Recall with a budget of ${d.budget} false alarms per hour` })}
+      x.tool.innerHTML = `${U.table(['Model', 'Deauthentication', 'Evil twin', 'Beacon flood', 'Mean', '1000 windows, ms', 'Numbers in the model'], K5.map(([k, m]) => ({ cls: k === a.kind ? 'now' : '', c: [cap(M.MNAME[k]), ...C.ATTACKS.map(q => U.pct(m.q.rec[q])), `<b>${U.pct(m.q.avg)}</b>`, U.num(m.ms, m.ms < 10 ? 1 : 0), U.num(m.full.size)] })), { cap: `Recall with a budget of ${d.budget} false alarms per hour` })}<p class="hint">Time: how many milliseconds your browser took to score 1,000 windows, measured once. Another device will give a different number.</p>
         ${U.seg({ id: 'p3k', label: 'Model', options: KINDS.map(k => [k, cap(M.MNAME[k])]), value: a.kind, off: x.done })}
         <h3>Recall and precision of the alarms</h3><p>Precision is the share of genuine ones among the alarms. The closer a curve is to the upper right corner, the better. Only this corner is shown.</p><div id="p3pr" class="plot"></div>
         <h3>Threshold</h3><p>Each tick is a window on which the model was tested. Windows to the right of the threshold become alarms.</p><div id="p3h" class="plot"></div>
@@ -52,7 +52,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = '<p>'+(a.kind ? `Selected: ${M.MNAME[a.kind]}.` : 'No model is chosen yet.')+' This model and threshold will go with you to the “Night shift”.</p>'+U.list({ id: 'p3w', label: 'Which attack does the chosen model miss most often?', options: C.ATTACKS.map(k => [k, C.LABEL[k][0].toUpperCase() + C.LABEL[k].slice(1)]), value: a.weak, off: x.done });
+      x.form.innerHTML = '<p>'+(a.kind ? `Selected: ${M.MNAME[a.kind]}.` : 'No model is chosen yet.')+' This model and threshold will go with you to the Night shift. Until you complete this module, a default threshold is used there: 0.7% false alarms.</p>'+U.list({ id: 'p3w', label: 'Which attack does the chosen model miss most often?', options: C.ATTACKS.map(k => [k, C.LABEL[k][0].toUpperCase() + C.LABEL[k].slice(1)]), value: a.weak, off: x.done });
       U.$$('[name=p3w]', x.form).forEach(e => e.onchange = () => { a.weak = U.radio(x.form, 'p3w'); x.save(); });
     },
     review(x) {

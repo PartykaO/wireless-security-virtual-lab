@@ -48,7 +48,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = '<p>Для оцінювання візьмемо мережу, яку зараз вибрано в приладі.</p>' + U.field({ id: 'p15r', label: 'Рецептивне поле цієї мережі, клітинок', value: a.rf, off: x.done }) + U.field({ id: 'p15m', label: `Щоб бачити всі 84 МГц, приймач бере 84 млн відліків за секунду по ${make(x.v).bytes} байти. Скільки це МБ\u2060/\u2060с?`, value: a.mb, off: x.done }) + U.list({ id: 'p15w', label: 'Чому шести ознак замало?', options: WHY, value: a.why, off: x.done }) + U.list({ id: 'p15e', label: 'Що радіопост має надсилати в центр?', options: SEND, value: a.send, off: x.done });
+      x.form.innerHTML = '<p>Для оцінювання візьмемо мережу, яку зараз вибрано в приладі.</p>' + U.field({ id: 'p15r', label: 'Рецептивне поле цієї мережі, клітинок', value: a.rf, off: x.done }) + U.field({ id: 'p15m', label: `Щоб бачити всі 84 МГц, приймач бере 84 млн комплексних відліків за секунду. Один відлік, тобто пара I і Q, займає ${make(x.v).bytes} байти. Скільки це МБ\u2060/\u2060с?`, value: a.mb, off: x.done }) + U.list({ id: 'p15w', label: 'Чому шести ознак замало?', options: WHY, value: a.why, off: x.done }) + U.list({ id: 'p15e', label: 'Що радіопост має надсилати в центр?', options: SEND, value: a.send, off: x.done });
       x.form.oninput = () => { a.rf = U.val(x.form, 'p15r'); a.mb = U.val(x.form, 'p15m'); a.why = U.radio(x.form, 'p15w') ?? ''; a.send = U.radio(x.form, 'p15e') ?? ''; x.save(); };
     },
     review(x) {

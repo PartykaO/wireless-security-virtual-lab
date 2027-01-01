@@ -55,7 +55,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = U.field({ id: 'p11f', label: 'Яку F1 ви назвете замовникові?', value: a.f1, off: x.done }) + U.list({ id: 'p11h', label: 'Який апарат цей пост не почує взагалі?', options: HIDE, value: a.hide, off: x.done }) + '<p class="hint">Поріг для тривоги візьмемо з приладу.</p>';
+      x.form.innerHTML = U.field({ id: 'p11f', label: 'Яку F1 ви назвете замовникові?', value: a.f1, off: x.done }) + U.list({ id: 'p11h', label: 'Який апарат цей пост не почує взагалі?', options: HIDE, value: a.hide, off: x.done }) + '<p class="hint">F1 рахують за неокругленими точністю й повнотою. У звіті поруч із F1 назвіть, як відкладено дані. Поріг для тривоги візьмемо з приладу.</p>';
       x.form.oninput = () => { a.f1 = U.val(x.form, 'p11f'); a.hide = U.radio(x.form, 'p11h') ?? ''; x.save(); };
     },
     review(x) {

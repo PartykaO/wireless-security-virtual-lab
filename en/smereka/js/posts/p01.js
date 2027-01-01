@@ -11,7 +11,7 @@
     return K.mem(v, 'p1', () => {
       for (let t = 0; ; t++) {
         const r = C.rng(v, 101, t), sensors = r.int(2, 5), tx = r.int(6, 12), V = sensors * tx * 720 * 8, A = r.int(16, 44), men = r.pick([1, 1, 2, 2, 3]), min = r.pick([4, 5, 6, 8, 10]), cap = Math.round(men * 480 / min);
-        const offers = r.mix([{ tpr: .99, fpr: .01 }, { tpr: r.pick([.93, .95, .96]), fpr: .001 }, { tpr: r.pick([.82, .86, .88]), fpr: r.pick([.0001, .00015, .0002]) }, { tpr: r.pick([.3, .4, .45]), fpr: .00001 }]).map(o => { const f = V * o.fpr, h = A * o.tpr; return { ...o, f, h, all: f + h, prec: h / (f + h), fits: f + h <= cap }; });
+        const offers = r.mix([{ tpr: .99, fpr: .01 }, { tpr: r.pick([.93, .95, .96]), fpr: .001 }, { tpr: r.pick([.82, .86, .88]), fpr: r.pick([.0001, .00015, .0002]) }, { tpr: r.pick([.3, .4, .45]), fpr: .00001 }]).map(o => { const f = (V - A) * o.fpr, h = A * o.tpr; return { ...o, f, h, all: f + h, prec: h / (f + h), fits: f + h <= cap }; });
         if (offers.some(o => Math.abs(o.all - cap) / cap < .15)) continue;
         const best = offers.map((o, i) => [o, i]).filter(([o]) => o.fits).sort((a, b) => b[0].tpr - a[0].tpr)[0][1];
         const ask = offers.findIndex(o => o.fpr === .01), tasks = r.mix(Object.entries(TASKS).flatMap(([w, l]) => r.mix(l).slice(0, 2).map(t => ({ t, w }))));
@@ -28,12 +28,12 @@
     judge(v, a) {
       const d = make(v), o = d.offers[d.ask], U = node ? require('../ui.js') : UI, ok = d.tasks.filter((t, i) => a.who[i] === t.w).length;
       return [
-        { t: 'False alarms per shift', ok: near(U.read(a.f), o.f, .05), w: 2, right: `${U.num(d.V)} windows × ${U.num(o.fpr * 100)}% ≈ ${U.num(o.f)}` },
+        { t: 'False alarms per shift', ok: near(U.read(a.f), o.f, .05), w: 2, right: `(${U.num(d.V)} − ${d.A}) ordinary windows × ${U.num(o.fpr * 100)}% ≈ ${U.num(o.f)}` },
         { t: 'Precision of the alarms, formula (1.6)', ok: near(U.read(a.p), o.prec * 100, .15, .15), w: 2, right: `${U.num(o.h, 1)} of ${U.num(o.all)} ${U.plural(Math.round(o.all), 'alarms', 'alarms', 'alarms')}, that is ${U.num(o.prec * 100, 1)}%` },
         { t: 'Choice of system', ok: Number(a.pick) === d.best && a.pick !== '', w: 3, right: `System ${d.best + 1}: of those that fit into ${d.cap} checks it notices the most attacks` },
         { t: `Distribution of tasks: ${ok} of 6`, ok: ok >= 5, w: 3, part: ok / 6, right: d.tasks.map(t => `${t.t}: ${WHO.find(w => w[0] === t.w)[1].toLowerCase()}`).join('; ') }];
     },
-    brief: v => { const d = make(v), U = UI; return `<p>The “Smereka” hospital is buying a system that looks for attacks in Wi-Fi. Four vendors promise different things. ${{ 2: 'Two sensors', 3: 'Three sensors', 4: 'Four sensors', 5: 'Five sensors' }[d.sensors]} look through <b>${U.num(d.V)}</b> windows of 5 seconds during an 8-hour shift, and only <b>${d.A}</b> of them really contain an attack.</p><p>Checking one alarm takes ${d.min} min, and the shift has ${['one duty officer', 'two duty officers', 'three duty officers'][d.men - 1]}. In total <b>${d.cap}</b> ${U.plural(d.cap, 'alarm', 'alarms', 'alarms')} can be checked.</p>`; },
+    brief: v => { const d = make(v), U = UI; return `<p>The “Smereka” hospital is buying a system that looks for attacks in Wi-Fi. Four vendors promise different things. ${{ 2: 'Two sensors', 3: 'Three sensors', 4: 'Four sensors', 5: 'Five sensors' }[d.sensors]} listen to the air, and each one tracks ${d.tx} transmitters. Every 5 seconds the system scores a separate window for each transmitter, which adds up to <b>${U.num(d.V)}</b> windows in an 8-hour shift. Only <b>${d.A}</b> of them contain an attack; the rest are ordinary.</p><p>Checking one alarm takes ${d.min} min, and the shift has ${['one duty officer', 'two duty officers', 'three duty officers'][d.men - 1]}. In total <b>${d.cap}</b> ${U.plural(d.cap, 'alarm', 'alarms', 'alarms')} can be checked.</p><p>You need the system that notices the most attacks without raising more alarms per shift than the staff can check. Count genuine and false alarms together.</p>`; },
     tool(x) {
       const d = make(x.v), U = UI, a = x.a;
       x.tool.innerHTML = `<div class="tabs" role="group" aria-label="System">${d.offers.map((o, i) => `<button type="button" data-of="${i}" aria-pressed="${a.view === i}">System ${i + 1}</button>`).join('')}<button type="button" data-of="4" aria-pressed="${a.view === 4}">Your own numbers</button></div>
@@ -48,7 +48,7 @@
         cells.slice(at, at + Math.max(0, fa)).forEach(c => put(c, col('--unk'))); cells.slice(0, at).forEach((c, i) => put(c, col('--foe'), true));
         U.$('#p1n', x.tool).innerHTML = `<h3>10 000 random windows of a shift</h3><ul class="key"><li><i class="sq own"></i>ordinary window</li><li><i class="ci unk"></i>false alarm: ${U.num(Math.max(0, fa))}</li><li><i class="di foe"></i>window with an attack: ${at}</li></ul>
           <p>The system notices <b>${U.pct(o.tpr)}</b> of the windows with an attack. It marks an ordinary window by mistake in <b>${U.num(o.fpr * 100, o.fpr < .001 ? 3 : o.fpr < .01 ? 2 : 1)}%</b> of cases.</p>
-          ${a.view === 4 ? U.range({ id: 'p1t', label: 'Attacks noticed', min: .2, max: .999, step: .001, value: a.tpr, fmt: z => U.pct(z, 1) }) + U.range({ id: 'p1l', label: 'False alarms on ordinary windows', min: -5, max: -1.5, step: .05, value: a.lf, fmt: z => U.num(100 * Math.pow(10, z), 3) + '%' })+'<p>That is <b>'+(U.num(d.V * o.fpr + d.A * o.tpr))+'</b> alarms per shift. <b>'+(U.pct(d.A * o.tpr / (d.V * o.fpr + d.A * o.tpr), 1))+'</b> of them are genuine.</p>' : '<p class="hint">The picture shows only part of the shift. Calculate the totals for the task yourself, and use “Your own numbers” to see how they change.</p>'}`;
+          ${a.view === 4 ? U.range({ id: 'p1t', label: 'Attacks noticed', min: .2, max: .999, step: .001, value: a.tpr, fmt: z => U.pct(z, 1) }) + U.range({ id: 'p1l', label: 'False alarms on ordinary windows', min: -5, max: -1.5, step: .05, value: a.lf, fmt: z => U.num(100 * Math.pow(10, z), 3) + '%' })+'<p>That is <b>'+(U.num((d.V - d.A) * o.fpr + d.A * o.tpr))+'</b> alarms per shift. <b>'+(U.pct(d.A * o.tpr / ((d.V - d.A) * o.fpr + d.A * o.tpr), 1))+'</b> of them are genuine.</p>' : '<p class="hint">The picture shows only part of the shift. Calculate the totals for the task yourself, and use “Your own numbers” to see how they change.</p>'}`;
         if (a.view === 4) { const f = (id, k, fmt) => { const e = U.$('#' + id, x.tool); e.oninput = () => { a[k] = +e.value; x.save(); clearTimeout(f.t); f.t = setTimeout(() => { paint(); U.$('#' + id, x.tool)?.focus(); }, 120); U.$('#' + id + '-o', x.tool).textContent = fmt(+e.value); }; }; f('p1t', 'tpr', z => U.pct(z, 1)); f('p1l', 'lf', z => U.num(100 * Math.pow(10, z), 3) + '%'); }
       };
       U.$$('[data-of]', x.tool).forEach(b => b.onclick = () => { a.view = +b.dataset.of; x.save(); U.$$('[data-of]', x.tool).forEach(q => q.setAttribute('aria-pressed', q === b)); paint(); }); paint();
@@ -56,7 +56,7 @@
     form(x) {
       const d = make(x.v), U = UI, a = x.a, o = d.offers[d.ask];
       x.form.innerHTML = U.field({ id: 'p1a', label: `How many false alarms per shift will system ${d.ask + 1} give?`, value: a.f, off: x.done }) + U.field({ id: 'p1b', label: `What is the precision of its alarms, that is, the share of genuine ones, %?`, value: a.p, off: x.done }) +
-        U.list({ id: 'p1c', label: 'Which system should be installed?', options: d.offers.map((q, i) => [i, `System ${i + 1}`]), value: a.pick, off: x.done })+'<p class="hint">Distribute the six tasks in the table of the instrument.</p>';
+        U.list({ id: 'p1c', label: 'Which system should be installed?', options: d.offers.map((q, i) => [i, `System ${i + 1}`]), value: a.pick, off: x.done })+'<p class="hint">Calculate the precision from unrounded numbers of alarms and round only the answer. Assign the six tasks in the table of the instrument.</p>';
       x.form.oninput = () => { a.f = U.val(x.form, 'p1a'); a.p = U.val(x.form, 'p1b'); a.pick = U.radio(x.form, 'p1c') ?? ''; x.save(); };
     },
     review(x) {

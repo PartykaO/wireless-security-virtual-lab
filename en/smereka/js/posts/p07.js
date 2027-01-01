@@ -39,7 +39,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = U.list({ id: 'p7d', many: true, label: 'Choose two measures. The budget of false alarms must not be increased', options: DEF, value: a.def, off: x.done });
+      x.form.innerHTML = U.list({ id: 'p7d', many: true, label: 'Choose two measures. The budget of false alarms must not be increased', options: x.done ? DEF : DEF.map(q => q.slice(0, 2)), value: a.def, off: x.done });
       U.$$('input', x.form).forEach(e => e.onchange = () => { let d = U.many(x.form, 'p7d'); if (d.length > 2) { e.checked = false; d = U.many(x.form, 'p7d'); U.say('Only two measures can be chosen.', 'bad'); } a.def = d; x.save(); });
     },
     review(x) {

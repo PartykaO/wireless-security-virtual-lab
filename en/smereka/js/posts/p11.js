@@ -55,7 +55,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = U.field({ id: 'p11f', label: 'Which F1 will you state to the customer?', value: a.f1, off: x.done }) + U.list({ id: 'p11h', label: 'Which aircraft will this station not hear at all?', options: HIDE, value: a.hide, off: x.done })+'<p class="hint">The threshold for the alarm will be taken from the instrument.</p>';
+      x.form.innerHTML = U.field({ id: 'p11f', label: 'Which F1 will you state to the customer?', value: a.f1, off: x.done }) + U.list({ id: 'p11h', label: 'Which aircraft will this station not hear at all?', options: HIDE, value: a.hide, off: x.done })+'<p class="hint">F1 is calculated before precision and recall are rounded. In your report, state how the data were split next to the F1. The alarm threshold will be taken from the instrument.</p>';
       x.form.oninput = () => { a.f1 = U.val(x.form, 'p11f'); a.hide = U.radio(x.form, 'p11h') ?? ''; x.save(); };
     },
     review(x) {

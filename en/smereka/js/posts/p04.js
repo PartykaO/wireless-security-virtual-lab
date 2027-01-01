@@ -40,7 +40,7 @@
         { t: 'The new attack is named', ok: a.type === d.u, w: 4, right: TYPES.find(t => t[0] === d.u)[1] },
         { t: 'On duty from now on', ok: a.plan === 'both', w: 3, right: `Both: the weakest spot of the pair is ${U.pct(Math.min(...Object.values(s.both.rec)))}, of the classifier ${U.pct(Math.min(...Object.values(s.cls.rec)))}, of the autoencoder ${U.pct(Math.min(...Object.values(s.ae.rec)))}` }];
     },
-    brief: () => `<p>The classifier was trained on two attacks: an evil twin and a beacon flood. At night the staff complained about the connection, but the classifier was silent: it had never seen such an attack.</p><p>Train the autoencoder. This neural network compresses the features of a window to a few numbers and reconstructs them. It has seen only normal traffic, so the reconstruction error is larger on an unusual window. Find such windows in the night recording and find out what happened.</p>`,
+    brief: () => `<p>The classifier was trained on two attacks: an evil twin and a beacon flood. At night the staff complained about the connection, but the classifier was silent: it had never seen such an attack.</p><p>Train the autoencoder. This neural network compresses the features of a window to a few numbers and reconstructs them. It has seen only normal traffic, so an unusual window may have a higher reconstruction error. The error does not name the cause: inspect the frames first. Find such windows in the night recording and find out what happened.</p>`,
     tool(x) {
       const U = UI, a = x.a, v = x.v, d = make(v);
       x.tool.innerHTML = `${U.seg({ id: 'p4m', label: 'How many numbers to compress the 11 features to', options: NECK.map(m => [m, m]), value: a.m, off: x.done })}

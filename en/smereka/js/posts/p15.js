@@ -48,7 +48,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = '<p>The network now selected in the instrument will be taken for grading.</p>'+U.field({ id: 'p15r', label: 'Receptive field of this network, cells', value: a.rf, off: x.done })+U.field({ id: 'p15m', label: `To see all 84 MHz, the receiver takes 84 million samples per second of ${make(x.v).bytes} bytes each. How many MB⁠/⁠s is this?`, value: a.mb, off: x.done })+U.list({ id: 'p15w', label: 'Why are six features not enough?', options: WHY, value: a.why, off: x.done })+U.list({ id: 'p15e', label: 'What should the station send to the center?', options: SEND, value: a.send, off: x.done });
+      x.form.innerHTML = '<p>The network now selected in the instrument will be taken for grading.</p>'+U.field({ id: 'p15r', label: 'Receptive field of this network, cells', value: a.rf, off: x.done })+U.field({ id: 'p15m', label: `To see all 84 MHz, the receiver takes 84 million complex samples per second. One sample, that is, an I and Q pair, takes ${make(x.v).bytes} bytes. How many MB⁠/⁠s is this?`, value: a.mb, off: x.done })+U.list({ id: 'p15w', label: 'Why are six features not enough?', options: WHY, value: a.why, off: x.done })+U.list({ id: 'p15e', label: 'What should the station send to the center?', options: SEND, value: a.send, off: x.done });
       x.form.oninput = () => { a.rf = U.val(x.form, 'p15r'); a.mb = U.val(x.form, 'p15m'); a.why = U.radio(x.form, 'p15w') ?? ''; a.send = U.radio(x.form, 'p15e') ?? ''; x.save(); };
     },
     review(x) {

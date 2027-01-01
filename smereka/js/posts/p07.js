@@ -39,7 +39,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = U.list({ id: 'p7d', many: true, label: 'Виберіть два заходи. Бюджет хибних тривог збільшувати не можна', options: DEF, value: a.def, off: x.done });
+      x.form.innerHTML = U.list({ id: 'p7d', many: true, label: 'Виберіть два заходи. Бюджет хибних тривог збільшувати не можна', options: x.done ? DEF : DEF.map(q => q.slice(0, 2)), value: a.def, off: x.done });
       U.$$('input', x.form).forEach(e => e.onchange = () => { let d = U.many(x.form, 'p7d'); if (d.length > 2) { e.checked = false; d = U.many(x.form, 'p7d'); U.say('Можна вибрати лише два заходи.', 'bad'); } a.def = d; x.save(); });
     },
     review(x) {

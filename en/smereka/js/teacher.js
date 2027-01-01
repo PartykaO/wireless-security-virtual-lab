@@ -33,7 +33,7 @@ const Teacher = (() => {
     }
     if (d.type === 'AIWS_shift') {
       const z = ShiftModel.decode(ShiftModel.encode(v, d.cfg ?? {}, d.log ?? [])); if (!z || z.log.length !== ShiftModel.TURNS) throw Error('the shift is not completed or the file was changed');
-      const R = ShiftModel.run(v, d.cfg, z.log), A = Shift.right(R), miss = Shift.ASK.filter(q => d.answers?.[q.k] !== A[q.k]);
+      const R = ShiftModel.run(v, d.cfg, z.log), miss = Shift.ASK.filter(q => !Shift.fits(R, q.k, d.answers?.[q.k], d.version ?? 1));
       return { v, text, tries, task: 'Night shift', key: 'shift', lab: 0, was: d.score, now: R.score, max: 100, bad: [...Shift.lines(R).filter(q => q[0] < q[1]).map(q => `${q[2]}: ${q[0]} of ${q[1]}`), ...miss.map(q => 'Questions: '+q.t)] };
     }
     throw Error('this is not a file of the range');

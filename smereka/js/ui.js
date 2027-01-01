@@ -77,7 +77,7 @@ const UI = (() => {
   function frames(row, n = 12) {
     const C = Core, f = C.framesAgain(row), ids = { deauth: [12, 10], auth: [11, 0, 2] };
     let sel = f; if (f.length > n) { const rare = f.filter(x => x.st !== 8), k = Math.min(n - 3, rare.length); const keep = new Set([...rare.slice(0, k), ...f.filter(x => x.st === 8).slice(0, n - k)]); sel = f.filter(x => keep.has(x)); }
-    return `<div class="scroll"><table class="fr"><thead><tr><th>Час, с</th><th>Тип кадру</th><th>Номер</th><th>Рівень, дБм</th><th>Код</th><th>Кому</th></tr></thead><tbody>${sel.map(x => `<tr><td>${num(x.t, 3)}</td><td>${C.SUBNAME[x.st]}</td><td>${x.seq}</td><td>${Number.isNaN(x.rssi) ? 'немає' : num(x.rssi, 1)}</td><td>${x.reason ?? ''}</td><td>${x.dst === 'ff' ? 'усім' : x.dst === 'ap' ? 'точці' : 'клієнт ' + x.dst.slice(1)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Показано ${sel.length} з ${f.length} ${plural(f.length, 'кадру', 'кадрів', 'кадрів')} цього вікна.</p>`;
+    return `<div class="scroll"><table class="fr"><thead><tr><th>Час, с</th><th>Тип кадру</th><th>Номер</th><th>Рівень, дБм</th><th>Код</th><th>Кому</th></tr></thead><tbody>${sel.map(x => `<tr><td>${num(x.t, 3)}</td><td>${C.SUBNAME[x.st]}</td><td>${x.seq}</td><td>${Number.isNaN(x.rssi) ? 'немає' : num(x.rssi, 1)}</td><td>${x.reason ?? ''}</td><td>${x.dst === 'ff' ? 'усім' : x.dst === 'ap' ? 'точці' : 'клієнт ' + x.dst.slice(1)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Показано ${sel.length} з ${f.length} ${plural(f.length, 'кадру', 'кадрів', 'кадрів')} цього вікна${sel.length < f.length ? ': спершу ті, що не є маяками, решту місць займають маяки' : ''}.</p>`;
   }
 
   /* ---------- Feedback ---------- */
