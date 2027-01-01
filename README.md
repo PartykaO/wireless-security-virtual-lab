@@ -10,7 +10,7 @@
 | Tactical: вправа «Польовий шпиталь», сім рішень | `tactical` | [https://partykao.github.io/cyber-range/tactical/](https://partykao.github.io/cyber-range/tactical/) |
 | «Явір»: чергова зміна на вузлі зв’язку, 12 ходів, 4 ролі | `tbzz` | [https://partykao.github.io/cyber-range/tbzz/range.html](https://partykao.github.io/cyber-range/tbzz/range.html) |
 
-Головна сторінка `index.html` веде до всіх курсів і містить [декларацію про використання ШІ](https://partykao.github.io/cyber-range/#ai), подробиці – у файлі [AI.md](AI.md). Адреса `ranges/` переводить на неї.
+Головна сторінка `index.html` веде до всіх курсів і містить відомості про [авторство та використання ШІ](https://partykao.github.io/cyber-range/#ai), подробиці – у файлі [AI.md](AI.md). Адреса `ranges/` переводить на неї.
 
 Курси не залежать один від одного. Спільне лежить у теці `shared`: шрифти, `lang.js` (перемикач мов, підпис авторки, посилання «Усі курси»), `path.css` (смуга над вправами) і `waterfall.js` (малюнок спектра на головній). Англійську версію всіх трьох курсів складає програма в теку `en`. `tools` робить знімки й PDF для інструкцій, `server` потрібен лише для командних змін на власному сервері.
 
