@@ -6,7 +6,7 @@ if(window.top!==window)return;
 const src=document.currentScript.src,home=new URL('../',src).href,en=/\/en\/$/.test(home),uk=en?new URL('../',home).href:home,KEY='tbzz.lang';
 const other=()=>{const[a,b]=location.href.split(/(?=[?#])/,2),p=a.slice(home.length);return(en?uk:uk+'en/')+p+location.href.slice(a.length)};
 let want=null;try{want=localStorage.getItem(KEY)}catch{}
-if(!en&&want==='en'&&location.href.startsWith(home))return location.replace(other());
+if(!en&&want==='en'&&location.href.startsWith(home)&&!document.referrer.startsWith(uk))return location.replace(other());
 const go=e=>{try{localStorage.setItem(KEY,en?'uk':'en')}catch{}e.currentTarget.href=other()};
 const css='.tlang{display:inline-flex;align-items:center;gap:2px;font:600 17px/1 Sofia,"Arial Narrow",sans-serif;white-space:nowrap}.tlang a,.tlang b{display:grid;place-items:center;min-width:34px;min-height:44px;padding:0 5px;color:inherit;text-decoration:none;font-weight:600;border-radius:4px}.tlang b{opacity:1;box-shadow:inset 0 -3px #ffd60a}.tlang a{opacity:.82}.tlang a:hover{opacity:1;background:#ffffff1f}.tlang a:focus-visible{outline:3px solid #ffd60a;outline-offset:1px;opacity:1}'
  +'header:not(.bar):not(.top):not(#bar)>.tlang{position:absolute;top:10px;right:max(14px,calc((100vw - 1200px)/2));color:#fff}header.tl{position:relative}.ws-top-inner>.tlang{margin-left:auto;color:#fff}header nav>.tlang{margin-left:auto}@media(max-width:700px){.tlang b{display:none}.tlang a{min-width:40px}}@media print{.tlang{display:none}}'
@@ -35,18 +35,26 @@ function place(f){
 }
 /* підпис авторки: на сторінках без підвалу створюємо його, наявний доповнюємо іменем і правами */
 function foot(){
+ // The desktop and the instrument have fixed panels. Put credits in Help.
+ const app=/\/(?:stand|desktop)\.html$/.test(location.pathname);
  const i=en?0:1,
   NAME=['© Olha Partyka, 2026–2027','© Ольга Партика, 2026–2027'][i],
   DEPT=['Department of Information Protection, Lviv Polytechnic National University','Кафедра захисту інформації, Львівська політехніка'][i],
   RIGHTS=['Free to use in teaching with a link to the site; other uses by the author’s permission. Device photos and fonts belong to their authors.','У навчанні — вільно з посиланням на сайт; інше використання — за згодою авторки. Фото приладів і шрифти належать їхнім авторам.'][i];
  const mk=(t,c)=>{const s=document.createElement('span');if(c)s.className=c;s.textContent=t;return s};
+ if(app&&window.tbzzCredits)return;
  let f=document.querySelector('footer');
- if(!f){f=document.createElement('footer');f.className='tft';const w=document.createElement('div');w.className='wrap';w.append(mk(NAME,'tft-a'),mk(DEPT),mk(RIGHTS,'tft-r'));f.append(w);place(f);return}
+ if(!f){f=document.createElement('footer');f.className='tft';const w=document.createElement('div');w.className='wrap';w.append(mk(NAME,'tft-a'),mk(DEPT),mk(RIGHTS,'tft-r'));f.append(w);if(app){window.tbzzCredits=f;return}place(f);return}
  const box=f.querySelector('.wrap')||f,txt=f.textContent||'';
  if(!/Партика|Partyka/.test(txt))box.insertBefore(mk(NAME+' · ','tft-a'),box.firstChild);
  if(!/посиланням на сайт|link to the site/.test(txt))box.append(mk(RIGHTS,'tft-r'));
 }
-const run=()=>{foot();if(put())return;const o=new MutationObserver(()=>{if(put())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true})};
+const run=()=>{
+ foot();
+ const apply=()=>{if(put())o.disconnect()};
+ const o=new MutationObserver(apply);
+ o.observe(document.body,{childList:true,subtree:true});apply();
+};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',run):run();
 /* деякі сторінки-застосунки перебудовують body після старту — повторюємо підпис після повного завантаження */
 addEventListener('load',()=>setTimeout(foot,400));

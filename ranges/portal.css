@@ -134,3 +134,15 @@ dt a:hover{text-decoration-color:currentColor}
 .statement .authorship strong{font-weight:650}
 .statement .authorship+.purpose{margin-top:16px}
 @media print{.statement .authorship{font-size:12pt;margin-top:8pt;padding:6pt 9pt;break-inside:avoid}.statement .authorship+.purpose{margin-top:8pt}}
+
+@media(max-width:535px){.menu a{text-align:center;line-height:1.35}.menu{align-items:stretch}.menu a{display:flex;align-items:center;justify-content:center}.menu a:first-child{flex:none}}
+
+.course{border-top:1px solid var(--line);padding:28px 0 36px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.course .subject{color:var(--link);margin-bottom:7px}
+.course h2{font:700 clamp(24px,3.3vw,32px)/1.15 Sofia,sans-serif;margin:0}
+.course h2 a{color:var(--ink);text-decoration:none}
+.course nav{display:flex;flex-wrap:wrap;min-height:0;width:auto;gap:6px 20px;padding:0;font-weight:600;font-size:16px}
+.course nav a,.course nav a:visited{color:var(--link);min-height:40px;display:flex;align-items:center}
+.course a:hover,.course a:focus-visible{text-decoration:underline;text-underline-offset:4px;color:#083f66}
+@media(max-width:535px){.course nav{font-size:14px;gap:0 14px}}
+@media print{.course{display:none}}

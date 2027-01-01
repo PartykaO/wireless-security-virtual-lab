@@ -69,13 +69,16 @@ K.fontT=(px,w=500)=>w+' '+px+'px Golos, system-ui, sans-serif';
 
 K.Screen=class{
  constructor(canvas,draw){this.el=canvas;this.ctx=canvas.getContext('2d');this.draw=draw;this.w=this.h=0;this.fps=0;this.last=0;this.dirty=true;this.frame=0;
-  const fit=()=>{const r=canvas.parentElement.getBoundingClientRect(),d=Math.min(2.5,window.devicePixelRatio||1),w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));if(w===this.w&&h===this.h&&d===this.d)return;this.w=w;this.h=h;this.d=d;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);canvas.style.width=w+'px';canvas.style.height=h+'px';this.dirty=true;if(this.live)this.tick(performance.now(),true)};
+  const fit=()=>{
+   const r=canvas.parentElement?.getBoundingClientRect();
+   if(!r||r.width<1||r.height<1){this.w=this.h=0;return}
+   const d=Math.min(2.5,window.devicePixelRatio||1),w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));if(w===this.w&&h===this.h&&d===this.d)return;this.w=w;this.h=h;this.d=d;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);canvas.style.width=w+'px';canvas.style.height=h+'px';this.dirty=true;if(this.live)this.tick(performance.now(),true)};
   this.ro=new ResizeObserver(fit);this.ro.observe(canvas.parentElement);fit();
   const loop=t=>{if(this.dead)return;this.live=true;requestAnimationFrame(loop);if(document.hidden)return;if(this.fps&&t-this.last>=1000/this.fps-2){this.frame++;this.dirty=true}if(this.dirty)this.tick(t)};
   requestAnimationFrame(loop);if(document.fonts)document.fonts.ready.then(()=>{this.dirty=true})}
  play(f){this.fps=f;this.dirty=true}
  redraw(){this.dirty=true}
- tick(t,now){this.last=t;this.dirty=false;const c=this.ctx;c.setTransform(this.d,0,0,this.d,0,0);c.clearRect(0,0,this.w,this.h);if(this.draw)this.draw(c,this.w,this.h,t)}
+ tick(t,now){if(this.dead||!this.w||!this.h)return;this.last=t;this.dirty=false;const c=this.ctx;c.setTransform(this.d,0,0,this.d,0,0);c.clearRect(0,0,this.w,this.h);if(this.draw)this.draw(c,this.w,this.h,t)}
  stop(){this.dead=true;this.ro.disconnect()}
 };
 

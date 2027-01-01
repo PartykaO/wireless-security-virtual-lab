@@ -17,3 +17,8 @@ footer .ai-note a{font-size:14px;font-weight:600;text-decoration:underline;text-
 
 footer .authorship{color:var(--ink,inherit);font:600 17px/1.4 Golos,system-ui,sans-serif;margin:0 0 18px}
 footer.range-foot .authorship{color:#fff}
+
+.range-path>div{justify-content:flex-start;column-gap:clamp(10px,3vw,30px)}
+.range-path a:last-child{margin-left:auto}
+@media(max-width:540px){.range-path>div{padding-inline:10px;column-gap:9px;justify-content:space-between}.range-path a,.range-path a:visited{font-size:12px;text-align:center;line-height:1.3;justify-content:center}.range-path a:last-child{margin-left:0}.range-path a:nth-child(2){white-space:nowrap}.range-path a:last-child::after{display:none}}
+@media(max-width:385px){.range-path a:first-child::before{display:none}}
