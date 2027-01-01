@@ -113,7 +113,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_error(404)
             if u.path == "/":
                 self.send_response(302)
-                self.send_header("Location", "/labs.html")
+                self.send_header("Location", "/index.html")
                 self.send_header("Content-Length", "0")
                 return self.end_headers()
             return super().do_GET()
@@ -201,7 +201,7 @@ def main():
     p.add_argument("--port", type=int, default=8080)
     p.add_argument("--site", default=os.path.join(HERE, "site"))
     a = p.parse_args()
-    if not os.path.isfile(os.path.join(a.site, "labs.html")):
+    if not os.path.isfile(os.path.join(a.site, "tbzz", "labs.html")):
         raise SystemExit("Не знайдено папку сайту: " + a.site)
     s = Server((a.host, a.port), lambda *x: Handler(*x, directory=a.site))
     print(f"Лабораторія працює: http://{'localhost' if a.host == '127.0.0.1' else a.host}:{a.port}/  Зупинити: Ctrl+C", flush=True)

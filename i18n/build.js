@@ -6,19 +6,19 @@ for(const f of C.files()){
  const a=path.join(C.root,f),b=path.join(EN,f);seen.add(f);fs.mkdirSync(path.dirname(b),{recursive:true});
  if(!/\.(html|js|css|py|csv|json|txt)$/.test(f)){if(C.SHOTS.test(f)&&fs.existsSync(b))continue;fs.copyFileSync(a,b);continue}
  let s=fs.readFileSync(a,'utf8');if(C.SAME.test(f)){fs.writeFileSync(b,s);continue}
- const tr=k=>{const v=D.get(f,k);if(v===undefined)miss.push([f,k]);return v},o={warn:(x,y)=>warn.push([f,x,y]),skip:C.skip(f),module:/^ai-range\/js\//.test(f)&&/^\s*(import|export)\b/m.test(s)};
+ const tr=k=>{const v=D.get(f,k);if(v===undefined)miss.push([f,k]);return v},o={warn:(x,y)=>warn.push([f,x,y]),skip:C.skip(f),module:/^smereka\/js\//.test(f)&&/^\s*(import|export)\b/m.test(s)};
  if(/\.html$/.test(f))s=S.html(s,tr,o).replace(/(<html[^>]*lang=")uk"/,'$1en"');else if(/\.js$/.test(f))s=S.js(s,tr,o);else if(/\.css$/.test(f))s=S.css(s,tr);else s=C.lines(s,tr);
  if(/\.(js|html)$/.test(f))s=C.all(s);
  for(const[x,y,z=1]of C.FIX[f]||[]){const a=s.split(x);if(a.length-1!==z)throw Error(f+': правка трапляється '+(a.length-1)+' разів: '+x);s=a.join(y)}
- /* розміри англійських знімків */ if(f==='stand/how-data.js'){const z=path.join(__dirname,'how-size.json');if(fs.existsSync(z))s=s.replace(/(\/\*size\*\/size:)[^]*?(\/\*size\*\/)/,(_,x,y)=>x+fs.readFileSync(z,'utf8')+y)}
- if(f==='ai-range/js/guide-size.js'){const z=path.join(__dirname,'range-size.json');if(fs.existsSync(z))s=s.replace(/(GSIZE = )(\{[^}]*\})/,(_,x,y)=>x+JSON.stringify({...JSON.parse(y),...JSON.parse(fs.readFileSync(z,'utf8'))}))}
- if(f==='lab-guides.js'){const z=path.join(__dirname,'shot-size.json');if(fs.existsSync(z))s=s.replace(/(window\.TBZZ_SHOTS=)(\{[^}]*\})/,(_,x,y)=>x+JSON.stringify({...JSON.parse(y),...JSON.parse(fs.readFileSync(z,'utf8'))}))}
+ /* розміри англійських знімків */ if(f==='tbzz/stand/how-data.js'){const z=path.join(__dirname,'how-size.json');if(fs.existsSync(z))s=s.replace(/(\/\*size\*\/size:)[^]*?(\/\*size\*\/)/,(_,x,y)=>x+fs.readFileSync(z,'utf8')+y)}
+ if(f==='smereka/js/guide-size.js'){const z=path.join(__dirname,'range-size.json');if(fs.existsSync(z))s=s.replace(/(GSIZE = )(\{[^}]*\})/,(_,x,y)=>x+JSON.stringify({...JSON.parse(y),...JSON.parse(fs.readFileSync(z,'utf8'))}))}
+ if(f==='tbzz/lab-guides.js'){const z=path.join(__dirname,'shot-size.json');if(fs.existsSync(z))s=s.replace(/(window\.TBZZ_SHOTS=)(\{[^}]*\})/,(_,x,y)=>x+JSON.stringify({...JSON.parse(y),...JSON.parse(fs.readFileSync(z,'utf8'))}))}
  if(/\.js$/.test(f))try{require('./node_modules/acorn').parse(s,{ecmaVersion:'latest',sourceType:o.module?'module':'script'})}catch(e){throw Error(f+': '+e.message+' '+s.slice(e.pos-60,e.pos+40))}
  /* кирилиця, якої не мало лишитися */
  const t=s.replace(/\/(?:[^\/\\\n\[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[gimsuy]*/g,r=>S.CYR.test(r)?'':r);if(S.CYR.test(t))left.push([f,(t.match(/[\u0400-\u04FF][^'"`<>\n]{0,40}/g)||[]).slice(0,3).join(' ¦ ')]);
  fs.writeFileSync(b,s);n++}
 /* позначки версій у файлах «Смереки»: перші вісім знаків SHA-256 */
-for(const d of[C.root,EN]){const p=path.join(d,'ai-range/index.html'),a=fs.readFileSync(p,'utf8'),b=a.replace(/"((?:js|css)\/[\w\/.-]+)\?h=[0-9a-f]+"/g,(_,f)=>'"'+f+'?h='+require('crypto').createHash('sha256').update(fs.readFileSync(path.join(d,'ai-range',f))).digest('hex').slice(0,8)+'"');if(a!==b)fs.writeFileSync(p,b)}
+for(const d of[C.root,EN]){const p=path.join(d,'smereka/index.html'),a=fs.readFileSync(p,'utf8'),b=a.replace(/"((?:js|css)\/[\w\/.-]+)\?h=[0-9a-f]+"/g,(_,f)=>'"'+f+'?h='+require('crypto').createHash('sha256').update(fs.readFileSync(path.join(d,'smereka',f))).digest('hex').slice(0,8)+'"');if(a!==b)fs.writeFileSync(p,b)}
 /* зайві файли попередніх складань */
 const rm=(d='')=>{for(const e of fs.readdirSync(path.join(EN,d),{withFileTypes:true})){const f=d?d+'/'+e.name:e.name;if(e.isDirectory()){rm(f);if(!fs.readdirSync(path.join(EN,f)).length)fs.rmdirSync(path.join(EN,f))}else if(!seen.has(f)){fs.unlinkSync(path.join(EN,f));console.log('вилучено',f)}}};rm();
 const by={};for(const[f]of miss)by[f]=(by[f]||0)+1;

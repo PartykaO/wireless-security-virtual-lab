@@ -1,21 +1,36 @@
-# Технології бездротового зв’язку та їх захист · Віртуальна лабораторія
-Ольга Партика · Національний університет «Львівська політехніка» · версія 4.2, 01.01.2027
+# Полігони з бездротової безпеки
+Ольга Партика · Національний університет «Львівська політехніка» · 01.01.2027
 
-[Лабораторія](https://partykao.github.io/wireless-security-virtual-lab/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/wireless-security-virtual-lab/guide.html) · [Завдання до лекцій](https://partykao.github.io/wireless-security-virtual-lab/tasks.html) · [Редактор звітів](https://partykao.github.io/wireless-security-virtual-lab/report-studio.html) · [Кіберполігон «Смерека»](https://partykao.github.io/wireless-security-virtual-lab/ai-range/) · [SMEREKA Tactical Range](https://partykao.github.io/wireless-security-virtual-lab/tactical/) · [English version](https://partykao.github.io/wireless-security-virtual-lab/en/labs.html)
+**Сайт:** [https://partykao.github.io/cyber-range/](https://partykao.github.io/cyber-range/) · [English](https://partykao.github.io/cyber-range/en/)
+
+| Курс | Тека | Адреса |
+|---|---|---|
+| ТБЗЗ: технології бездротового зв’язку та їх захист, десять лабораторних | `tbzz` | [https://partykao.github.io/cyber-range/tbzz/labs.html](https://partykao.github.io/cyber-range/tbzz/labs.html) |
+| «Смерека»: штучний інтелект у безпеці бездротових мереж, 17 модулів і нічна зміна | `smereka` | [https://partykao.github.io/cyber-range/smereka/](https://partykao.github.io/cyber-range/smereka/) |
+| Tactical: вправа «Польовий шпиталь», сім рішень | `tactical` | [https://partykao.github.io/cyber-range/tactical/](https://partykao.github.io/cyber-range/tactical/) |
+
+Курси не залежать один від одного. Спільне лежить у теці `shared`: шрифти й `lang.js`, який додає перемикач мов, підпис авторки та посилання «Усі курси». Англійську версію всіх трьох курсів складає програма в теку `en`. `tools` робить знімки й PDF для інструкцій, `server` потрібен лише для командних змін на власному сервері.
+
+Попередня адреса: [https://partykao.github.io/wireless-security-virtual-lab/](https://partykao.github.io/wireless-security-virtual-lab/). Історію змін перенесено звідти.
+
+# ТБЗЗ: лабораторні роботи
+Версія 4.2. Шляхи в цьому розділі подано від теки `tbzz`.
+
+[Лабораторія](https://partykao.github.io/cyber-range/tbzz/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/cyber-range/tbzz/guide.html) · [Завдання до лекцій](https://partykao.github.io/cyber-range/tbzz/tasks.html) · [Редактор звітів](https://partykao.github.io/cyber-range/tbzz/report-studio.html)
 
 ## Як виконати роботу
 1. На головній сторінці вкажіть варіант від 1 до 99, який дав викладач. Він однаковий для всіх десяти робіт.
 2. Відкрийте роботу. Запишіть прогноз, виміряйте приладом, порахуйте, доберіть захист і напишіть висновок. На роботу заплановано 30 хвилин.
 3. Завантажте один файл протоколу `TBZZ-LRn-Vv.txt` і подайте його у ВНС.
 
-Покрокові інструкції зі знімками є на сторінці кожної роботи (`guide.html?lab=N#how`) і одним файлом: [illustrated-guide.pdf](https://partykao.github.io/wireless-security-virtual-lab/illustrated-guide.pdf).
+Покрокові інструкції зі знімками є на сторінці кожної роботи (`guide.html?lab=N#how`) і одним файлом: [illustrated-guide.pdf](https://partykao.github.io/cyber-range/tbzz/illustrated-guide.pdf).
 
 Після першого відкриття головної сторінки всі десять робіт і теорія працюють без інтернету. Щоб продовжити на іншому комп’ютері, збережіть роботу одним файлом у розділі «Прогрес».
 
 ## Дві мови
 Українська версія лежить у корені, англійська – у теці `en`. Перемикач «UA / EN» є в шапці кожної сторінки, браузер запам’ятовує вибір. Варіант, відповіді й журнали спільні: роботу можна почати однією мовою і закінчити іншою. Протоколи TXT і файли JSON обох версій панель викладача читає однаково.
 
-Вправа «Польовий шпиталь» живе окремо, у теці `tactical`: сторінка, сценарій і значок, обидві мови в одному файлі `tactical.js`. Стара адреса `ai-range/tactical.html` переводить туди.
+Обидві мови вправи «Польовий шпиталь» – в одному файлі `tactical/tactical.js`, збирач копіює його без змін.
 
 Теку `en` складає програма з українських файлів і словника `i18n/en.json`, тому вручну її не правлять:
 1. змініть українську сторінку;
@@ -23,7 +38,7 @@
 3. `node dump.js партія файл…` випише їх, `node set.js` додасть переклад до словника;
 4. знову `node build.js -s`, потім `node test.js`: протокол, створений однією мовою, має читатися іншою без втрат.
 
-Знімки англійського стенда створює `python3 stand/tools/shots.py start,end,1,2,3,4,5,6,7,8,9,10 dm en`, PDF – `python3 stand/tools/pdf.py en`. Збирач не чіпає вже створених англійських знімків. Знімки окремих тренажерів для розширених робіт перезнімає `python3 stand/tools/trainers.py - en`, знімки «Смереки» – `python3 stand/tools/smereka.py - en`; для українських замість `en` пишуть `uk`. Після цього потрібен `node i18n/build.js -s`.
+Знімки англійського стенда створює `python3 tools/shots.py start,end,1,2,3,4,5,6,7,8,9,10 dm en`, PDF – `python3 tools/pdf.py en`. Збирач не чіпає вже створених англійських знімків. Знімки окремих тренажерів для розширених робіт перезнімає `python3 tools/trainers.py - en`, знімки «Смереки» – `python3 tools/smereka.py - en`; для українських замість `en` пишуть `uk`. Після цього потрібен `node i18n/build.js -s`.
 
 ## Стенд (stand.html?lab=1…10&v=1…99)
 Одне робоче місце на всі роботи: завдання, керований прилад і журнал вимірів. Кожен пункт перевіряється окремо, відсоток виконання видно одразу. Панель викладача перераховує протокол тим самим кодом.
@@ -47,9 +62,9 @@
 - `stand/labNN.js` – одна робота: `make(v)` створює дані варіанта, `check(v,s)` перевіряє пункти, `solve(v)` дає зразкове розв’язання, `steps` містить тексти п’яти етапів, `mount` малює прилад.
 - `stand/kit.js` – математика й малювання, `stand/rig.js` – корпус приладу, `stand/shell.js` – етапи, підказки, журнал і протокол, `stand/core.js` – перевірка й читання протоколу, `stand/catalog.js` – перелік робіт.
 - `stand/home.*`, `stand/guide.*`, `stand/teacher.*` – головна сторінка, теорія й панель викладача. `stand/skin.css` – спільний вигляд окремих тренажерів.
-- `stand/how-data.js` – тексти покрокових інструкцій. Якщо змінився вигляд приладу, знімки до них і PDF створюють заново: `python3 stand/tools/shots.py`, потім `python3 stand/tools/pdf.py`.
+- `stand/how-data.js` – тексти покрокових інструкцій. Якщо змінився вигляд приладу, знімки до них і PDF створюють заново: `python3 tools/shots.py`, потім `python3 tools/pdf.py`.
 - `sw.js` зберігає сторінки для роботи без інтернету. Спершу він завжди звертається до мережі, тому оновлення видно одразу.
-- Після кожної зміни в роботах запускайте `node stand/test.js`: зразкові розв’язання 99 варіантів мають проходити, а зіпсовані відповіді й робота з сусіднього варіанта – ні.
+- Після кожної зміни в роботах запускайте `node tbzz/stand/test.js`: зразкові розв’язання 99 варіантів мають проходити, а зіпсовані відповіді й робота з сусіднього варіанта – ні.
 
 ## Панель викладача (teacher.html)
 Приймає протоколи TXT, архів ZIP, який ВНС створює кнопкою «Завантажити всі роботи», папку або текст, вставлений у поле відповіді ВНС. Показує виконані пункти, час, підказки й висновок кожного студента, зведення групи за десятьма роботами, найскладніші пункти та схожі роботи. Таблиці зберігаються у CSV. Файли JSON розширених робіт перевіряються, як і раніше. Файли не залишають браузера.

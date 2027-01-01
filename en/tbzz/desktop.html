@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><script src="../shared/lang.js?v=2"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101e31">
+<title>Virtual computer · TBZZ</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#f0f5ff;--muted:#b0bfd5;--cyan:#70eedb;--line:#34455e;--bg:#111d30;--panel:#18253a;--tray:87px;--bar:46px;color-scheme:dark;font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink)}
+body{margin:0;overflow:hidden;height:100vh;height:100dvh;background:#102444;display:flex;flex-direction:column}
+[hidden]{display:none!important}button,input,select,textarea{font:inherit;color:inherit}
+button,.return,.brand{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button{background:#20324a;border:1px solid #415570;padding:8px 13px;font-weight:600;border-radius:9px}
+button:hover{background:#314969}button:disabled{opacity:.55;cursor:default}
+button.primary{color:#062826;background:var(--cyan);border-color:transparent;font-weight:720}
+button.primary:hover{background:#a4fff3}
+button.iconbtn,.quiet{background:transparent;border-color:transparent;padding:6px 9px;border-radius:7px}
+button.iconbtn:hover,.quiet:hover{background:#abc9fe21}
+input,textarea,select{border:1px solid #445775;background:#0d1727;padding:9px 11px;max-width:100%;border-radius:8px}
+textarea{resize:vertical}::placeholder{color:#97a9c1;opacity:1}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+a{color:#95ecf2;text-underline-offset:3px}h1,h2,h3,p{margin:0}h2{font-size:19px;letter-spacing:-.02em}h3{font-size:15px}
+p{color:#c4d0e0;line-height:1.6}small,.muted{color:var(--muted);font-size:13px}
+svg{display:block}i{display:inline-flex;font-style:normal;align-items:center;justify-content:center}i svg{height:19px;width:19px;flex:none}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.gap{flex:1}
+#wall{position:fixed;inset:0;background:#142536 url(./wallpaper.webp) 72% 60%/cover;pointer-events:none;overflow:hidden}
+#bar{height:var(--bar);flex:none;display:flex;align-items:center;gap:7px;padding:0 14px;background:#081324da;backdrop-filter:blur(24px);border-bottom:1px solid #afcce327;z-index:5;font-size:13px}
+#bar button,#bar a{background:transparent;border:none;padding:5px 9px;border-radius:7px;color:#f6faff;text-decoration:none;white-space:nowrap}
+#bar button:hover,#bar a:hover,#bar button[aria-expanded=true]{background:#c1dcff21}
+#bar .brand{font-size:15px;font-weight:750;letter-spacing:.06em;gap:7px;padding:3px 7px 3px 2px}
+.brand>svg{width:29px;height:29px}
+#active{font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b3c4dc}
+#bar #variant{color:#d4e0fc;border:1px solid #415572;font-weight:600;padding:4px 9px}
+.offline,#clock{display:flex;align-items:center;gap:7px;font-weight:540;font-variant-numeric:tabular-nums;padding-inline:8px}
+.offline{color:#b1dfec}.light{display:inline-flex;width:7px;height:7px;background:var(--cyan);border-radius:100%;box-shadow:0 0 9px #66eacd80}
+#stage{flex:1;min-height:0;isolation:isolate;position:relative}
+#shortcuts{position:absolute;top:15px;left:14px;bottom:6px;display:flex;flex-direction:column;flex-wrap:wrap;gap:4px;align-content:flex-start;max-width:100%}
+.shortcut{width:110px;min-height:91px;flex:none;border-radius:11px;display:flex;gap:7px;flex-direction:column;background:none;border-color:transparent;color:white;font-size:13px;font-weight:555;line-height:1.23;text-shadow:0 1px 4px #020f27;padding:8px 4px}
+.shortcut:hover,.shortcut:focus-visible{background:#97baf42b;border-color:#9abed235}
+.appicon{display:grid;place-items:center;width:45px;height:45px;flex:none;border-radius:12px;background:linear-gradient(150deg,var(--hi),var(--lo));color:var(--fg,#fff);box-shadow:inset 0 1px 1px #ffffff57,inset 0 -1px 1px #0004,0 3px 7px #010e233a}
+.appicon svg{width:66%;height:66%}
+#task{z-index:0;position:absolute;bottom:28px;right:3.2%;width:300px;max-width:35%;display:block;background:#0a1a30c4;border:1px solid #a0c9fb47;backdrop-filter:blur(24px);box-shadow:0 12px 55px #020d2529;padding:17px 19px;text-align:left;border-radius:18px}
+#task:hover{background:#152940ef;border-color:#c8fff498}
+#task .taskcap{font-size:11px;letter-spacing:.11em;color:var(--cyan);text-transform:uppercase}
+#task strong{display:block;font-size:18px;margin:6px 0;letter-spacing:-.02em}
+#task .info{font-size:13px;display:block;color:#d4dfef;font-weight:480}
+#task .spark{width:100%;height:40px;margin:7px 0}
+#task .row{color:#95f5ec;font-size:13px;justify-content:space-between}
+#tray{height:var(--tray);flex:none;position:relative;display:flex;justify-content:center;align-items:center;pointer-events:none;z-index:4}
+#dock{pointer-events:auto;max-width:calc(100% - 24px);overflow-x:auto;display:flex;align-items:center;gap:4px;padding:7px 9px 6px;border-radius:22px;border:1px solid #b7d5ff45;box-shadow:0 9px 38px #03102242;background:#0b1930c7;backdrop-filter:blur(28px);scrollbar-width:thin}
+#dock button{position:relative;flex:none;background:none;border:none;padding:2px 4px 8px;border-radius:13px;transition:transform .12s}
+#dock button:hover{background:#a7b8df25;transform:translateY(-2px)}
+#dock button.run:after{content:"";height:4px;width:4px;border-radius:5px;position:absolute;bottom:1px;background:#b5c4d8}
+#dock button.front:after{width:15px;background:var(--cyan)}
+#dock .sep{height:33px;width:1px;background:#acc9ff47;margin:0 3px;flex:none}
+#dock .appicon{width:42px;height:42px}
+#launcher,dialog{position:fixed;z-index:10;box-shadow:0 22px 100px #0009;border:1px solid #506277;background:#111e33fa;backdrop-filter:blur(27px);border-radius:20px;padding:18px;color:var(--ink)}
+#launcher{width:min(530px,calc(100% - 22px));top:calc(var(--bar) + 7px);left:12px;max-height:calc(100dvh - var(--bar) - 16px);display:flex;flex-direction:column;gap:10px}
+#find{width:100%}
+#results{overflow:auto;scrollbar-width:thin;padding:0 3px 4px}
+.groupTitle{font-size:11px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;color:var(--muted);padding:8px 0}
+.appgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.appgrid button,.single{background:transparent;border-color:transparent;justify-content:flex-start;text-align:left;gap:10px;padding:7px 8px;line-height:1.25}
+.appgrid button:hover,.single:hover{background:#30435e}.appgrid .appicon,.single .appicon{width:33px;height:33px;border-radius:9px}
+dialog{width:min(400px,calc(100% - 24px));padding:24px}dialog::backdrop{background:#01071280}
+dialog form{display:grid;gap:14px}
+#toast{position:fixed;z-index:12;right:14px;bottom:calc(var(--tray) + 8px);width:fit-content;max-width:min(380px,90%);overflow-wrap:anywhere;color:#e3fffb;background:#123943f7;border:1px solid #3a897f;padding:13px 16px;border-radius:10px;box-shadow:0 10px 32px #02091177;pointer-events:none}
+
+.window{position:absolute;display:flex;flex-direction:column;border-radius:15px;background:var(--bg);border:1px solid #5b7089;overflow:hidden;box-shadow:0 20px 60px #02091474,0 3px 10px #02091448;isolation:isolate;min-width:0}
+.window.live{border-color:#7491b3;box-shadow:0 24px 75px #02091484,0 3px 10px #02091450}
+.window.max{border-radius:0;border:0}
+.titlebar{display:flex;align-items:center;flex:none;gap:9px;height:40px;background:#1c2a41;padding:0 6px 0 12px;user-select:none;touch-action:none;cursor:move;font-size:13px;color:#c1d0e2}
+.live .titlebar{background:#23354f;color:#fff}
+.titlebar strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:620;flex:1}
+.titlebar .appicon{width:23px;height:23px;border-radius:6px}
+.winBtns{display:flex;gap:2px}
+.winBtns button{background:none;border:none;padding:7px 9px;border-radius:6px;color:#d2dff0}
+.winBtns button:hover{background:#495d77}.winBtns button:last-child:hover{background:#ba4962;color:white}
+.winBtns svg{width:16px;height:16px}
+.pane{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative}
+.pane:has(iframe){overflow:hidden;background:#0d1525}
+.pane iframe{width:100%;height:100%;border:0;display:block}
+.size{position:absolute;bottom:1px;right:1px;width:16px;height:16px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 48%,#7894af 49% 53%,transparent 54% 63%,#7894af 64% 69%,transparent 70%);opacity:.8}
+.max .size{display:none}body.moving iframe{pointer-events:none}body.moving{user-select:none}
+.pad{padding:20px;display:grid;gap:14px}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.toolbar .quiet,.toolbar button,.toolbar a{font-size:13px}
+.terminal{background:#081323}.terminal .pane{display:flex;flex-direction:column;overflow:hidden}
+.shell{font:14px/1.57 ui-monospace,'Cascadia Code','DejaVu Sans Mono',monospace;flex:1;overflow:auto;overscroll-behavior:contain;padding:17px 19px 9px;min-height:0;scrollbar-width:thin}
+.shell .output{white-space:pre-wrap;overflow-wrap:anywhere;color:#d1ddf2;margin:0 0 8px}
+.shell .mint,.mint{color:var(--cyan)}.shell .intro{font-weight:650;color:#c0c9ff}
+.command{display:flex;gap:8px;align-items:center}
+.prompt{color:#75ecd3;font-weight:600;white-space:nowrap}
+.command input{background:none;border:0;border-radius:0;flex:1;min-width:26px;font:inherit;color:#fff;outline:0;padding:4px 0;caret-color:var(--cyan)}
+.tips{padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #263850;background:#0d1c31}
+.tips button{background:#152943;color:#c8daf5;border:1px solid #304660;border-radius:6px;padding:5px 9px;font:12px/1.4 ui-monospace,monospace}
+.tips button:hover{color:#a2f9ed;border-color:#6bb8c5}
+.tips button:last-child{margin-left:auto;font-family:inherit}
+.file{display:flex;align-items:center;gap:12px;padding:10px 7px;border-bottom:1px solid var(--line)}
+.file .appicon{width:36px;height:36px;border-radius:9px}
+.item{flex:1;min-width:0;text-align:left;background:none;border:none;padding:3px;display:block;overflow-wrap:anywhere;font-size:14px}
+.item small{display:block;font-weight:400;padding-top:3px;font-size:12px}
+.fileActions{display:flex;gap:4px;flex-wrap:wrap}.fileActions button{font-size:12px;padding:7px 9px}
+.preview{white-space:pre-wrap;font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;padding:14px;background:#091526;border-radius:10px;max-height:390px;overflow:auto;margin:0}
+.notesPane{display:flex;flex-direction:column;height:100%;gap:13px;padding:15px}
+.notesPane textarea{flex:1;width:100%;resize:none;min-height:130px;padding:18px;font:16px/1.75 system-ui;color:#e9e7de;background:#101a2a}
+.line{border-top:1px solid var(--line)}
+.labRow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.labRow .number{font:600 14px ui-monospace,monospace;background:#203b52;color:#84e4dd;padding:8px;border-radius:9px}
+.labRow b{flex:1;min-width:150px}.labRow button{font-size:13px;padding:8px 10px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metrics div{border-left:2px solid #50738e;padding-left:11px;color:var(--muted);font-size:13px}.metrics strong{display:block;color:var(--ink);font-size:21px;letter-spacing:-.02em}
+.graph{background:#0b1729;border:1px solid #30435b;padding:12px;border-radius:12px}
+.graph svg{width:100%;cursor:crosshair;height:auto;display:block;font:12px system-ui}
+.graph input{min-width:0;width:100%;padding:0;accent-color:var(--cyan);cursor:pointer}
+.graph .detail{color:#ddedff;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px}
+.answer label,.answer>div{display:grid;gap:5px}
+.answer>div{display:flex;gap:10px;flex-wrap:wrap}
+.answer>div label{flex:1;min-width:114px;font-size:13px}
+.answer>div label:last-child{flex:2;min-width:198px}
+.answer input,.answer select{width:100%;min-width:0}
+.answer textarea{width:100%;margin-top:6px}
+.answer h3,.answer p{margin-bottom:9px}
+.answer .msg{font-size:13px;color:#ffdc92;margin-top:9px}
+.answer .complete{color:#91f1d8}
+.help section{display:grid;gap:6px}.help code,.pad code{color:#8ee7dd;padding:1px 4px;background:#233950;border-radius:4px}
+@media(max-width:940px){#active{display:none}#task{max-width:40%;width:260px;bottom:14px}#shortcuts{left:5px;top:9px}.shortcut{width:96px;min-height:79px;gap:5px;font-size:12px}.shortcut .appicon{width:39px;height:39px}}
+@media(max-width:710px),(max-height:500px){
+:root{--tray:68px;--bar:43px}
+#bar{padding:0 6px;gap:3px}#bar .offline,#active,#bar .return span,#clock span,.brand span{display:none}
+#bar button,#bar a,#bar #variant{padding:4px 6px}
+#bar .brand{padding-right:0}
+#clock{padding:0 3px}
+#dock{border-radius:17px;gap:1px;padding:4px 6px;max-width:calc(100% - 14px)}
+#dock .appicon{width:35px;height:35px;border-radius:10px}
+#dock button{padding:3px 3px 8px}
+#dock .sep{margin:0 2px}
+#shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:7px;inset:16px 8px auto;justify-items:center}
+.shortcut{width:100%;min-height:85px;max-width:125px;font-size:13px}
+.shortcut .appicon{width:43px;height:43px}
+#task{max-width:calc(100% - 22px);width:305px;bottom:25px;right:14px}
+.size,.maximize{display:none}.titlebar{cursor:default;gap:6px}
+.window{border-radius:0;border:0}
+.pad{padding:14px;gap:12px}.shell{padding:12px;font-size:13px}
+.tips{padding:8px;gap:5px}.tips button{font-size:12px;padding:5px}
+.appgrid{grid-template-columns:1fr 1fr}.appgrid button{font-size:12px;padding:6px 3px;gap:6px;overflow-wrap:anywhere}
+#launcher{padding:13px}
+.file{flex-wrap:wrap;gap:7px}.fileActions{width:100%;padding-left:40px}.metrics strong{font-size:17px}.metrics div{padding-left:6px;font-size:12px}
+}
+@media(max-height:660px){#task .spark{display:none}#task .row{margin-top:8px}#task{padding:12px 14px}.shortcut{min-height:67px;font-size:12px;gap:3px;padding:4px}.shortcut .appicon{width:34px;height:34px}}
+@media(max-width:415px){#menu span,#full{display:none}.appgrid .appicon{width:29px;height:29px}}
+@media(max-height:500px){#shortcuts{grid-template-columns:repeat(5,1fr)}#task{bottom:10px;left:12px;right:auto;width:310px;max-width:calc(100% - 22px)}#task .info{display:none}}
+@media(max-height:340px){#task{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.pane:focus{outline:none}
+.shark{height:100%;display:flex;flex-direction:column;background:#0f1a2b}
+.filterbar{display:flex;gap:6px;padding:8px 10px 5px}.filterbar input{flex:1;min-width:0;padding:5px 9px;border-radius:5px;font:13px/1.4 ui-monospace,monospace}.filterbar input.good{background:#143a2a;border-color:#3f8f68}.filterbar input.wrong{background:#48202a;border-color:#b05566}.filterbar button{padding:4px 10px;font-size:13px;border-radius:6px;white-space:nowrap}
+.chips{display:flex;gap:5px;flex-wrap:wrap;padding:0 10px 7px}.chips button{padding:2px 9px;font-size:12px;border-radius:5px;font-weight:500}
+.plist{flex:1.25;min-height:110px;overflow:auto;position:relative;border-block:1px solid #30435e;font:12px/22px ui-monospace,'Cascadia Code',monospace;scrollbar-width:thin;overflow-anchor:none}
+.phead,.prow{display:grid;grid-template-columns:52px 84px 138px 138px 30px 40px minmax(250px,1fr);gap:0 8px;padding:0 10px;white-space:nowrap;min-width:830px}.prow span,.phead span{overflow:hidden;text-overflow:ellipsis}
+.phead{position:sticky;top:0;z-index:1;background:#22354f;font-weight:650;color:#d5e1f1}.pbody{position:relative;min-width:830px}
+.prow{position:absolute;left:0;right:0;height:22px;color:#d4deec;cursor:default}.prow:hover{background:#28405f}.k-mgt{background:#152338}.k-data{background:#13293a}.k-key{background:#2f3a1c}.k-bad{background:#4b2229;color:#ffd5d5}.prow.sel{background:#2f64a8;color:#fff}
+.split{flex:1;min-height:90px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.ptree,.phex{overflow:auto;scrollbar-width:thin;padding:6px 8px;min-width:0}.ptree{border-right:1px solid #30435e;font-size:12.5px}
+.ptree summary{cursor:pointer;padding:2px 4px;background:#1b2b43;border-radius:3px;margin-bottom:1px;overflow-wrap:anywhere}.ptree p{font-size:13px}.tleaf{display:block;width:100%;text-align:left;background:none;border:0;border-radius:3px;padding:1px 6px 1px 22px;font-weight:400;font-size:12.5px;color:#cbd8ea;overflow-wrap:anywhere}button.tleaf:hover{background:#28405f}
+.phex pre{margin:0;font:12px/1.55 ui-monospace,'Cascadia Code',monospace;color:#cfdaea}.phex i{color:#7f95b3;display:inline}.phex b{font-weight:400}.phex b.on{background:#2f64a8;color:#fff}
+.pstat{padding:4px 11px;font-size:12px;color:#b8c7dc;border-top:1px solid #30435e;background:#16243a}
+.scope,.nav{height:100%;min-height:430px;display:flex;flex-direction:column;gap:8px;padding:11px 13px}.scope canvas{flex:1;min-height:240px;width:100%;border-radius:6px;cursor:crosshair}.scope p,.nav p{font-size:12px}
+.read{display:flex;flex-wrap:wrap;gap:5px 22px;align-items:end}.read small{display:block;font-size:11px}.read b{font:600 14px ui-monospace,monospace}.read label{margin-left:auto;font-size:13px;display:flex;gap:6px;align-items:center}.okc{color:#7fe6b0}.badc{color:#ff9d8f}
+.play{display:flex;gap:9px;align-items:center;font:12.5px ui-monospace,monospace}.play input{flex:1;min-width:60px;padding:0;accent-color:var(--cyan)}.play button{min-width:96px;padding:5px 9px;font-size:13px}.play select{padding:4px 5px}
+.nav{min-height:560px}.navgrid{flex:1;min-height:0;display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:1fr 1fr;gap:9px}.navgrid section{background:#0b1626;border:1px solid #283b56;border-radius:8px;padding:7px 9px;display:flex;flex-direction:column;min-width:0;min-height:0}.navgrid h3{font-size:12px;color:#a9bbd3;font-weight:600}.navgrid canvas{flex:1;min-height:0;height:0;width:100%}.navgrid pre{margin:5px 0 0;font:11px/1.6 ui-monospace,monospace;overflow:auto;color:#b5e6cf;scrollbar-width:thin}
+@media(max-width:710px){.filterbar{flex-wrap:wrap}.filterbar input{flex-basis:100%}.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.ptree{border-right:0;border-bottom:1px solid #30435e}.navgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:220px}.play{flex-wrap:wrap}.play input{flex-basis:100%;order:-1}.nav{height:auto}.navgrid{flex:none}.read label{margin-left:0}}
+#task .dots{display:flex;gap:5px;margin-top:11px}#task .dots b{height:4px;flex:1;border-radius:4px;background:#5a7191}#task .dots b.ok{background:var(--cyan)}
+#snap{position:absolute;display:none;border:2px solid #70eedb;background:#70eedb24;border-radius:14px;pointer-events:none;z-index:99999}
+.sync{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:7px 12px;background:#3b3017;color:#ffe3a8;font-size:13px;border-bottom:1px solid #6d5a2c;flex:none}
+.sync button{padding:4px 10px;font-size:13px;background:#5b4a20;border-color:#8c7437}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px;background:#263a55;color:#c3d3ea;white-space:nowrap}
+.tag.ok{background:#1c473f;color:#a9f5dd}.tag.mid{background:#463c22;color:#ffe0a0}
+.caseRow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 13px;align-items:center;text-align:left;width:100%;padding:13px;background:#1b2b43;border-color:#354a67;border-radius:12px}
+.caseRow .appicon{grid-row:span 2}.caseRow strong{font-size:15px}.caseRow small{grid-column:2/-1;font-weight:400}
+.cmds{display:grid;gap:6px}.cmds button{justify-content:flex-start;text-align:left;font:13px/1.45 ui-monospace,'Cascadia Code',monospace;background:#0b1729;color:#a6f3e4;border-color:#2c4260;padding:7px 11px;overflow-wrap:anywhere}
+.cmds button:hover{border-color:#6bb8c5}
+.caseForm{display:grid;gap:13px}.caseForm label{display:grid;gap:5px;font-size:13px;font-weight:600}.caseForm .bad input,.caseForm .bad select{border-color:#f0a35e}
+.caseForm .hint{color:#ffdc92;font-size:13px;font-weight:400}
+.pad,.caseForm{grid-template-columns:minmax(0,1fr)}.caseForm label{min-width:0}.caseForm input,.caseForm select,.caseForm textarea{width:100%;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:13px;align-items:start}
+.lesson{border-left:3px solid var(--cyan);background:#12303a;padding:12px 15px;border-radius:0 10px 10px 0;color:#d9f5ef}
+.grid{overflow:auto;max-height:290px;border:1px solid var(--line);border-radius:10px;scrollbar-width:thin}
+.grid table{border-collapse:collapse;width:100%;font:12.5px/1.4 ui-monospace,monospace;white-space:nowrap}
+.grid th{position:sticky;top:0;background:#213450;text-align:left;font-weight:650;color:#cfdef3}.grid td,.grid th{padding:5px 11px;border-bottom:1px solid #263850}
+.grid .n{text-align:right;font-variant-numeric:tabular-nums}
+.steps3{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}.steps3 label{display:flex;gap:5px;align-items:center;cursor:pointer;min-height:26px}.steps3 input{accent-color:var(--cyan);padding:0;margin:0;width:15px;height:15px}
+.labRow .steps3{width:100%;padding-left:45px}
+@media(max-width:710px){#tile{display:none!important}.labRow .steps3{padding-left:0}}
+
+@media(min-width:941px) and (min-height:661px) and (max-height:778px){
+ .shortcut{min-height:75px;padding:5px 2px;gap:3px}.shortcut .appicon{width:41px;height:41px}
+}
+@media(min-width:951px) and (max-width:1100px){#task{width:252px;right:2%}}
+@media(max-width:430px){.graph .toolbar{gap:5px}.graph .toolbar .quiet{padding-inline:3px}}
+
+@font-face{font-family:Golos;src:url("../shared/fonts/golos-text-cyrillic-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Golos;src:url("../shared/fonts/golos-text-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-2115,U+2120-218F}
+
+@media screen {html,body{font-family:Golos,system-ui,sans-serif}button.primary{background:#75f1de;color:#0c2244}h1,h2{letter-spacing:-.025em}}#wall{background-image:linear-gradient(110deg,#08162be0,transparent 70%),url(./wallpaper.webp)}#bar{background:#0a1833f0}#bar #variant{border-color:#618dc9;background:#234074}.shortcut:hover{background:#4670ba40;border-color:#8ac7f17d}.shortcut{text-shadow:0 1px 4px #000b}.shortcut .appicon{border-radius:14px}</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%2310161b%27/%3E%3Cpath d=%27M8 45h9l4-7 4 7h5l6-30 7 30h4l3-9 4 9h2%27 fill=%27none%27 stroke=%27%23ffd60a%27 stroke-width=%275%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"></head><body>
+<div id="wall" aria-hidden="true"></div>
+<header id="bar">
+ <a href="./labs.html" class="brand" title="To the course catalog"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>TBZZ</span></a>
+ <button id="menu" aria-expanded="false" aria-controls="launcher" aria-label="Programs" title="Programs (Ctrl+K)"><i data-symbol="grid"></i><span>Programs</span></button>
+ <span id="active"></span> <span class="gap"></span> <span class="offline" title="Training data only"><span class="light"></span>Simulation</span>
+ <button id="tile" title="Place the last two windows side by side" hidden><i data-symbol="tile"></i><span>Side by side</span></button>
+ <button id="variant" title="Change variant"></button>
+ <button id="full" class="iconbtn" aria-label="Full screen" title="Full screen"><i data-symbol="full"></i></button>
+ <time id="clock"></time> <a href="./labs.html" class="return" title="Return to the home page"><span>Home</span><i data-symbol="exit"></i></a>
+</header>
+<main id="stage" aria-label="Desktop">
+ <div id="shortcuts"></div>
+ <button id="task" data-next></button>
+ <div id="windows"></div>
+ <div id="snap" aria-hidden="true"></div>
+</main>
+<div id="tray"><nav id="dock" aria-label="Program bar"></nav></div>
+<section id="launcher" aria-label="All programs" hidden>
+ <div class="row"><h2>Programs</h2><span class="gap"></span><button class="quiet" data-app="help">How to work</button><button id="dismiss" class="iconbtn" aria-label="Close the menu"><i data-symbol="close"></i></button></div>
+ <input type="search" id="find" placeholder="Find a program or a lab…" aria-label="Program search" autocomplete="off">
+ <div id="results"></div>
+</section>
+<dialog id="chooser">
+ <form id="variants">
+  <h2>Desktop variant</h2>
+  <label for="number">Enter a number from 1 to 99</label>
+  <input type="number" id="number" required min="1" max="99" step="1">
+  <p>Notes and task answers are kept separately for each variant. Programs you open later will get this number.</p>
+  <p>If a program already has your work with another variant, it will not change without your consent. Lab 1 and Lab 10 have their own variant choice.</p>
+  <div class="row"><button type="button" id="cancel">Cancel</button><span class="gap"></span><button type="submit" class="primary">Open the variant</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<noscript>Turn on JavaScript for the virtual computer. <a href="./labs.html">Catalog</a></noscript>
+<script>
+/* One-second, simulated channel observations. All applications use this same record. */
+const ChannelLab=(()=>{
+  const valid=v=>Number.isInteger(v)&&v>=1&&v<=99;
+  const causes=['Weaker signal','Higher noise level'];
+  function create(v){
+    if(!valid(v))throw new RangeError('Variant 1–99');
+    let x=v*733+531;
+    const rnd=n=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return Math.floor(n*x/4294967296)};
+    // Permute the 180 possible long episodes without repeats across groups.
+    const code=(107*v+43)%180,index=Math.floor(code/60),cause=code%2;
+    const limit=9+rnd(8),base=-94+rnd(9);
+    const spans=[0,1,2].map(k=>({start:4+18*k+(k===index?Math.floor(code/10)%6:rnd(6)),duration:k===index?6+Math.floor(code/2)%5:2+rnd(3),effect:k===index?cause:1-cause}));
+    const trace=Array.from({length:60},(_,t)=>{
+      const section=spans.find(r=>t>=r.start&&t<r.start+r.duration);
+      let noise=base+rnd(3)-1,signal=base+limit+9+rnd(6)-2;
+      if(section){
+        const delta=limit-2-rnd(7);
+        if(section.effect===0)signal=noise+delta;else noise=signal-delta;
+      }
+      return {t,signal,noise,snr:signal-noise};
+    });
+    const csv=['time_s,signal_dBm,noise_dBm,snr_dB,variant',...trace.map(a=>[a.t,a.signal,a.noise,a.snr,v].join(','))].join('\n');
+    return {v,limit,trace,csv};
+  }
+  function intervals(trace,limit){
+    const blocks=[];
+    let cur=null;
+    for(const r of trace){
+      if(r.snr>=limit){cur=null;continue}
+      if(!cur){cur={start:r.t,duration:0};blocks.push(cur)}
+      cur.duration++;
+    }
+    return blocks;
+  }
+  function problem(d){
+    const block=intervals(d.trace,d.limit).sort((a,b)=>b.duration-a.duration)[0];
+    const slice=d.trace.slice(block.start,block.start+block.duration);
+    const base=d.trace.slice(0,4);
+    const mean=(a,k)=>a.reduce((p,r)=>p+r[k],0)/a.length;
+    const loss=mean(base,'signal')-mean(slice,'signal');
+    const rise=mean(slice,'noise')-mean(base,'noise');
+    return {...block,cause:loss>rise?0:1,loss,rise};
+  }
+  function correct(d,a){
+    const b=problem(d);
+    return ['start','duration','cause'].every(k=>a[k]!==''&&a[k]!=null&&Number(a[k])===b[k]);
+  }
+  function stats(d){
+    const readings=d.trace.map(r=>r.snr);
+    return {min:Math.min(...readings),max:Math.max(...readings),mean:(readings.reduce((a,b)=>a+b,0)/readings.length).toFixed(1)};
+  }
+  function makeReport(d,a){
+    if(!correct(d,a))return null;
+    return {type:'TBZZ_PC_channel',lab:1,variant:d.v,source:'synthetic',version:1,
+      'Observation':[{'Threshold, dB':d.limit,'Start, s':+a.start,'Duration, s':+a.duration,'Cause in the model':causes[+a.cause]}],
+      'Measurements':d.trace.map(r=>({'Time, s':r.t,'Signal, dBm':r.signal,'Noise, dBm':r.noise,'SNR, dB':r.snr,'Below the threshold':Number(r.snr<d.limit)})),
+      conclusion:String(a.note||'').slice(0,2400)};
+  }
+  return {valid,create,intervals,problem,correct,stats,makeReport,causes};
+})();
+
+/* Synthetic field records with realistic timing, fading and measurement spread. Answers are recomputed from the same rows a student sees. */
+const CaseLab=(()=>{
+  const NET='tbzz-lab',T0=Date.UTC(2026,8,17,7,42,10);
+  function rng(v,k){
+    let a=(v*2654435761+k*40503+977)>>>0;
+    return ()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+  }
+  const kit=(v,k)=>{const r=rng(v,k),int=(a,b)=>a+Math.floor(r()*(b-a+1));
+    return {r,int,pick:a=>a[int(0,a.length-1)],norm:s=>s*(r()+r()+r()+r()+r()+r()-3)*1.41,
+      mix:a=>{for(let i=a.length-1;i>0;i--){const j=int(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}}};
+  const table=(cols,rows,v)=>[[...cols,'variant'].join(','),...rows.map(r=>[...r,v].join(','))].join('\n');
+  const parse=text=>{const [h,...b]=text.trim().split('\n').map(l=>l.split(','));return {cols:h,rows:b}};
+  const objects=text=>{const t=parse(text);return t.rows.map(r=>Object.fromEntries(t.cols.map((c,i)=>[c,r[i]!==''&&Number.isFinite(+r[i])?+r[i]:r[i]])))};
+  const memo=f=>{const m=new Map();return v=>{if(!m.has(v)){if(m.size>3)m.clear();m.set(v,f(v))}return m.get(v)}};
+  const runs=(set,min)=>{const s=[...new Set(set)].sort((a,b)=>a-b),out=[];
+    for(const t of s){const l=out.at(-1);if(l&&t===l.start+l.duration)l.duration++;else out.push({start:t,duration:1})}return out.filter(x=>x.duration>=min)};
+
+  /* ---- 802.11 capture: one adapter in monitor mode hopping over channels 1, 6 and 11 ---- */
+  const KIND={Beacon:[0x80,8],'Probe Request':[0x40,4],'Probe Response':[0x50,5],Authentication:[0xb0,11],'Association Request':[0,0],'Association Response':[0x10,1],Deauthentication:[0xc0,12],Disassociation:[0xa0,10],'EAPOL Key':[0x88,40],'QoS Data':[0x88,40]};
+  const mhz=ch=>2407+5*ch,SPAN=60,macBytes=m=>m.split(':').map(h=>parseInt(h,16));
+  const capture=memo(v=>{
+    const {r,int,pick,mix,norm}=kit(v,2),hex=()=>int(0,255).toString(16).padStart(2,'0').toUpperCase();
+    const used=new Set(),mac=pre=>{let m;do{m=pre;while(m.length<17)m+=':'+hex()}while(used.has(m));used.add(m);return m};
+    const oui='02:1A:'+hex(),chans=mix([1,6,11,pick([1,6,11])]);
+    const ap=(o)=>({seq:int(0,4095),drift:0,phase:r()*.1024,tsf:int(4e8,9e9),...o});
+    const aps=chans.map(ch=>ap({bssid:mac(oui),ssid:NET,ch,sec:'WPA2',rssi:-int(57,69)}));
+    const near=[['Kafe-Guest','OPEN'],['TP-Link_4C1E','WPA2']].map(([ssid,sec])=>ap({bssid:mac('06:'+hex()+':'+hex()),ssid,ch:pick([1,6,11]),sec,rssi:-int(74,84)}));
+    const twin=pick(aps),base=twin.bssid.split(':');let fake;do{const o=[...base];o[int(3,5)]=hex();fake=o.join(':')}while(used.has(fake));used.add(fake);
+    const rogue=ap({bssid:fake,ssid:NET,ch:pick([1,6,11]),sec:v%2?'WPA2':'OPEN',rssi:-int(37,44)});
+    const listed=aps.map(a=>[a.bssid,a.ssid,a.ch,a.sec]);
+    const moved=pick(aps.filter(a=>a!==twin)),row=listed[aps.indexOf(moved)];row[2]=pick([1,6,11].filter(c=>c!==moved.ch));
+    const frames=[],tuned=t=>[1,6,11][Math.floor(t/.4)%3],begin=int(9,20),level=a=>Math.round(a.rssi+(a.drift=a.drift*.93+norm(.9))+norm(1));
+    const put=(t,kind,o)=>{if(t<0||t>=SPAN||tuned(t)!==o.ch||o.rssi<-93||r()<Math.max(.015,(-o.rssi-72)*.035))return;frames.push({t,kind,...o})};
+    const next=a=>a.seq=(a.seq+1)%4096;
+    for(const a of [...aps,...near,rogue])for(let k=0,t=a===rogue?begin+a.phase:a.phase;t<SPAN;k++,t+=.1024){
+      const s=next(a);if(r()<.035)a.seq=(a.seq+int(1,4))%4096;
+      put(t+r()*.0009,'Beacon',{da:'FF:FF:FF:FF:FF:FF',sa:a.bssid,bssid:a.bssid,ssid:a.ssid,ch:a.ch,sec:a.sec,seq:s,rssi:level(a),tsf:a.tsf+Math.round(t*1e6)});
+    }
+    const seqAt=(a,t)=>{const p=frames.filter(f=>f.kind==='Beacon'&&f.bssid===a.bssid&&f.t<=t).at(-1);return ((p?.seq??a.seq)+int(1,2))%4096};
+    const clients=Array.from({length:9},(_,i)=>({mac:mac(pick(['0A','2E','7A','D6'])),ap:aps[i%4],rssi:-int(48,76),seq:int(0,4095),drift:0}));
+    const up=(c,a)=>({da:a.bssid,sa:c.mac,bssid:a.bssid,ch:a.ch,seq:next(c),rssi:level(c)}),down=(c,a,t)=>({da:c.mac,sa:a.bssid,bssid:a.bssid,ch:a.ch,seq:seqAt(a,t),rssi:level(a)});
+    for(const c of clients){
+      for(let t=r()*4;t<SPAN;t+=.05+r()*1.2){const n=int(1,5);for(let i=0;i<n;i++){const o=r()<.55?down(c,c.ap,t):up(c,c.ap);put(t+i*.0016,'QoS Data',{...o,len:pick([48,76,92,164,228])})}}
+      for(let t=r()*20;t<SPAN;t+=12+r()*14)for(const ch of [1,6,11])put(t+ch*.02,'Probe Request',{da:'FF:FF:FF:FF:FF:FF',sa:c.mac,bssid:'FF:FF:FF:FF:FF:FF',ssid:r()<.5?NET:'',ch,seq:next(c),rssi:level(c)});
+    }
+    const join=(c,a,t)=>{let d=0;const s=(k,o,x={})=>put(t+(d+=.002+r()*.006),k,{...o,...x});
+      s('Authentication',up(c,a),{step:1});s('Authentication',down(c,a,t),{step:2});s('Association Request',up(c,a),{ssid:NET,sec:a.sec});s('Association Response',down(c,a,t));
+      if(a.sec!=='OPEN')for(let i=1;i<5;i++)s('EAPOL Key',i%2?down(c,a,t):up(c,a),{step:i})};
+    const victim=pick(aps),burst=int(begin+4,SPAN-15),len=int(7,11);
+    // Forged frames carry the access point address, but keep the sender's own level and sequence counter.
+    let forged=int(0,4095);
+    for(let t=burst+r()*.2;t<burst+len;t+=.055+r()*.05){const c=pick(clients.filter(c=>c.ap===victim));
+      put(t,'Deauthentication',{da:r()<.3?'FF:FF:FF:FF:FF:FF':c.mac,sa:victim.bssid,bssid:victim.bssid,ch:victim.ch,seq:forged=(forged+1)%4096,rssi:Math.round(rogue.rssi+norm(1.6)),reason:7});
+      if(r()<.12)join(c,victim,t+.02)}
+    for(const a of aps)for(let i=int(1,2);i--;){let t;do t=r()*SPAN;while(tuned(t)!==a.ch);put(t,'Deauthentication',{...down(pick(clients),a,t),reason:pick([3,4,8])})}
+    for(const c of clients.slice(0,4))join(c,c.ap,r()*SPAN);
+    frames.sort((a,b)=>a.t-b.t).forEach((f,i)=>{f.no=i+1;f.t=+f.t.toFixed(6)});
+    const bytes=rng(v,22);for(const f of frames)f.salt=Math.floor(bytes()*4294967296);
+    return {v,frames,listed};
+  });
+  /* Builds the actual octets, together with a dissection tree of [text, from, to, children]. */
+  function dissect(f){
+    const b=[],hx=(n,w=2)=>'0x'+n.toString(16).padStart(w,'0'),le=(n,k)=>{for(let i=0;i<k;i++)b.push(Math.floor(n/2**(8*i))%256)};
+    let q=f.salt||1;const noise=n=>{while(n--){q=(Math.imul(q,1664525)+1013904223)>>>0;b.push(q>>>24)}};
+    const node=(text,make,kids)=>{const from=b.length,list=make?.()||kids;return [text,from,b.length,Array.isArray(list)?list:[]]};
+    const leaf=(text,fn)=>{const from=b.length;fn();return [text,from,b.length,[]]};
+    const tree=[],rate=f.kind==='QoS Data'?108:12;
+    tree.push(node('Radiotap Header v0, Length 15',()=>[
+      leaf('Header revision: 0, length: 15',()=>b.push(0,0,15,0)),leaf('Present flags: 0x0000002e',()=>le(0x2e,4)),leaf('Flags: 0x00',()=>b.push(0)),
+      leaf('Data Rate: '+(rate/2).toFixed(1)+' Mb/s',()=>b.push(rate)),leaf('Channel frequency: '+mhz(f.ch)+' [BG '+f.ch+']',()=>le(mhz(f.ch),2)),leaf('Channel flags: 0x00a0',()=>le(0xa0,2)),
+      leaf('Antenna signal: '+f.rssi+' dBm',()=>b.push(256+f.rssi))]));
+    const [fc,code]=KIND[f.kind],data=fc===0x88,toDS=data&&f.da===f.bssid,flags=data?(toDS?1:2)|(f.kind==='QoS Data'?0x40:0):0;
+    const addr=toDS?[f.bssid,f.sa,f.da]:data?[f.da,f.bssid,f.sa]:[f.da,f.sa,f.bssid],names=toDS?['Receiver (BSSID)','Transmitter (STA)','Destination']:data?['Receiver (STA)','Transmitter (BSSID)','Source']:['Destination','Source','BSS Id'];
+    tree.push(node('IEEE 802.11 '+(data?'QoS Data':f.kind)+', Flags: '+hx(flags),()=>[
+      leaf('Type/Subtype: '+(data?'QoS Data':f.kind)+' ('+hx(code,4)+')',()=>b.push(fc,flags)),leaf('Duration: '+(data?48:f.kind==='Beacon'?0:314)+' microseconds',()=>le(data?48:f.kind==='Beacon'?0:314,2)),
+      ...addr.map((a,i)=>leaf(names[i]+' address: '+a.toLowerCase(),()=>b.push(...macBytes(a)))),
+      leaf('Sequence number: '+f.seq+', Fragment: 0',()=>le(f.seq*16,2)),...(data?[leaf('QoS Control: 0x0000',()=>le(0,2))]:[])]));
+    const ie=(name,id,body)=>leaf('Tag: '+name,()=>b.push(id,body.length,...body)),text=s=>[...s].map(c=>c.charCodeAt(0));
+    const rsn=()=>ie('RSN Information, AES (CCM), PSK, MFP Capable: False',48,[1,0,0,0x0f,0xac,4,1,0,0,0x0f,0xac,4,1,0,0,0x0f,0xac,2,0,0]);
+    const cap=f.sec==='OPEN'?0x0421:0x0431,rates=()=>ie('Supported Rates 6(B), 9, 12(B), 18, 24(B), 36, 48, 54',1,[0x8c,0x12,0x98,0x24,0xb0,0x48,0x60,0x6c]);
+    const body={
+      Beacon:()=>[leaf('Timestamp: '+f.tsf,()=>le(f.tsf,8)),leaf('Beacon Interval: 0.102400 [Seconds]',()=>le(100,2)),leaf('Capabilities: '+hx(cap,4)+(f.sec==='OPEN'?', Privacy: False':', Privacy: True'),()=>le(cap,2)),
+        ie('SSID parameter set: "'+f.ssid+'"',0,text(f.ssid)),rates(),ie('DS Parameter set: Current Channel: '+f.ch,3,[f.ch]),ie('Traffic Indication Map (TIM): DTIM 0 of 1',5,[0,1,0,0]),ie('Country Information: UA',7,[0x55,0x41,0x20,1,13,20]),...(f.sec==='OPEN'?[]:[rsn()])],
+      'Probe Request':()=>[ie('SSID parameter set: '+(f.ssid?'"'+f.ssid+'"':'Wildcard SSID'),0,text(f.ssid||'')),rates()],
+      Authentication:()=>[leaf('Authentication Algorithm: Open System (0)',()=>le(0,2)),leaf('Authentication SEQ: 0x000'+f.step,()=>le(f.step,2)),leaf('Status code: Successful (0x0000)',()=>le(0,2))],
+      'Association Request':()=>[leaf('Capabilities: '+hx(cap,4),()=>le(cap,2)),leaf('Listen Interval: 0x000a',()=>le(10,2)),ie('SSID parameter set: "'+(f.ssid||NET)+'"',0,text(f.ssid||NET)),rates(),...(f.sec==='OPEN'?[]:[rsn()])],
+      'Association Response':()=>[leaf('Capabilities: 0x0431',()=>le(0x431,2)),leaf('Status code: Successful (0x0000)',()=>le(0,2)),leaf('Association ID: 0x0001',()=>le(0xc001,2)),rates()],
+      Deauthentication:()=>[leaf('Reason code: '+({3:'Deauthenticated because sending STA is leaving',4:'Disassociated due to inactivity',7:'Class 3 frame received from nonassociated STA',8:'Disassociated because sending STA is leaving BSS'})[f.reason]+' (0x000'+f.reason+')',()=>le(f.reason,2))],
+      'EAPOL Key':()=>[leaf('Logical-Link Control, Type: 802.1X (0x888e)',()=>b.push(0xaa,0xaa,3,0,0,0,0x88,0x8e)),leaf('802.1X Version: 2004 (2), Type: Key (3), Length: 95',()=>b.push(2,3,0,95)),leaf('Key Descriptor Type: EAPOL RSN Key (2)',()=>b.push(2)),
+        leaf('Key Information: '+hx([0,0x8a,0x10a,0x13ca,0x30a][f.step],4),()=>{const k=[0,0x8a,0x10a,0x13ca,0x30a][f.step];b.push(k>>8,k&255)}),leaf('Key Length: 16',()=>b.push(0,16)),leaf('Replay Counter: '+Math.ceil(f.step/2),()=>b.push(0,0,0,0,0,0,0,Math.ceil(f.step/2))),leaf('Nonce (random training bytes)',()=>noise(32)),leaf('Key IV, RSC, ID',()=>{for(let i=0;i<32;i++)b.push(0)}),leaf('Key MIC (random training bytes)',()=>noise(16)),leaf('Key Data Length: 0',()=>b.push(0,0))],
+      'QoS Data':()=>[leaf('CCMP parameters',()=>{noise(2);b.push(0,0x20);noise(4)}),leaf('Encrypted data ('+f.len+' bytes)',()=>noise(f.len))]
+    }[f.kind];
+    tree.push(node({Beacon:'IEEE 802.11 Wireless Management',Deauthentication:'IEEE 802.11 Wireless Management','EAPOL Key':'802.1X Authentication','QoS Data':'Data'}[f.kind]||'IEEE 802.11 Wireless Management',body));
+    return {bytes:b,tree};
+  }
+  const size=memo2(f=>dissect(f).bytes.length);function memo2(fn){const m=new WeakMap();return o=>{if(!m.has(o))m.set(o,fn(o));return m.get(o)}}
+  function info(f){
+    const s='SN='+f.seq+', FN=0';
+    return {Beacon:'Beacon frame, '+s+', BI=100, SSID="'+f.ssid+'"','Probe Request':'Probe Request, '+s+', SSID='+(f.ssid?'"'+f.ssid+'"':'Wildcard (Broadcast)'),Deauthentication:'Deauthentication, '+s+', Reason='+f.reason,'EAPOL Key':'Key (Message '+f.step+' of 4)','QoS Data':'QoS Data, '+s+', Protected'}[f.kind]||f.kind+', '+s;
+  }
+  function pcap(frames){
+    const parts=frames.map(f=>dissect(f).bytes),out=new Uint8Array(24+parts.reduce((n,p)=>n+16+p.length,0)),d=new DataView(out.buffer);
+    [[0,0xa1b2c3d4],[8,0],[12,0],[16,65535],[20,127]].forEach(([o,x])=>d.setUint32(o,x,true));d.setUint16(4,2,true);d.setUint16(6,4,true);
+    let o=24;parts.forEach((p,i)=>{const us=Math.round(frames[i].t*1e6);d.setUint32(o,T0/1000+Math.floor(us/1e6),true);d.setUint32(o+4,us%1e6,true);d.setUint32(o+8,p.length,true);d.setUint32(o+12,p.length,true);out.set(p,o+16);o+=16+p.length});
+    return out;
+  }
+  const FIELD={'frame.number':f=>f.no,'frame.time_relative':f=>f.t,'frame.len':f=>size(f),'wlan.fc.type_subtype':f=>KIND[f.kind][1],'wlan.fc.type':f=>KIND[f.kind][1]>15?2:0,'wlan.bssid':f=>f.bssid,'wlan.sa':f=>f.sa,'wlan.da':f=>f.da,'wlan.addr':f=>[f.sa,f.da,f.bssid],'wlan.ssid':f=>f.ssid,'wlan.seq':f=>f.seq,'wlan.fixed.reason_code':f=>f.reason,'radiotap.dbm_antsignal':f=>f.rssi,'wlan_radio.channel':f=>f.ch,'radiotap.channel.freq':f=>mhz(f.ch),'eapol':f=>f.kind==='EAPOL Key'?1:undefined};
+  /* Subset of the Wireshark display filter language. */
+  function filter(src){
+    const tk=src.match(/"[^"]*"|&&|\|\||==|!=|<=|>=|[()<>!]|[^\s()<>!=&|"]+/g)||[];let i=0;
+    if(!tk.length)return ()=>true;
+    const err=t=>{throw new Error(t)};
+    const or=()=>{let a=and();while(/^(\|\||or)$/.test(tk[i]||'')){i++;const l=a,r=and();a=f=>l(f)||r(f)}return a};
+    const and=()=>{let a=not();while(/^(&&|and)$/.test(tk[i]||'')){i++;const l=a,r=not();a=f=>l(f)&&r(f)}return a};
+    const not=()=>{if(/^(!|not)$/.test(tk[i]||'')){i++;const a=not();return f=>!a(f)}if(tk[i]==='('){i++;const a=or();if(tk[i++]!==')')err('A bracket ) is missing');return a}return test()};
+    const test=()=>{
+      const name=tk[i++];if(!name||!Object.hasOwn(FIELD,name))err('Unknown field “'+(name||'')+'”. Example: wlan.fc.type_subtype == 0x000c');
+      const get=f=>{const x=FIELD[name](f);return (Array.isArray(x)?x:[x]).filter(x=>x!==undefined)};
+      const op=tk[i];if(!/^(==|!=|<|>|<=|>=|contains|eq|ne)$/.test(op||''))return f=>get(f).length>0;
+      i++;let want=tk[i++];if(want===undefined)err('A value is needed after '+op+'.');want=want.replace(/^"|"$/g,'');
+      const n=Number(want),low=s=>String(s).toLowerCase().replace(/-/g,':');
+      if(op==='contains')return f=>get(f).some(x=>String(x).toLowerCase().includes(want.toLowerCase()));
+      const eq=x=>typeof x==='number'?x===n:/^[0-9a-f]{2}([:-][0-9a-f]{2}){5}$/i.test(want)?low(x)===low(want):x===want;
+      if(op==='=='||op==='eq')return f=>get(f).some(eq);if(op==='!='||op==='ne')return f=>get(f).length>0&&!get(f).some(eq);
+      if(!Number.isFinite(n))err(''+op+' needs a number.');
+      return f=>get(f).some(x=>op==='<'?x<n:op==='>'?x>n:op==='<='?x<=n:x>=n);
+    };
+    const out=or();if(i<tk.length)err('Extra text in the filter: '+tk[i]);return out;
+  }
+  function wlan(v){
+    const c=capture(v);
+    return {'wlan.csv':table(['time_s','frame','bssid','ssid','channel','security','rssi_dBm','seq','source','destination','reason'],c.frames.map(f=>[f.t.toFixed(6),f.kind,f.bssid,f.ssid??'',f.ch,f.kind==='Beacon'?f.sec:'',f.rssi,f.seq,f.sa,f.da,f.reason??'']),v),
+      'approved.csv':table(['bssid','ssid','channel','security'],c.listed,v)};
+  }
+  function wlanSolve(f){
+    const log=objects(f['wlan.csv']),ok=new Set(objects(f['approved.csv']).map(r=>r.bssid)),n={};
+    for(const r of log)if(r.frame==='Deauthentication')n[r.bssid]=(n[r.bssid]||0)+1;
+    const [victim,count]=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];
+    return {rogue:log.find(r=>r.frame==='Beacon'&&r.ssid===NET&&!ok.has(r.bssid)).bssid,victim,count,claim:1};
+  }
+
+  /* ---- 2.4 GHz sweep: detections with estimation spread ---- */
+  const sweep=memo(v=>{
+    const {int,pick,mix,r,norm}=kit(v,7),bw=pick([8.9,9.6,17.8]),dur=pick([2.6,3.8,5.2]),rows=[];
+    const pool=mix(Array.from({length:13},(_,i)=>2408.5+i*5)),hops=pool.slice(0,int(3,6)),other=pool.slice(6);
+    const start=int(36,64),len=int(28,44),near=v%3!==0,lim=(x,s)=>Math.max(-s,Math.min(s,x));
+    const add=(t,f,b,d,s,kind)=>{if(t<120)rows.push([t,f,b*(1+lim(norm(.008),.022)),d+lim(norm(.05),.16),Math.round(s+norm(1.3)),kind])};
+    for(const [f,s] of [[2437,-54],[2462,-71],[2412,-79]])for(let t=r()*.4;t<120;t+=.12+r()*(f===2437?.5:1.1))add(t,f,16.6,r()<.6?.4:.7+r()*1.6,s+(r()<.3?-9:0),'Wi-Fi');
+    for(let t=0;t<120;t+=.1+r()*.5)add(t,int(2402,2480),1,.38,-int(57,80),'Bluetooth');
+    for(let t=2+r();t<120;t+=9.6)for(let i=0;i<3;i++)add(t+i*.05,2425,2,4.2,-77,'ZigBee');
+    for(let i=0;i<26;i++)add(r()*120,pick(pool),bw,dur+pick([1.5,2.8,4.4]),-int(66,86),'other');
+    for(let i=0;i<26;i++)add(r()*120,pick(pool),pick([4.5,13.4,22]),dur,-int(66,86),'other');
+    for(const t of [int(3,8),int(14,20),int(27,start-5)])add(t+r()*.9,pick(other),bw,dur,-int(80,86),'match');
+    // Free-space level for a source moving between about 1200 m and 110 m.
+    const lvl=k=>{const x=near?k/(len-1):1-k/(len-1);return -44-20*Math.log10((1200-1090*x)/50)};
+    let h=0;for(let k=0;k<len;k++)for(let i=0,n=int(4,8);i<n;i++)add(start+k+(i+r()*.8)/n,hops[h++%hops.length],bw,dur,lvl(k),'uav');
+    rows.sort((a,b)=>a[0]-b[0]);return {v,rows,bw,dur};
+  });
+  function rf(v){
+    const s=sweep(v),u=x=>x.toFixed(1);
+    return {'rf_events.csv':table(['time_s','center_MHz','width_MHz','duration_ms','rssi_dBm'],s.rows.map(r=>[r[0].toFixed(3),r[1],r[2].toFixed(2),r[3].toFixed(2),r[4]]),v),
+      'profile.txt':'Training signal profile P-'+v+'\nBandwidth: '+u(s.bw)+' ± 0.4 MHz\nBurst duration: '+u(s.dur)+' ± 0.3 ms\nHopping: the center frequency changes from burst to burst.\nSeries: there are bursts in every second for at least 5 seconds in a row.\nThe profile is fictional and does not describe a real product.'};
+  }
+  function rfSolve(f){
+    const [bw,dur]=[...f['profile.txt'].matchAll(/: ([\d.,]+) ±/g)].map(m=>+m[1].replace(',','.'));
+    const hit=objects(f['rf_events.csv']).filter(r=>Math.abs(r.width_MHz-bw)<=.4&&Math.abs(r.duration_ms-dur)<=.3);
+    const run=runs(hit.map(r=>Math.floor(r.time_s)),5)[0],inside=hit.filter(r=>r.time_s>=run.start&&r.time_s<run.start+run.duration);
+    const mean=a=>a.reduce((s,r)=>s+r.rssi_dBm,0)/a.length,q=Math.floor(inside.length/4);
+    return {start:run.start,duration:run.duration,freqs:new Set(inside.map(r=>r.center_MHz)).size,trend:mean(inside.slice(-q))>mean(inside.slice(0,q))?0:1,claim:1};
+  }
+
+  /* ---- GNSS receiver on a vehicle, compared with an inertial track ---- */
+  const drive=memo(v=>{
+    const {int,r,norm,mix}=kit(v,9),loss={len:int(11,22)},drift={len:int(26,38),slope:int(15,38)/10},first=v%2===0;
+    const a=int(20,30),b=a+(first?loss:drift).len+int(22,32);loss.start=first?a:b;drift.start=first?b:a;
+    const mid=[a+(first?loss:drift).len,b],tail=Math.max(loss.start+loss.len,drift.start+drift.len);
+    const bridge=int(6,a-8),echo=int(mid[0]+7,mid[1]-8),bridge2=int(tail+5,tail+12);
+    const sky=[...mix(Array.from({length:31},(_,i)=>i+1)).slice(0,9).map(n=>'G'+String(n).padStart(2,'0')),...mix(Array.from({length:30},(_,i)=>i+1)).slice(0,7).map(n=>'E'+String(n).padStart(2,'0'))]
+      .map(id=>{const el=8+Math.round(76*r()**1.75);return {id,el,az:int(0,359),base:33+el/7.5+norm(1.3),w:0}});
+    let x=0,y=0,head=r()*6.28,speed=9,turn=0;const dir=r()*6.28,rows=[];
+    for(let t=0;t<150;t++){
+      turn=turn*.9+norm(.035);head+=turn;speed=Math.max(4,Math.min(16,speed+norm(.5)));x+=speed*Math.sin(head);y+=speed*Math.cos(head);
+      const inside=s=>t>=s.start&&t<s.start+s.len,lost=inside(loss),under=t===bridge||t===bridge+1||t===bridge2,pull=inside(drift),refl=t===echo||t===echo+1,ramp=t===loss.start-1||t===loss.start+loss.len;
+      const sats=sky.map(s=>{s.w=s.w*.7+norm(.6);let c=s.base+s.w;if(lost)c-=22+3*r();else if(under)c-=s.el>60?6:20;else if(ramp)c-=9;else if(refl)c-=s.el<40?10:4;else if(pull)c=46.3+norm(.35);
+        return {id:s.id,el:s.el,az:s.az,cn:Math.max(0,c)<12?0:c,used:false}});
+      for(const s of sats)s.used=s.cn>=(pull?30:refl?20:26);const n=sats.filter(s=>s.used),fix=!lost&&!under&&n.length>=4;
+      if(!fix)for(const s of n.slice(3))s.used=false;
+      const d=!fix?null:pull?1.8+drift.slope*(t-drift.start)+r()*.8:refl?19+r()*18:.6+r()*2.4,on=sats.filter(s=>s.used),seen=sats.filter(s=>s.cn>0),avg=seen.length?seen.reduce((q,s)=>q+s.cn,0)/seen.length:0;
+      const ang=pull?dir:r()*6.28,sd=seen.length?Math.sqrt(seen.reduce((q,s)=>q+(s.cn-avg)**2,0)/seen.length):0;
+      rows.push({t,fix,x,y,head,speed,d,gx:fix?x+d*Math.sin(ang):null,gy:fix?y+d*Math.cos(ang):null,sats,used:on.length,cn:avg,sd,agc:Math.round(lost?14+norm(2):pull?46+norm(1.5):ramp?41:68+norm(2))});
+    }
+    return {v,rows};
+  });
+  const deg=(m,scale)=>m/scale,LAT=49.84,LON=23.9;
+  const dm=(x,w)=>{const a=Math.abs(x),d=Math.floor(a);return String(d).padStart(w,'0')+((a-d)*60).toFixed(5).padStart(8,'0')};
+  const line=s=>'$'+s+'*'+[...s].reduce((q,c)=>q^c.charCodeAt(0),0).toString(16).toUpperCase().padStart(2,'0');
+  function nmea(v){
+    const out=[];
+    for(const p of drive(v).rows){
+      const u=new Date(T0+p.t*1000).toISOString(),hms=u.slice(11,19).replace(/:/g,'')+'.00',day=u.slice(8,10)+u.slice(5,7)+u.slice(2,4);
+      const pos=p.fix?dm(LAT+deg(p.gy,111320),2)+',N,'+dm(LON+deg(p.gx,71800),3)+',E':',,,';
+      out.push(line('GNGGA,'+hms+','+pos+','+(p.fix?1:0)+','+String(p.used).padStart(2,'0')+','+(p.fix?(.6+4/p.used).toFixed(2):'99.99')+','+(p.fix?'296.4,M,37.1,M':',M,,M')+',,'));
+      out.push(line('GNRMC,'+hms+','+(p.fix?'A':'V')+','+pos+','+(p.fix?(p.speed*1.94384).toFixed(3)+','+((p.head*57.2958%360+360)%360).toFixed(2):',')+','+day+',,,'+(p.fix?'A':'N')+',V'));
+      for(const [k,talk,sig] of [['G','GP',1],['E','GA',7]]){const s=p.sats.filter(s=>s.id[0]===k),n=Math.ceil(s.length/4);
+        for(let i=0;i<n;i++)out.push(line(talk+'GSV,'+n+','+(i+1)+','+String(s.length).padStart(2,'0')+s.slice(i*4,i*4+4).map(s=>','+s.id.slice(1)+','+String(s.el).padStart(2,'0')+','+String(s.az).padStart(3,'0')+','+(s.cn?String(Math.round(s.cn)).padStart(2,'0'):'')).join('')+','+sig))}
+    }
+    return out.join('\n');
+  }
+  function gnss(v){
+    return {'gnss.csv':table(['time_s','fix','sats','cn0_dBHz','cn0_spread_dB','agc_pct','delta_m'],drive(v).rows.map(p=>[p.t,p.fix?'3D':'none',p.used,p.cn.toFixed(1),p.sd.toFixed(1),p.agc,p.d==null?'':p.d.toFixed(1)]),v),'gnss.nmea':nmea(v)};
+  }
+  function gnssSolve(f){
+    const g=objects(f['gnss.csv']),lost=runs(g.filter(r=>r.fix==='none').map(r=>r.time_s),1).sort((a,b)=>b.duration-a.duration)[0];
+    return {start:lost.start,duration:lost.duration,shift:runs(g.filter(r=>r.fix==='3D'&&r.delta_m>15).map(r=>r.time_s),5)[0].start,claim:2};
+  }
+
+  const num=(id,label,min,max,hint)=>({id,label,type:'number',min,max,hint});
+  const list=[
+    {id:'wlan',lab:2,title:'Unknown access point',ico:'wifi',make:wlan,solve:wlanSolve,app:['shark','Open capture.pcap'],
+      brief:'Clients of the tbzz-lab network complain about disconnections. An adapter in monitor mode switched between channels 1, 6 and 11 for 60 s. Compare the recording with the list of permitted access points and find out who sends the Deauthentication frames.',
+      steps:['cat approved.csv','capinfos capture.pcap','where wlan.csv frame = Beacon and ssid = tbzz-lab | group bssid','tshark -r capture.pcap -Y "wlan.fc.type_subtype == 0x000c" | head -n 15'],
+      fields:[{id:'rogue',label:'BSSID of the access point that is not on the list',type:'text',hint:'Group the Beacons with the SSID tbzz-lab by bssid and compare each address with approved.csv to the last octet. Neighboring networks have a different SSID.'},
+        {id:'victim',label:'BSSID given in most of the Deauthentication frames',type:'text',hint:'The filter wlan.fc.type_subtype == 0x000c or the group command for Deauthentication frames.'},
+        num('count','How many such frames with this BSSID are in the recording',1,900,'Count all the Deauthentication frames with this BSSID in 60 s, including single ones.'),
+        {id:'claim',label:'Who sends the Deauthentication series?',type:'select',options:['The access point itself: the BSSID matches','Another device: the RSSI and the seq counter differ from those in the Beacons of this access point','Clients that are leaving the network'],hint:'Compare rssi_dBm and seq in the series and in the Beacons with the same BSSID in the same seconds.'}],
+      lesson:'The BSSID in an unprotected management frame can be set to anything. A forgery is given away by a jump in RSSI and a separate seq counter. A similar signal level in the series and in the unknown access point is a reason to search but does not prove that this is one device. PMF (802.11w) lets a client reject such frames: it is mandatory in WPA3, while in this recording the RSN says MFP Capable: False.'},
+    {id:'rf',lab:7,title:'The radio trace of a UAV',ico:'radio',make:rf,solve:rfSolve,app:['spectrum','Open the spectrum'],
+      brief:'The receiver scanned the 2.4 GHz band for 120 s and recorded the bursts it detected: Wi-Fi, Bluetooth, ZigBee and possibly a UAV link. The features of the signal in question and their tolerances are in profile.txt. Find a continuous series and describe it.',
+      steps:['cat profile.txt','stats rf_events.csv','where rf_events.csv width_MHz > 8 and width_MHz < 20 | head','plot rf_events.csv'],
+      fields:[num('start','First second of the series',0,119,'Select the bursts whose width and duration are both within the tolerance. Single matches are not a series. Drop the fractional part of the time.'),
+        num('duration','Duration of the series, s',1,120,'Count the seconds from the first to the last, inclusive.'),
+        num('freqs','How many center frequencies are in the series',1,40,'Take only the bursts of the series and group them by center_MHz.'),
+        {id:'trend',label:'How does the RSSI change in the series?',type:'select',options:['It rises: the source may have been approaching, the distance is unknown','It falls: the source may have been moving away, the distance is unknown'],hint:'Compare the mean RSSI of the first and the last quarter of the series. Single samples have a spread.'},
+        {id:'claim',label:'The series has ended. What does this mean?',type:'select',options:['The UAV has left the area','The receiver no longer sees this radio signal','The UAV is switched off'],hint:'Think of autonomous flight, control over optical fiber and a signal leaving the receiver’s range.'}],
+      lesson:'A match of just one feature gives false alarms, so we check the width, the duration and the continuity together. The radio method does not see aircraft without emission: those controlled over optical fiber, in autonomous flight or in radio silence. Confirmation needs another observation channel: acoustic, optical or radar.'},
+    {id:'gnss',lab:9,title:'Navigation incident',ico:'gnss',make:gnss,solve:gnssSolve,app:['navmon','Open the GNSS monitor'],
+      brief:'A receiver on a car recorded 150 s of movement. In one event the solution disappeared, in another it remained but the discrepancy with the inertial channel (delta_m) exceeded 15 m. Determine the limits of the events and their nature.',
+      steps:['stats gnss.csv','where gnss.csv fix = none','where gnss.csv delta_m > 15','grep GNRMC gnss.nmea | head -n 5'],
+      fields:[num('start','Start of the longest loss of the solution, s',0,149,'Select the rows with fix = none. Ignore short losses of 1–2 s, for example under a bridge.'),
+        num('duration','Its duration, s',1,150,'Count all the rows of this loss, inclusive.'),
+        num('shift','First second of a steady excess over 15 m',0,149,'An excess is steady if it lasts at least 5 s in a row. A short jump does not count.'),
+        {id:'claim',label:'The most probable explanation of the steady excess',type:'select',options:['Jamming: the receiver lost the satellites','Reflection: a short jump with a weak signal','Spoofing: there is a solution, the C/N₀ of all satellites is high and almost the same'],hint:'Look at fix, cn0_dBHz and cn0_spread_dB in the same seconds.'}],
+      lesson:'During jamming the C/N₀ and the AGC fall and the solution disappears. During spoofing the receiver reports normal operation, so a 3D state does not guarantee correct coordinates. An equal level of satellites at different elevations is unnatural: genuine signals differ. A growing discrepancy can also be caused by drift of the inertial sensor, so a third independent source is needed.'}
+  ];
+  const mac=s=>String(s??'').trim().toUpperCase().replace(/-/g,':');
+  const same=(f,a,b)=>f.type==='text'?mac(a)===b:a!==''&&a!=null&&Number(a)===b;
+  function check(c,files,answers){const key=c.solve(files);return c.fields.filter(f=>!same(f,answers[f.id],key[f.id]))}
+  function report(c,v,files,answers){
+    if(check(c,files,answers).length)return null;
+    return {type:'TBZZ_PC_case',lab:c.lab,case:c.id,title:c.title,variant:v,source:'synthetic',version:2,
+      'Answers':c.fields.map(f=>({'Indicator':f.label,'Value':f.type==='select'?f.options[+answers[f.id]]:f.type==='text'?mac(answers[f.id]):+answers[f.id]})),
+      conclusion:String(answers.note||'').slice(0,2400)};
+  }
+  return {list,parse,objects,check,report,runs,capture,sweep,drive,dissect,info,size,pcap,filter,KIND,T0};
+})();
+
+</script><script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v, C=ChannelLab, K=CaseLab;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),clip=(x,a,b)=>Math.max(a,Math.min(b,x));
+const glyph={
+ grid:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',
+ exit:'M10 4H4V20H10M10 12H21M16 7L21 12L16 17',
+ full:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
+ close:'M5 5L19 19M19 5L5 19',min:'M4 17H20',max:'M4 4H20V20H4Z',restore:'M7 7H20V20H7ZM4 16V4H16',
+ spectrum:'M2 20H22M3 17L6 15L8 16L10 6L12 15L14 9L16 16L19 13L21 16',gnss:'M12 21C7 15.5 5.5 12.5 5.5 9.5A6.5 6.5 0 0 1 18.5 9.5C18.5 12.5 17 15.5 12 21ZM12 7A2.5 2.5 0 1 0 12 12A2.5 2.5 0 1 0 12 7',
+ tile:'M3 4H10.5V20H3ZM13.5 4H21V20H13.5Z',flag:'M5 22V3M5 4H18L15 8.5L18 13H5',table:'M3 4H21V20H3ZM3 9H21M3 14.5H21M9 4V20',trash:'M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6',
+ desk:'M3 4H21V17H3ZM8 21H16M12 17V21',out:'M13 4H20V11M20 4L10 14M9 5H4V20H19V15',
+ terminal:'M4 6L10 12L4 18M12 18H20',files:'M2 7Q2 5 4 5H9L11 7H20Q22 7 22 9V17Q22 20 19 20H5Q2 20 2 17ZM2 10H22',
+ scope:'M2 12H6L9 5L13 20L16 9L18 12H22',
+ packets:'M12 2L22 7L12 12L2 7ZM3 12L12 17L21 12M3 17L12 22L21 17',
+ ble:'M5 7L17 17L11 22V2L17 7L5 17',lte:'M4 19V17M9 19V13M14 19V9M19 19V5',
+ radio:'M12 11L8 21M12 11L16 21M9 18H15M8.5 7Q5 10 8.5 13M15.5 7Q19 10 15.5 13M5.3 4Q-.5 10 5.3 16M18.7 4Q24.5 10 18.7 16M12 9V11',
+ report:'M5 2H14L20 8V22H5ZM14 2V8H20M9 17V15M12 17V11M15 17V13',
+ note:'M5 4H19V20H5ZM9 2V6M15 2V6M9 10H15M9 14H14',
+ help:'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M9.3 9A2.7 2.7 0 1 1 13 11.6Q12 12 12 14M12 17H12.01',
+ labs:'M3 5Q8 3 12 6Q16 3 21 5V20Q16 18 12 21Q8 18 3 20ZM12 6V21',
+ shield:'M12 2L21 6V11C21 16 17 20 12 22C7 20 3 16 3 11V6ZM8 12L11 15L16 9',
+ detector:'M12 3A9 9 0 1 0 21 12M12 7A5 5 0 1 0 17 12M12 12L20 4',
+ wifi:'M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 20H12.05',
+ download:'M12 3V15M7 10L12 15L17 10M4 16V21H20V16',
+ next:'M4 12H20M14 6L20 12L14 18',save:'M4 4H17L20 7V20H4ZM8 4V10H15V4M8 20V14H16V20'
+};
+const palettes={grid:['#909eff','#5946cb'],files:['#60ccff','#2064c6'],packets:['#2cd1c6','#03769e'],terminal:['#344b62','#0a172a','#7dffe5'],ble:['#70b6ff','#235ee5'],lte:['#b28bff','#6540c4'],scope:['#44ead0','#067c79'],radio:['#ffaf6e','#d14d41'],report:['#86a7ff','#455cd4'],note:['#ffde76','#eb992c','#392a1d'],help:['#5688ae','#2e4e76'],labs:['#8c9cff','#6156cd'],shield:['#57c8fe','#3263bc'],detector:['#48bd98','#166857'],wifi:['#74c9fc','#2765bf'],spectrum:['#ffb35c','#b8413a'],gnss:['#62d9a4','#1c7560'],flag:['#ff8fa3','#c23a63'],table:['#7ee0b0','#1f8767'],desk:['#435e7e','#1c293c']};
+const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='lte'?3:1.85)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyph[k]+'"/></svg>';
+const icon=k=>{let [a,b,f]=palettes[k]||palettes.labs;return '<i class="appicon" style="--hi:'+a+';--lo:'+b+';--fg:'+(f||'white')+'">'+svg(k)+'</i>'};
+document.querySelectorAll('[data-symbol]').forEach(i=>i.innerHTML=svg(i.dataset.symbol));
+const rootURL=new URL('./',location.href),compact=()=>matchMedia('(max-width:710px),(max-height:500px)').matches;
+const params=new URLSearchParams(location.search),prefix='tbzz.pc.1.';
+let storageOK=true;
+function read(key,def){try{return JSON.parse(localStorage.getItem(prefix+key)??'null')??def}catch{return def}}
+function store(key,val){try{localStorage.setItem(prefix+key,JSON.stringify(val));return true}catch{storageOK=false;return false}}
+const PROGRESS='tbzz.lab.progress.v1',stepNames=['Experiment','Report','VNS'];
+function progress(){try{const p=JSON.parse(localStorage.getItem(PROGRESS)||'{}');return p&&typeof p==='object'?p:{}}catch{return {}}}
+const labSteps=n=>[0,1,2].map(i=>progress()[n]?.[i]===true);
+let v=[Number(params.get('v')),read('v',1),1].find(C.valid),data=C.create(v),answer={},note='',report=null,cases={},caseFiles={};
+const files=new Map(),windows=new Map();
+let z=1,active='',noticeTimer,moving=null;
+function toast(s){clearTimeout(noticeTimer);put('toast',s);$('toast').hidden=false;noticeTimer=setTimeout(()=>$('toast').hidden=true,4200)}
+function safeSave(){if(!store('work.'+v,{note,answer,report,cases}))toast('Local saving is unavailable. Download important files to your device.')}
+const apps={},native=(id,name,ico,width,height,run,tags='')=>apps[id]={id,name,ico,width,height,run,tags};
+const web=(id,name,ico,url,lab=0,tags='')=>apps[id]={id,name,ico,url,lab,tags};
+const groups=[['Recordings and instruments',['shark','spectrum','navmon','devices']],['Desktop',['cases','terminal','files','data','note','help']],['Lab programs',['scope','packets','ble','lte','radio','detector','mod','wifi','iot','mobile']],['Course',['labs','guide','defense','report']]];
+native('terminal','Terminal','terminal',555,334,terminal,'shell console');
+native('files','My files','files',670,455,fileManager,'disk csv json');
+native('cases','Task','flag',690,620,caseApp,'investigation practice case');
+native('data','Data viewer','table',760,600,dataView,'table chart csv');
+native('shark','Wi-Fi frame analyzer','packets',980,650,shark,'wireshark pcap 802.11 tshark capture');
+native('spectrum','2.4 GHz spectrum','spectrum',940,640,spectrum,'waterfall sdr uav drone radio');
+native('navmon','GNSS monitor','gnss',940,650,navmon,'navigation satellites nmea jamming');
+native('note','Notes','note',520,412,notepad,'notepad notebook');
+native('help','Help','help',570,500,manual);
+native('scope','Channel monitor','scope',790,716,monitor,'SNR task 1');
+native('labs','Labs','labs',780,620,course,'course labs');
+web('packets','Packet analyzer','packets','packet-analyzer-v2.html',2,'Wireshark Wi-Fi frames PCAP');
+web('ble','BLE scanner','ble',()=> 'instruments.html?lab=3&v='+v,3,'Bluetooth');
+web('lte','LTE handover','lte',()=> 'instruments.html?lab=4&v='+v,4,'cells cellular');
+web('radio','SDR receiver','radio',()=> 'radio.html?lab=5&v='+v,5,'spectrogram radio HackRF');
+web('detector','Detector','detector',()=> 'radio.html?lab=6&v='+v,6,'threshold');
+for(const [n,t,icon,k] of [[1,'Field measurements','scope','field fence range'],[6,'Detector builder','detector','matrix threshold'],[7,'Observation post','spectrum','uav drone microphone camera'],[8,'Platform recognition','spectrum','classes rules uav drone'],[9,'GNSS anomaly detector','gnss','jamming spoofing'],[10,'Communication node audit','shield','risk measures']])web('bench'+n,t,icon,()=>'bench.html?lab='+n+'&v='+v,n,'bench '+k);
+web('worldcases','Real-world cases','flag','world-cases.html',0,'events incidents ai examples');
+web('devices','Department devices','radio',()=>'devices.html?v='+v,0,'HackRF Ubertooth Raspberry Pi sensor Wi-Fi adapter real devices recording file practical');
+web('aidetector','Should you trust an AI detector?','detector',()=>'ai-detector.html?v='+v,6,'ai neural network detector bench');
+web('mod','SDR modulation','scope','sdr-modulation.html',5);
+web('wifi','Wi-Fi protection','wifi','wifi-security.html',2,'WLAN');
+web('iot','IoT security','shield','iot-security.html',3,'RFID NFC LoRaWAN Zigbee');
+web('mobile','Mobile networks','lte','mobile-security.html',4,'GSM LTE 5G');
+web('defense','Cyber defense','shield','cyber-defense.html?lab=1');
+web('guide','Instructions · Lab 1','help',()=>'guide.html?lab=1&v='+v,1,'how to do the steps screenshots');
+web('report','Report editor','report','report-studio.html?lab=1',0,'report');
+const labNames=['','Radio channel parameters','WLAN protection','IoT device profiles','Cellular networks','Frequency, bandwidth and modulation','Transmitter detection','UAV radio signatures','Platform recognition','Navigation data integrity','Security audit'];
+const sections=['','guide','','','','','perimeter','signatures','flightlog','gnss','audit'];
+const labID=n=>({2:'wifi',3:'iot',4:'mobile',5:'mod'})[n]||'lr'+n;
+for(let i=1;i<=10;i++){
+  if(sections[i]) web('lr'+i,'Lab '+i+' · '+labNames[i],'labs',()=> 'index.html?case='+v+'#'+(i===1?'channel':sections[i]),i);
+  if(i>1){
+    web('guide'+i,'Instructions · Lab '+i,'help',()=>'guide.html?lab='+i+'&v='+v,i);
+    web('report'+i,'Report · Lab '+i,'report','report-studio.html?lab='+i,i);
+    web('defense'+i,'Cyber defense · Lab '+i,'shield','cyber-defense.html?lab='+i,i);
+  }
+}
+const byLab=(app,n)=>app+(n===1?'':n);
+function course(w){
+  const total=labNames.slice(1).filter((_,i)=>labSteps(i+1).every(Boolean)).length;
+  w.pane.innerHTML='<div class="pad"><div class="row"><h2>Labs</h2><span class="gap"></span><span class="tag '+(total?'ok':'')+'">'+total+' / 10 completed</span></div><p>The marks are shared with the home page. This is a self-assessment, not the instructor’s grade.</p><div>'+labNames.slice(1).map((name,i)=>{const n=i+1,st=labSteps(n);return '<div class="labRow"><span class="number">'+pad(n)+'</span><b>'+name+'</b><div class="row"><button data-app="'+labID(n)+'">Open</button>'+(apps['bench'+n]?'<button data-app="bench'+n+'">Bench</button>':'')+'<button data-app="'+byLab('guide',n)+'">Instructions</button><button data-app="'+byLab('defense',n)+'">Defense</button><button data-app="'+byLab('report',n)+'">Report</button></div><div class="steps3">'+stepNames.map((t,k)=>'<label><input type="checkbox" data-step="'+n+'-'+k+'" '+(st[k]?'checked':'')+' aria-label="Lab '+n+': '+t+'">'+t+'</label>').join('')+'</div></div>'}).join('')+'</div><div class="row"><a href="./labs.html">To the home page</a><span class="gap"></span><a href="./illustrated-guide.pdf" target="_blank" rel="noopener">PDF instructions ↗</a></div></div>';
+  w.pane.onchange=e=>{
+    const [n,k]=(e.target.dataset.step||'').split('-');if(!n)return;
+    const p=progress(),st=labSteps(n);st[k]=e.target.checked;p[n]=st;
+    try{localStorage.setItem(PROGRESS,JSON.stringify(p))}catch{toast('Local saving is unavailable.')}
+    const top=w.pane.scrollTop,id=e.target.dataset.step;course(w);w.pane.scrollTop=top;w.pane.querySelector('[data-step="'+id+'"]').focus({preventScroll:true});
+  };
+}
+window.addEventListener('storage',e=>{if(e.key===PROGRESS&&windows.has('labs'))course(windows.get('labs'))});
+
+
+const pinned=['cases','terminal','files','scope','shark','spectrum','navmon','radio','note','report'];
+function dock(){
+  const button=(id,k,name,attrs,cls='')=>'<button class="'+cls+'" title="'+esc(name)+'" aria-label="'+esc(name)+'" '+attrs+'>'+icon(k)+'</button>';
+  const items=[...new Set([...(compact()?['cases','terminal','files','labs','note']:pinned),...windows.keys()])];
+  $('dock').innerHTML=button('grid','grid','All programs','data-toggle="menu"')+'<span class="sep"></span>'+
+    items.map(id=>button(id,apps[id].ico,apps[id].name,'data-switch="'+id+'"',windows.has(id)?'run'+(active===id?' front':''):'')).join('')+
+    '<span class="sep"></span>'+button('desk','desk','Show the desktop','data-toggle="desktop"');
+  put('active',apps[active]?.name||'Desktop');$('tile').hidden=compact()||shown().length<2;saveLayout();
+  const current=$('dock').querySelector('.front');if(current)current.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function shortcuts(){
+  const ids=['cases','labs','shark','spectrum','navmon','terminal'];
+  $('shortcuts').innerHTML=ids.map(id=>'<button class="shortcut" data-app="'+id+'">'+icon(apps[id].ico)+'<span>'+apps[id].name+'</span></button>').join('');
+}
+function programs(){
+  const q=$('find').value.trim().toLocaleLowerCase('uk');
+  let content='';
+  for(const [title,ids] of [...groups,...(q?[['Labs',labNames.slice(1).map((_,i)=>labID(i+1))]]:[])]){
+    let matches=ids.map(id=>{
+      const a=apps[id],lab=title==='Labs',label=lab?'Lab '+a.lab+' · '+labNames[a.lab]:a.name;
+      if(![label,lab?'':a.tags,lab?'':a.id].join(' ').toLocaleLowerCase('uk').includes(q))return '';
+      return '<button data-app="'+id+'">'+icon(a.ico)+'<span>'+label+'</span></button>';
+    }).join('');
+    if(matches)content+='<div class="groupTitle">'+title+'</div><div class="appgrid">'+matches+'</div>';
+  }
+  $('results').innerHTML=content||'<p>Nothing found. Try “BLE” or “Lab 3”.</p>';
+}
+function menu(open=$('launcher').hidden){
+  $('launcher').hidden=!open;$('menu').setAttribute('aria-expanded',String(open));
+  if(open){$('find').value='';programs();$('find').focus()}
+}
+$('menu').onclick=()=>menu();$('tile').onclick=tile;$('dismiss').onclick=()=>menu(false);
+$('find').oninput=programs;
+$('find').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click()};
+const shown=()=>[...windows.values()].filter(w=>!w.el.hidden).sort((a,b)=>+b.el.style.zIndex-+a.el.style.zIndex);
+let layoutReady=false,layoutTimer;
+function saveLayout(){
+  if(!layoutReady)return;clearTimeout(layoutTimer);
+  layoutTimer=setTimeout(()=>store('layout',[...windows.values()].sort((a,b)=>+a.el.style.zIndex-+b.el.style.zIndex).slice(-5).map(w=>({id:w.id,x:w.x,y:w.y,w:w.w,h:w.h,max:w.max,off:w.el.hidden}))),200);
+}
+function half(w,side){
+  if(w.max)maximize(w);
+  const W=$('stage').clientWidth,H=$('stage').clientHeight;
+  Object.assign(w,{w:W/2-9,h:H-10,x:side?W/2+3:6,y:5});place(w);
+}
+function tile(){const [a,b]=shown();if(!b)return;const left=a.x<=b.x;half(a,left?0:1);half(b,left?1:0);focusWin(b);focusWin(a);saveLayout()}
+function place(w){
+  const W=$('stage').clientWidth,H=$('stage').clientHeight,full=compact()||w.max;
+  w.w=clip(w.w,Math.min(344,W),W);w.h=clip(w.h,Math.min(216,H),H);
+  w.x=clip(w.x,0,W-w.w);w.y=clip(w.y,0,H-w.h);
+  w.el.classList.toggle('max',full);
+  Object.assign(w.el.style,{left:(full?0:w.x)+'px',top:(full?0:w.y)+'px',width:(full?W:w.w)+'px',height:(full?H:w.h)+'px'});
+}
+function focusWin(w,focus=true){
+  if(!w)return;
+  w.el.hidden=false;w.el.style.zIndex=++z;
+  for(const a of windows.values())a.el.classList.toggle('live',a===w);
+  if(active!==w.id){active=w.id;dock()}
+  if(focus){if(w.focus)w.focus();else w.pane.focus({preventScroll:true})}
+}
+function hideAll(){
+  for(let w of windows.values())w.el.hidden=true;
+  active='';dock();
+}
+function nextWin(){
+  let top=[...windows.values()].filter(w=>!w.el.hidden).sort((a,b)=>+b.el.style.zIndex-+a.el.style.zIndex)[0];
+  if(top)focusWin(top);else{active='';dock()}
+}
+function removeWin(w,close){
+  if(close){
+    w.cleanup?.();w.el.remove();windows.delete(w.id);
+  }else w.el.hidden=true;
+  nextWin();dock();
+}
+function maximize(w){
+  if(compact())return;
+  w.max=!w.max;place(w);
+  const b=w.el.querySelector('.maximize'),text=w.max?'Restore the size':'Maximize';
+  b.innerHTML=svg(w.max?'restore':'max');b.title=text;b.setAttribute('aria-label',text);saveLayout();
+}
+function drag(e,w,resizing){
+  if(compact()||w.max||e.button!==0||e.target.closest('button'))return;
+  e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);
+  moving={w,resizing,x:e.clientX,y:e.clientY,l:w.x,t:w.y,width:w.w,height:w.h,ptr:e.pointerId};
+  document.body.classList.add('moving');
+}
+window.addEventListener('pointermove',e=>{
+  if(!moving||moving.ptr!==e.pointerId)return;
+  let {w,x,y,l,t,width,height,resizing}=moving;
+  if(resizing){w.w=Math.min(width+e.clientX-x,$('stage').clientWidth-l);w.h=Math.min(height+e.clientY-y,$('stage').clientHeight-t)}
+  else{w.x=l+e.clientX-x;w.y=t+e.clientY-y}
+  place(w);
+  const zone=resizing?-1:e.clientX<14?0:e.clientX>innerWidth-14?1:-1,q=$('snap').style;moving.zone=zone;
+  q.display=zone<0?'none':'block';if(zone>=0){q.left=zone?'50%':'5px';q.width='calc(50% - 5px)';q.top='5px';q.bottom='5px'}
+});
+function release(){if(moving){if(moving.zone>=0)half(moving.w,moving.zone);saveLayout()}moving=null;$('snap').style.display='none';document.body.classList.remove('moving')}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,release);
+function winButton(cls,k,title){return '<button class="'+cls+'" title="'+title+'" aria-label="'+title+'">'+svg(k)+'</button>'}
+function launch(id){
+  const a=apps[id];if(!a){toast('There is no such program.');return}
+  menu(false);
+  let w=windows.get(id);
+  if(w){focusWin(w);return w}
+  const W=$('stage').clientWidth,H=$('stage').clientHeight,delta=windows.size%4;
+  const width=Math.min(a.width||Math.max(W*.88,900),W-18),height=Math.min(a.height||H-26,H-18);
+  const left=id==='terminal'?Math.max(112,Math.min(W*.15,(W-width)/2,W-width-300)):Math.max(10,(W-width)/2-22+delta*16);
+  const top=id==='terminal'?Math.max(20,(H-height)*.39):(H-height)/2+delta*7-10;
+  const el=document.createElement('section');el.className='window '+(id==='terminal'?'terminal':'');el.setAttribute('aria-label',a.name);
+  el.innerHTML='<div class="titlebar">'+icon(a.ico)+'<strong>'+a.name+'</strong><div class="winBtns">'+
+    (a.url&&a.lab&&!/^(report|defense|guide)/.test(a.id)?'<button data-app="'+byLab('guide',a.lab)+'" title="Instructions for Lab '+a.lab+'" aria-label="Instructions for Lab '+a.lab+'">'+svg('help')+'</button><button data-app="'+byLab('report',a.lab)+'" title="Report for Lab '+a.lab+'" aria-label="Report for Lab '+a.lab+'">'+svg('report')+'</button>':'')+(a.url?winButton('pop','out','Open separately'):'')+winButton('minimize','min','Collapse')+winButton('maximize','max','Maximize')+winButton('close','close','Close')+
+    '</div></div><div class="pane"></div><div class="size" aria-hidden="true"></div>';
+  const pane=el.querySelector('.pane');pane.tabIndex=-1;
+  w={el,pane,id,x:left,y:top,w:width,h:height,max:false};
+  windows.set(id,w);$('windows').append(el);place(w);
+  el.addEventListener('pointerdown',()=>{if(active!==id) focusWin(w,false)},true);
+  el.addEventListener('focusin',()=>{if(active!==id)focusWin(w,false)});
+  const title=el.querySelector('.titlebar');
+  title.onpointerdown=e=>drag(e,w,false);
+  title.ondblclick=e=>{if(!e.target.closest('button'))maximize(w)};
+  el.querySelector('.size').onpointerdown=e=>drag(e,w,true);
+  el.querySelector('.minimize').onclick=()=>removeWin(w,false);
+  el.querySelector('.close').onclick=()=>removeWin(w,true);
+  el.querySelector('.maximize').onclick=()=>maximize(w);
+  if(a.url)embed(w,a);else a.run(w);
+  focusWin(w);
+  return w;
+}
+function switchWin(id){
+  if(active===id&&windows.has(id))removeWin(windows.get(id),false);
+  else launch(id);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-app],[data-switch],[data-toggle],[data-next]');if(!b)return;
+  if('next' in b.dataset){openNext();return}
+  if(b.dataset.app)launch(b.dataset.app);
+  else if(b.dataset.switch)switchWin(b.dataset.switch);
+  else if(b.dataset.toggle==='menu')menu();
+  else {menu(false);if(active)hideAll();else{let back=[...windows.values()].sort((a,b)=>+b.el.style.zIndex-+a.el.style.zIndex)[0];if(back)focusWin(back)}}
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#launcher,#menu,[data-toggle=menu]'))menu(false)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'&&!$('chooser').open){e.preventDefault();menu(true)}});
+window.addEventListener('resize',()=>{for(const w of windows.values())place(w);dock()});
+window.addEventListener('blur',()=>{release();setTimeout(()=>{const f=document.activeElement;for(let w of windows.values())if(w.frame===f){menu(false);focusWin(w,false)}},0)});
+
+
+const fileExt=name=>name.toLowerCase().split('.').pop();
+const reportName=()=>'PHY_PC_v'+pad(v)+'.json';
+const caseName=c=>'TBZZ_LR'+pad(c.lab)+'_case_v'+pad(v)+'.json';
+function persistFiles(){if(!store('files',[...files]))toast('The copy is available only until the page is refreshed: the browser storage is full.')}
+function documents(){
+  const list=new Map([['channel.csv',{text:data.csv,info:'Measurements over 60 s · variant '+v,lab:1}],
+    ['notes.txt',{text:note,info:'Personal notes · variant '+v}],
+    ['readme.txt',{text:instructions(),info:'How to do the exercise'}]]);
+  for(const [name,text] of Object.entries(caseFiles)){const c=K.list.find(c=>c.files.includes(name));list.set(name,{text,info:'Task “'+c.title+'” · variant '+v,lab:name.endsWith('.csv')?c.lab:0})}
+  list.set('capture.pcap',{text:'',binary:()=>K.pcap(K.capture(v).frames),info:'802.11 frames with radiotap · opens in Wireshark'});
+  for(const c of K.list)if(cases[c.id]?.report)list.set(caseName(c),{text:JSON.stringify(cases[c.id].report,null,2),info:'Result of the task “'+c.title+'”',lab:c.lab});
+  if(report)list.set(reportName(),{text:JSON.stringify(report,null,2),info:'Result of the monitor · saved',lab:1});
+  for(const [name,entry] of files)list.set(name,entry);
+  return list;
+}
+function saveFile(name){
+  const f=documents().get(name);if(!f)return;
+  const blob=new Blob([f.binary?f.binary():f.text],{type:f.binary?'application/vnd.tcpdump.pcap':({'json':'application/json','csv':'text/csv','txt':'text/plain'}[fileExt(name)]||'text/plain')+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function refreshFiles(){const w=windows.get('files');if(w)fileManager(w)}
+function appUrl(a){
+ const u=new URL(typeof a.url==='function'?a.url():a.url,rootURL);
+ if(a.lab||/^(report|defense)$/.test(a.id)){
+  if(a.lab===10&&v>30)return new URL('guide.html?lab=10&v='+v,rootURL);
+  u.searchParams.set(u.pathname.endsWith('/index.html')?'case':'v',String(v))
+ }
+ return u
+}
+function knownLab(filename,fallback,raw){
+  if(fileExt(filename)==='json'){
+    try {let r=JSON.parse(raw);if(r.type==='TBZZ_report_draft'||r.origin==='imported')return 0;
+    if(Number.isInteger(r.lab)&&r.lab<=10&&r.lab>0)return r.lab;}catch{return 0}
+  }
+  const n=filename.match(/^(?:TBZZ_)?(?:CYBER_)?LR0?([1-9]|10)(?:_|\.|$)/i);
+  if(n)return +n[1];
+  const group=filename.match(/^(PHY|WLAN|IoT|MOB|TBZZ_analyzer)_/i);
+  return group?({phy:1,wlan:2,tbzz_analyzer:2,iot:3,mob:4})[group[1].toLowerCase()]:fallback;
+}
+async function copyGenerated(a,anchor){
+  const name=anchor.download;
+  if(!/^[\w.-]{1,140}\.(json|csv|txt)$/i.test(name)||!anchor.href.startsWith('blob:'+location.origin+'/')||a.id.startsWith('report'))return;
+  try{
+    const blob=await (await fetch(anchor.href)).blob();
+    if(blob.size>1048576)return;
+    const raw=await blob.text();
+    const lab=knownLab(name,a.lab,raw);
+    if(!lab||!raw)return;
+    if(files.get(name)?.text===raw)return;
+    if(files.size>=32){toast('“My files” already has 32 copies. Delete the extra ones. The file was downloaded in the usual way.');return}
+    let unique=name,n=1;
+    while(documents().has(unique))unique=name.replace(/(\.\w+)$/,'_'+(++n)+'$1');
+    files.set(unique,{text:raw,lab,info:'Copy from the program “'+a.name+'”'});
+    persistFiles();refreshFiles();toast('“My files” has a copy of '+unique);
+  }catch{/* The original browser download remains available. */}
+}
+function embed(w,a){
+  const frame=document.createElement('iframe');w.frame=frame;
+  frame.title=a.name;
+  const url=appUrl(a);
+  if(a.id.startsWith('report'))url.searchParams.set('desktop','2');
+  frame.src=url.href;
+  w.el.querySelector('.pop').onclick=()=>window.open(url.href,'_blank','noopener');
+  frame.addEventListener('load',()=>{
+    let doc;
+    try{doc=frame.contentDocument;if(!doc||!doc.URL.startsWith(rootURL.href))return}catch{return}
+    frame.contentWindow.addEventListener('focus',()=>{if(!w.el.hidden&&windows.has(w.id))focusWin(w,false)});
+    doc.addEventListener('pointerdown',()=>{menu(false);if(active!==w.id)focusWin(w,false)},true);
+    doc.addEventListener('click',e=>{
+      const link=e.target.closest?.('a[href]');if(!link||e.defaultPrevented)return;
+      if(link.hasAttribute('download')){copyGenerated(a,link);return}
+      if(e.ctrlKey||e.metaKey||e.shiftKey||link.target==='_blank')return;
+      const u=new URL(link.href);
+      if(u.origin!==rootURL.origin||!u.href.startsWith(rootURL.href))return;
+      const path=u.pathname.slice(rootURL.pathname.length);
+      if(path==='desktop.html'){e.preventDefault();const t=u.searchParams.get('app');if(apps[t])launch(t);else hideAll();return}
+      if(path==='labs.html'){e.preventDefault();launch('labs');return}
+      if(path==='guide.html'){
+        const target=byLab('guide',clip(parseInt(u.searchParams.get('lab'),10)||a.lab||1,1,10));
+        if(target!==w.id){e.preventDefault();launch(target);if(u.hash){const g=windows.get(target);if(g.frame.contentDocument?.getElementById('out')?.childElementCount)g.frame.contentWindow.location.hash=u.hash;else g.anchor=u.hash}}
+        return;
+      }
+      if(a.id.startsWith('guide')){
+        const n=[...Array(10).keys()].map(i=>i+1).find(i=>{const x=appUrl(apps[labID(i)]);return x.pathname===u.pathname&&(x.hash===u.hash||!x.hash)})||(path==='index.html'&&u.hash==='#channel'?1:0);
+        if(n){e.preventDefault();launch(labID(n));return}
+      }
+      if(path==='report-studio.html'||path==='cyber-defense.html'){
+        const n=clip(parseInt(u.searchParams.get('lab'),10)||a.lab||1,1,10);
+        const target=byLab(path==='report-studio.html'?'report':'defense',n);
+        if(target!==w.id){e.preventDefault();launch(target)}
+        return;
+      }
+      if(path==='instruments.html'||path==='radio.html'){
+        const target=path==='instruments.html'?(u.searchParams.get('lab')==='4'?'lte':'ble'):(u.searchParams.get('lab')==='6'?'detector':'radio');
+        if(target!==w.id){e.preventDefault();launch(target)}
+        return;
+      }
+      if(path==='world-cases.html'){if(w.id!=='worldcases'){e.preventDefault();launch('worldcases')}return}
+      if(path==='devices.html'){if(w.id!=='devices'){e.preventDefault();launch('devices')}return}
+      if(path==='ai-detector.html'){if(w.id!=='aidetector'){e.preventDefault();launch('aidetector')}return}
+      if(path==='bench.html'){const target='bench'+(u.searchParams.get('lab')||1);if(apps[target]&&target!==w.id){e.preventDefault();launch(target)}return}
+      if(path==='index.html'&&u.hash&&a.id.startsWith('guide')){const n=sections.indexOf(u.hash.slice(1));if(n>1){e.preventDefault();launch('lr'+n);return}}
+      const dest=Object.values(apps).find(b=>b.url&&appUrl(b).href===u.href);
+      if(dest&&dest.id!==w.id){e.preventDefault();launch(dest.id)}
+    },true);
+    dress(doc);syncVariant(w,true);
+    if(w.anchor){doc.getElementById(w.anchor.slice(1))?.scrollIntoView();w.anchor=''}
+    if(w.pending){const f=w.pending;w.pending=null;sendSource(w,f)}
+  });
+  w.pane.append(frame);w.fv=v;
+}
+/* Inside a window the course header repeats the desktop panel, so it is folded away. */
+function dress(doc){
+  const st=doc.createElement('style');
+  st.textContent='.ws-top,.ws-return,main~footer{display:none!important}body>header:not(:has(nav)){padding-top:14px!important;padding-bottom:10px!important}body>header:not(:has(nav)) h1{font-size:clamp(20px,3vw,27px)!important;margin:4px 0!important}main{padding-top:12px}html{scrollbar-width:thin;scrollbar-color:#46597a transparent}';
+  doc.head.append(st);
+}
+const ownVariant=a=>/^(lr1|lr10|labs|report\d*|guide\d*)$/.test(a.id);
+function applyButton(doc){return doc.getElementById('apply')?.closest('.panel')?.contains(doc.getElementById('variant'))?doc.getElementById('apply'):doc.getElementById('load')}
+function frameVariant(w){
+  const a=apps[w.id];
+  if(typeof a.url==='function')return +new URLSearchParams(w.frame.contentWindow.location.search).get(a.lab>=6&&a.id.startsWith('lr')?'case':'v')||w.fv;
+  return +w.frame.contentDocument.getElementById('variant')?.value||0;
+}
+/* Moves a program to the desktop variant. Programs that hold answers ask first, so those stay as they are. */
+function syncVariant(w,quiet){
+  const a=apps[w.id];w.el.querySelector('.sync')?.remove();
+  if(!w.frame||ownVariant(a)||(a.lab===10&&v>30))return;
+  let doc,now;try{doc=w.frame.contentDocument;now=frameVariant(w)}catch{return}
+  if(!now||now===v)return;
+  if(typeof a.url!=='function'&&quiet){
+    const win=w.frame.contentWindow,ask=win.confirm,btn=applyButton(doc);if(!btn)return;
+    let busy=false;win.confirm=()=>{busy=true;return false};
+    try{doc.getElementById('variant').value=v;btn.click()}finally{win.confirm=ask}
+    if(!busy&&frameVariant(w)===v)return;
+  }
+  const bar=document.createElement('div');bar.className='sync';bar.setAttribute('role','status');
+  bar.innerHTML='<span>This is variant '+now+', the desktop has '+v+'.</span><button data-go>Switch to variant '+v+'</button><button data-stay class="quiet">Keep</button>';
+  w.el.querySelector('.titlebar').after(bar);
+  bar.querySelector('[data-stay]').onclick=()=>bar.remove();
+  bar.querySelector('[data-go]').onclick=()=>{
+    if(typeof a.url==='function'){w.fv=v;w.frame.src=appUrl(a).href;bar.remove();return}
+    const field=w.frame.contentDocument.getElementById('variant');field.value=v;applyButton(w.frame.contentDocument)?.click();
+    if(+field.value===v)bar.remove();
+  };
+}
+function sendSource(w,f){
+  const doc=w.frame?.contentDocument,chooser=doc?.getElementById('files'),target=doc?.getElementById('lab');
+  if(!chooser||!target||+target.value!==f.lab){
+    toast('In the editor choose Lab '+f.lab+' and add the file with “Add files”.');return;
+  }
+  try{
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([f.text],f.name,{type:fileExt(f.name)==='json'?'application/json':'text/plain'}));
+    chooser.files=transfer.files;
+    chooser.dispatchEvent(new Event('change',{bubbles:true}));
+    chooser.scrollIntoView({block:'center'});
+    toast('Passed to the editor of Lab '+f.lab+'. Check the message next to “Add files”.');
+  }catch{toast('Download the file to your device and choose it in the report editor.')}
+}
+function toReport(name){
+  const f=documents().get(name);if(!f?.lab)return;
+  const w=launch(byLab('report',f.lab)),request={...f,name};
+  if(w.frame.contentDocument?.getElementById('files'))sendSource(w,request);
+  else w.pending=request;
+}
+function openDoc(name){
+  if(name==='channel.csv')launch('scope');
+  else if(name==='notes.txt')launch('note');
+  else if(name==='readme.txt')launch('help');
+  else if(fileExt(name)==='csv')showData(name);
+  else if(name==='capture.pcap')launch('shark');
+  else{const w=launch('files');fileManager(w,name)}
+}
+function fileManager(w,preview=''){
+  const docs=documents(),selected=docs.get(preview);
+  const tools=name=>'<div class="fileActions">'+(docs.get(name).lab?'<button data-attach="'+esc(name)+'">To the Lab '+docs.get(name).lab+' report</button>':'')+'<button data-down="'+esc(name)+'" aria-label="Download '+esc(name)+'" title="Download to your device"><i>'+svg('download')+'</i>Save</button>'+(files.has(name)?'<button data-del="'+esc(name)+'" aria-label="Delete '+esc(name)+'" title="Delete the copy"><i>'+svg('trash')+'</i></button>':'')+'</div>';
+  if(selected){
+    w.pane.innerHTML='<div class="pad"><div class="toolbar"><button data-back>← Back</button><strong>'+esc(preview)+'</strong></div>'+tools(preview)+'<pre class="preview"></pre></div>';
+    w.pane.querySelector('pre').textContent=selected.text.slice(0,30000)+(selected.text.length>30000?'\n… Download the file to see all of it.':'');
+  }else{
+    let html='<div class="pad"><div class="row"><h2>My files</h2><span class="gap"></span><small>Variant '+v+' · /home/student</small></div><div>';
+    for(const [name,f] of docs){
+      html+='<div class="file">'+icon(name==='notes.txt'?'note':name==='channel.csv'?'scope':name==='readme.txt'?'help':fileExt(name)==='csv'?'table':fileExt(name)==='pcap'?'packets':fileExt(name)==='nmea'?'gnss':'report')+
+      '<button class="item" data-open="'+esc(name)+'">'+esc(name)+'<small>'+esc(f.info)+'</small></button>'+tools(name)+'</div>';
+    }
+    w.pane.innerHTML=html+'</div><small>“Save” downloads a file to your device. Copies of JSON, CSV and TXT exports from the programs stay here after the page is refreshed.</small><div class="row"><button data-wipe class="quiet">Clear the desktop…</button></div><section data-confirm hidden><p>The notes, answers and file copies of the desktop will be deleted for all variants. Drafts inside the programs and downloaded files will stay.</p><div class="row"><button data-keep>Keep</button><button data-wipeall>Yes, clear</button></div></section></div>';
+  }
+  w.pane.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const a=b.dataset;
+    if(a.open)openDoc(a.open);
+    if(a.down)saveFile(a.down);
+    if(a.attach)toReport(a.attach);
+    if('back' in a)fileManager(w);
+    if(a.del){files.delete(a.del);persistFiles();fileManager(w);toast(''+a.del+' deleted');w.pane.focus({preventScroll:true})}
+    const ask=w.pane.querySelector('[data-confirm]');
+    if('wipe' in a){ask.hidden=false;ask.scrollIntoView({block:'nearest'});ask.querySelector('button').focus()}
+    if('keep' in a)ask.hidden=true;
+    if('wipeall' in a){layoutReady=false;clearTimeout(layoutTimer);try{Object.keys(localStorage).filter(k=>k.startsWith(prefix)).forEach(k=>localStorage.removeItem(k))}catch{}location.reload()}
+  };
+}
+function notepad(w){
+  w.pane.innerHTML='<div class="notesPane"><div class="toolbar"><b>notes.txt</b><span class="gap"></span><small>Variant '+v+'</small></div><textarea aria-label="Notes" placeholder="Compare the measurements, write down your observations and conclusion…" maxlength="18000"></textarea><div class="toolbar"><small></small><span class="gap"></span><button>Download TXT</button></div></div>';
+  const field=w.pane.querySelector('textarea'),status=w.pane.querySelector('.toolbar:last-child small');
+  const update=()=>status.textContent=storageOK?'Local · '+note.length+' char.':'Download the text before you leave';
+  field.value=note;update();
+  field.oninput=()=>{note=field.value;safeSave();update()};
+  w.pane.querySelector('button').onclick=()=>saveFile('notes.txt');
+  w.focus=()=>field.focus();
+}
+
+
+function instructions(){
+  return 'Variant '+v+'. Open channel.csv in the channel monitor.\nFind the longest series with SNR < '+data.limit+' dB. Give its start, duration and cause. Compare the signal and the noise with the first four seconds.\nEach row corresponds to one second. The SNR in dB equals the difference between the signal and noise levels in dBm.\nAfter the self-check save the result, open “My files” and pass the JSON to the Lab 1 report. The exercise supplements the main lab.';
+}
+function manual(w){
+  w.pane.innerHTML='<div class="pad help"><h2>How to work on the virtual computer</h2><section><h3>1. Start a program</h3><p>Press an icon once. The “Programs” menu has all the tools. Open “Labs” to choose one of the ten labs. Check the variant inside each program.</p><div class="row"><button data-app="labs">Labs</button><button data-app="terminal">Terminal</button></div></section><section><h3>2. Try the channel exercise</h3><p>'+esc(instructions())+'</p><p>In the terminal type <code>head channel.csv</code>, <code>stats</code> or <code>plot</code>. Type <code>help</code> for a list of commands.</p><div><button data-app="scope" class="primary">To the exercise</button></div></section><section><h3>3. Investigate incidents</h3><p>The “Tasks” program has four exercises with recordings of a radio channel, Wi-Fi, UAV signals and GNSS. Commands can be combined with the <code>|</code> sign, for example <code>grep Deauth wlan.csv | wc -l</code>. The <code>save</code> command saves a selection as evidence for the report.</p><div><button data-app="cases">Task</button></div></section><section><h3>4. Arrange the windows</h3><p>Drag a window by its title to the left or right edge so that it takes half of the screen. The “Side by side” button places the last two windows. Change the size by the lower right corner. Ctrl+K opens the program search. A double press on the title maximizes a window. On a narrow screen windows take the whole desktop. The bar at the bottom switches and collapses programs.</p></section><section><h3>5. Save your work</h3><p>Notes, answers, file copies and window positions stay in this browser if storage is available. For another computer download the files. In the report editor you can add JSON, CSV or TXT from the downloads. Submit the report to the VNS yourself.</p><div class="row"><button data-app="files">My files</button><button data-app="report">Reports</button></div></section><section><h3>Limits of the simulation</h3><p>This is a training desktop in a browser. The terminal understands only the listed training commands, works with virtual files and has no access to the device shell, the radio spectrum or networks. Do not write personal data on a shared computer.</p></section></div>';
+}
+const cmdList=['help','ls','case','head','tail','cat','grep','where','group','tshark','capinfos','iw','lsusb','hackrf_info','uname','sort','uniq','cut','wc','stats','snr','plot','save','open','apps','lab','report','variant','pwd','whoami','date','history','clear'];
+const helpText=[
+  'Files',
+  '  ls                          list of files',
+  '  head | tail [-n 20] file    start or end of a file',
+  '  cat file                    the whole content',
+  'Search and counting',
+  '  grep [-v] [-c] [-i] word file    lines with the word',
+  '  where file field < 15       select CSV rows (= != < <= > >=, and)',
+  '  group file field            how many rows there are for each value',
+  '  stats file                  minimum, mean, maximum',
+  '  sort [-n] [-r], uniq [-c], cut -d , -f 3, wc -l',
+  '  wc -l also counts the CSV header line',
+  'Frames and equipment',
+  '  capinfos capture.pcap',
+  '  tshark -r capture.pcap -Y "eapol"   filters as in Wireshark',
+  '  iw dev, lsusb, hackrf_info, uname',
+  'Combining commands',
+  '  where wlan.csv frame = Deauthentication | group bssid',
+  '  grep Deauth wlan.csv | cut -d , -f 3 | sort | uniq -c',
+  '  where gnss.csv fix = none | save loss.csv    a file for the report',
+  'Lab',
+  '  case  /  case 2             list of tasks or task 2',
+  '  plot file                   table and chart',
+  '  snr [threshold]             SNR intervals in channel.csv',
+  '  open ble  ·  lab 3  ·  report 3  ·  apps',
+  '  variant, pwd, whoami, date, history, clear',
+  '↑ ↓ history · Tab completion · Ctrl+L clear'].join('\n');
+const fail=t=>{throw new Error(t)};
+const csvOf=t=>{const d=K.parse(t);if(d.cols.length<2||!/^[A-Za-z_]/.test(d.cols[0]))fail('A CSV table with a header row is needed.');return d};
+function fieldsIn(line){const names=line.match(/[\w.-]+\.csv/g)||[],docs=documents();return [...new Set(names.flatMap(n=>docs.has(n)?docs.get(n).text.split('\n',1)[0].split(','):[]))]}
+function column(d,name){const i=d.cols.findIndex(c=>c.toLowerCase()===String(name).toLowerCase());if(i<0)fail('There is no field “'+name+'”. Fields: '+d.cols.join(', '));return i}
+function filterCSV(text,expr){
+  const d=csvOf(text),tests=expr.trim().split(/\s+and\s+/i).map(p=>{
+    const m=p.match(/^([\w]+)\s*(<=|>=|!=|=|<|>)\s*(.+)$/);if(!m)fail('Example of a condition: delta_m > 15 and fix = 3D');
+    const i=column(d,m[1]),want=m[3].trim().replace(/^["']|["']$/g,''),n=Number(want),op=m[2];
+    if(/[<>]/.test(op)&&!Number.isFinite(n))fail(''+op+' needs a number.');
+    return r=>{const x=r[i],q=x!==''&&Number.isFinite(+x)&&want!==''&&Number.isFinite(n);
+      if(op==='=')return q?+x===n:x.toLowerCase()===want.toLowerCase();
+      if(op==='!=')return q?+x!==n:x.toLowerCase()!==want.toLowerCase();
+      return q&&(op==='<'?+x<n:op==='>'?+x>n:op==='<='?+x<=n:+x>=n)};
+  });
+  return [d.cols,...d.rows.filter(r=>tests.every(t=>t(r)))].map(r=>r.join(',')).join('\n');
+}
+function numeric(d){return d.cols.map((c,i)=>({c,i,x:d.rows.map(r=>r[i]).filter(x=>x!=='').map(Number)})).filter(o=>o.c!=='variant'&&o.x.length&&o.x.every(Number.isFinite))}
+function describe(text){
+  const d=csvOf(text),fmt=x=>String(+x.toFixed(2)).padStart(9);
+  return d.rows.length+' rows\n'+'field'.padEnd(14)+'      min      mean       max\n'+numeric(d).map(({c,x})=>c.padEnd(14)+fmt(x.reduce((a,b)=>Math.min(a,b)))+' '+fmt(x.reduce((a,b)=>a+b,0)/x.length)+' '+fmt(x.reduce((a,b)=>Math.max(a,b)))).join('\n');
+}
+function words(line){
+  const parts=[[]];
+  for(const m of line.matchAll(/"([^"]*)"|'([^']*)'|(\|)|([^\s|"']+)/g)){if(m[3])parts.push([]);else parts.at(-1).push(m[1]??m[2]??m[4])}
+  return parts;
+}
+/* Text tools: each takes arguments plus piped text and returns text. */
+function tool(op,args,input,ctx){
+  if(op==='tshark'){ctx.lab=2;return tshark(args)}
+  const docs=documents(),flags=[],rest=[];let n=null,delim=',',cols=null;
+  for(let i=0;i<args.length;i++){
+    const a=args[i];
+    if(op==='where')rest.push(a);
+    else if(/^-n$/.test(a)&&(op==='head'||op==='tail'))n=+args[++i];
+    else if(/^-\d+$/.test(a)&&(op==='head'||op==='tail'))n=+a.slice(1);
+    else if(op==='cut'&&/^-d/.test(a))delim=a.length>2?a.slice(2):args[++i];
+    else if(op==='cut'&&/^-f/.test(a))cols=(a.length>2?a.slice(2):args[++i]||'').split(',').map(Number);
+    else if(/^-[a-z]+$/i.test(a))flags.push(...a.slice(1));
+    else rest.push(a);
+  }
+  const has=f=>flags.includes(f),lines=t=>t===''?[]:t.replace(/\n$/,'').split('\n');
+  const source=(at=0)=>{
+    if(rest.length>at){const name=rest[at],f=docs.get(name);if(!f)fail('There is no file “'+name+'”. List: ls');ctx.lab=f.lab||ctx.lab;return f.text}
+    if(input!=null)return input;fail('Add a file name, for example: '+op+(op==='grep'?' Deauth':'')+' wlan.csv');
+  };
+  if(op==='cat'){const t=source();if(rest[0]==='capture.pcap')fail('A binary file. Use tshark or capinfos.');return t}
+  if(op==='head'||op==='tail'){const t=lines(source()),k=n??(op==='head'?7:6);if(!Number.isInteger(k)||k<1)fail('Example: '+op+' -n 20 wlan.csv');return (op==='head'?t.slice(0,k):t.slice(-k)).join('\n')}
+  if(op==='wc'){const t=source();return has('l')?String(lines(t).length):lines(t).length+' lines, '+t.length+' characters'}
+  if(op==='grep'){
+    if(!rest.length)fail('Example: grep Deauth wlan.csv');
+    const low=x=>has('i')?x.toLowerCase():x,q=low(rest[0]),found=lines(source(1)).filter(l=>low(l).includes(q)!==has('v'));
+    return has('c')?String(found.length):found.join('\n');
+  }
+  if(op==='sort'){const t=lines(source()).sort(has('n')?(a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0):(a,b)=>a<b?-1:a>b?1:0);if(has('r'))t.reverse();return t.join('\n')}
+  if(op==='uniq'){const out=[];for(const l of lines(source())){if(out.length&&out.at(-1)[1]===l)out.at(-1)[0]++;else out.push([1,l])}return out.map(([k,l])=>has('c')?String(k).padStart(6)+' '+l:l).join('\n')}
+  if(op==='cut'){if(!cols?.length||cols.some(c=>!Number.isInteger(c)||c<1)||!delim)fail('Example: cut -d , -f 3 wlan.csv');return lines(source()).map(l=>{const p=l.split(delim);return cols.map(c=>p[c-1]??'').join(delim)}).join('\n')}
+  if(op==='where'){
+    const named=docs.has(rest[0]);if(!named&&/\.\w+$/.test(rest[0]||''))fail('There is no file “'+rest[0]+'”. List: ls');
+    const text=source(named?0:Infinity),expr=rest.slice(named?1:0).join(' ');if(!expr)fail('Example: where gnss.csv delta_m > 15');return filterCSV(text,expr);
+  }
+  if(op==='group'){
+    const named=docs.has(rest[0]),text=source(named?0:Infinity),d=csvOf(text),key=rest[named?1:0];if(!key)fail('Give a field: '+d.cols.join(', '));
+    const i=column(d,key),m=new Map();for(const r of d.rows)m.set(r[i],(m.get(r[i])||0)+1);
+    return d.cols[i]+',count\n'+[...m].sort((a,b)=>b[1]-a[1]).map(x=>x.join(',')).join('\n');
+  }
+  if(op==='stats')return describe(source());
+  if(op==='save'){
+    const name=rest[0]||'';if(!/^[A-Za-z0-9][\w-]{0,60}\.(csv|txt)$/.test(name))fail('A name in Latin letters with the extension csv or txt: save loss.csv');
+    if(!input)fail('No data. Example: where gnss.csv fix = none | save loss.csv');
+    if(docs.has(name)&&!files.has(name))fail('The file '+name+' belongs to a task. Choose another name.');
+    if(files.size>=32&&!files.has(name))fail('“My files” already has 32 copies. Delete the extra ones.');
+    files.set(name,{text:input,lab:ctx.lab||0,info:'Selection from the terminal · variant '+v});persistFiles();refreshFiles();
+    return ''+name+' saved · rows: '+lines(input).length;
+  }
+}
+const tools=['tshark','cat','head','tail','wc','grep','sort','uniq','cut','where','group','stats','save'];
+function run(line){
+  const chain=words(line);
+  try{
+    if(chain.some(c=>!c.length))fail('There must be a command after |.');
+    if(chain.length===1&&!(tools.includes(chain[0][0].toLowerCase())&&!(chain[0][0].toLowerCase()==='stats'&&(!chain[0][1]||chain[0][1]==='channel.csv'))))return single(chain[0]);
+    let text=null;const ctx={};
+    for(const [name,...args] of chain){
+      const op=name.toLowerCase();if(!tools.includes(op))fail(cmdList.includes(op)?'The command '+op+' cannot be combined with |.':'Unknown training command “'+name+'”. Type help.');
+      text=tool(op,args,text,ctx);
+    }
+    const all=text.split('\n');
+    return text===''?'Nothing found.':all.length>120?all.slice(0,120).join('\n')+'\n… '+(all.length-120)+' more lines. Add | head or view with plot.':text;
+  }catch(e){return e.message}
+}
+function single([name,...args]){
+  const op=name.toLowerCase(),arg=args.join(' '),docs=documents();
+  if(!cmdList.includes(op))return 'Unknown training command. Type help.';
+  if(op==='help')return helpText;
+  if(op==='whoami')return 'student';
+  if(op==='capinfos'&&arg!=='capture.pcap')return 'Example: capinfos capture.pcap';
+  if(Object.hasOwn(consoleTools,op))return consoleTools[op]();
+  if(op==='pwd')return '/home/student';
+  if(op==='ls'&&/^-\w*l/.test(arg))return [...docs].map(([n,f])=>'-rw-r--r-- student '+String(f.binary?f.binary().length:new Blob([f.text]).size).padStart(8)+'  '+n).join('\n');
+  if(op==='ls')return [...docs.keys()].join('   ');
+  if(op==='date')return new Date().toLocaleString('en-GB');
+  if(op==='variant')return 'Variant '+v+' · SNR threshold '+data.limit+' dB. Change it in the top bar.';
+  if(op==='case'){
+    if(!arg)return caseList().map((c,i)=>(c.done?'✓':' ')+' '+(i+1)+'  Lab '+pad(c.lab)+'  '+c.title).join('\n')+'\nOpen: case 2';
+    const c=caseList()[+arg-1];if(!c)return 'Give a number from 1 to '+caseList().length+'.';
+    openCase(c.id);return 'Opened · '+c.title;
+  }
+  if(op==='stats'){
+    const r=C.stats(data);return 'channel.csv · 60 measurements · step 1 s\nSNR, dB   min '+r.min+'   mean '+r.mean+'   max '+r.max+'\nVariant threshold '+data.limit+' dB. Type snr or plot.';
+  }
+  if(op==='snr'){
+    const limit=arg?Number(arg):data.limit;
+    if(!Number.isInteger(limit)||limit<0||limit>40)return 'Threshold range 0–40 dB. Example: snr 12';
+    const rows=C.intervals(data.trace,limit);
+    return 'SNR < '+limit+' dB · seconds inclusive\n'+(rows.map(b=>'  '+pad(b.start)+'–'+pad(b.start+b.duration-1)+' s   '+b.duration+' s').join('\n')||'There are no such intervals.')+'\nType plot to compare the signal and the noise.';
+  }
+  if(op==='apps')return groups.flatMap(g=>g[1]).map(k=>k.padEnd(11)+' '+apps[k].name).join('\n');
+  if(op==='open'&&docs.has(arg)){openDoc(arg);return ''+arg+' is open'}
+  if(op==='plot'&&arg&&arg!=='channel.csv'){if(!docs.has(arg)||fileExt(arg)!=='csv')return 'Give a CSV file from the ls list.';showData(arg);return ''+arg+' is open'}
+  let id;
+  if(op==='plot')id='scope';
+  else if(op==='lab'||op==='report'){
+    if(!/^([1-9]|10)$/.test(arg))return 'Give a lab number from 1 to 10.';
+    id=op==='lab'?labID(+arg):byLab('report',+arg);
+  }else if(op==='open'&&Object.hasOwn(apps,arg))id=arg;
+  if(id){launch(id);return 'Opened · '+apps[id].name}
+  return 'Use apps or ls, then open and a name.';
+}
+function terminal(w){
+  const prompt='<span class="prompt">student@tbzz:~$</span>';
+  w.pane.innerHTML='<div class="shell"><div class="transcript" role="log" aria-live="polite"></div><form class="command">'+prompt+'<input aria-label="Command" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="250" placeholder="Type a command…"></form></div><div class="tips">'+['ls','head channel.csv','stats','case','help'].map(k=>'<button data-cmd="'+k+'">'+k+'</button>').join('')+'<button data-app="scope">To the exercise ↗</button></div>';
+  const field=w.pane.querySelector('input'),out=w.pane.querySelector('.transcript'),shell=w.pane.querySelector('.shell');
+  let history=[],idx=0;
+  function line(txt,style=''){
+    const div=document.createElement('div');div.className='output '+style;div.textContent=txt;
+    out.append(div);if(out.children.length>90)out.firstChild.remove();
+  }
+  function intro(){
+    out.replaceChildren();history=[];idx=0;
+    line('TBZZ  /  Training terminal    ·    Variant '+pad(v),'intro');
+    line('Determine when the radio link became worse.\nFile channel.csv  ·  60 s  ·  SNR threshold '+data.limit+' dB');
+    line('head channel.csv   view the measurements\nstats              calculate the indicators\ncase               all tasks\nhelp               all commands','mint');
+  }
+  function execute(input){
+    const cmd=input.trim();field.value='';if(!cmd)return;
+    history.push(cmd);history=history.slice(-75);idx=history.length;
+    if(cmd==='clear'){out.replaceChildren();field.focus();return}
+    const div=document.createElement('div');div.innerHTML=prompt;div.append(' '+cmd);out.append(div);
+    line(cmd==='history'?history.map((x,i)=>i+1+'  '+x).join('\n'):run(cmd));w.last=cmd;
+    shell.scrollTop=shell.scrollHeight;if(active===w.id)field.focus();
+  }
+  field.onkeydown=e=>{
+    if(e.ctrlKey&&e.code==='KeyL'){e.preventDefault();out.replaceChildren();return}
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      e.preventDefault();idx=clip(idx+(e.key==='ArrowUp'?-1:1),0,history.length);field.value=history[idx]||'';
+    }else if(e.key==='Tab'&&!e.shiftKey&&field.value.trim()){
+      const split=field.value.split(' '),stem=split.pop();
+      const options=(!split.length||split.at(-1)==='|'?cmdList:[...documents().keys(),...(split[0]==='open'?Object.keys(apps):[]),...fieldsIn(field.value)]).filter(w=>w.startsWith(stem));
+      if(options.length===1&&options[0]!==stem){e.preventDefault();field.value=[...split,options[0]].join(' ')}
+    }
+  };
+  field.form.onsubmit=e=>{e.preventDefault();execute(field.value)};
+  w.pane.querySelector('.tips').onclick=e=>{if(e.target.dataset.cmd)execute(e.target.dataset.cmd)};
+  shell.onclick=()=>{if(!window.getSelection().toString())field.focus()};
+  intro();w.focus=()=>field.focus({preventScroll:true});w.variant=intro;w.exec=execute;
+}
+
+
+function monitor(w){
+  w.cleanup?.();w.pane.innerHTML='<div class="pad"><div class="row"><h2>Radio channel quality</h2><span class="gap"></span><small>Variant '+v+' · channel.csv</small><button id="getCSV">Save CSV</button></div><p>Find the longest interval when the SNR is below <b>'+data.limit+' dB</b>. Each sample lasts 1 s. Compare the signal and noise levels with the first four samples.</p><div class="graph"><div class="toolbar"><b class="mint">SNR, dB</b><span class="gap"></span><label>Threshold, dB <input id="threshold" type="number" min="0" max="40" step="1" value="'+data.limit+'" style="width:70px;padding:5px"></label><button id="defaultLevel" class="quiet">Initial</button></div><div id="curve"></div><input id="position" type="range" min="0" max="59" value="0" aria-label="Second of observation"><div class="detail" id="inspect"></div></div><div class="metrics" id="metrics"></div><form class="answer" id="solution"><h3>Your conclusion for the threshold of '+data.limit+' dB</h3><p>In the terminal the <code>snr</code> command shows the limits of the intervals. To check the cause of the change, move the slider on the chart.</p><div><label>Start, s<input id="start" inputmode="numeric" type="number" min="0" max="59" required></label><label>Duration, s<input id="duration" type="number" inputmode="numeric" min="1" max="60" required></label><label>Main cause<select id="cause" required><option value="">Choose the cause</option><option value="0">Weaker signal</option><option value="1">Higher noise level</option></select></label></div><textarea id="explanation" rows="2" aria-label="Justification" placeholder="Explain the decision from two measurements. What else is worth checking?" maxlength="2400"></textarea><div class="row"><button class="primary" type="submit">Check and save</button><button type="button" id="send">To the Lab 1 report</button><button type="button" id="saveResult">Download JSON</button><button type="button" id="eraseExercise" class="quiet">Clear the exercise</button></div><p role="status" id="feedback" class="msg"></p><section id="confirmation" hidden><p>Delete the answer and the local result of this exercise? Notes, saved downloads and report drafts will stay.</p><div class="row"><button type="button" id="keepExercise">Keep</button><button type="button" id="confirmErase">Yes, clear the exercise</button></div></section></form><details><summary>How to read the data</summary><p>We calculate the signal-to-noise ratio (SNR) in dB as the difference between the signal and noise levels in dBm. With a constant signal power a rise in noise lowers the SNR. The dashed line shows the threshold. Orange sections mark samples strictly below it. For example, samples 7, 8 and 9 form an interval 3 s long. This experiment uses a simplified model and does not establish the intent or source of interference.</p></details></div>';
+  const threshold=$('threshold'),position=$('position'),trace=data.trace,feedback=$('feedback');
+  let angle,offset;
+  function pointer(){
+    const t=+position.value,r=trace[t];
+    $('cursorLine').setAttribute('transform','translate('+angle(t)+' 0)');
+    put('inspect',t+' s   ·   Signal '+r.signal+' dBm   ·   Noise '+r.noise+' dBm   ·   SNR '+r.snr+' dB');
+    position.setAttribute('aria-valuetext',$('inspect').textContent);
+  }
+  function graph(){
+    const width=Math.max(245,Math.floor($('curve').clientWidth)),right=width-12,delta=(right-32)/59;
+    const limit=threshold.value!==''&&threshold.validity.valid?+threshold.value:data.limit;
+    const height=width<430?212:239,X=j=>32+j*delta,Y=r=>126-r*2.8,P=r=>height-26-(r+100)*(height-175)/51;
+    const text=(x,y,t,a='end',clr='#afc2de')=>'<text x="'+x+'" y="'+y+'" fill="'+clr+'" text-anchor="'+a+'">'+t+'</text>';
+    const strip=(y,c,dashed=false)=>'<path d="M32 '+y+' H'+right+'" stroke="'+c+'" '+(dashed?'stroke-dasharray="5 3"':'')+'/>';
+    const series=(f,color)=>'<polyline fill="none" stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" points="'+trace.map((r,i)=>X(i)+','+f(r)).join(' ')+'"/>';
+    angle=X;offset=delta;
+    const spans=C.intervals(trace,limit);
+    let g='';
+    for(const a of spans)g+='<rect x="'+(X(a.start)-delta/2)+'" y="10" width="'+(delta*a.duration)+'" height="'+(height-31)+'" fill="#ffac5b" opacity=".125"/>';
+    for(const n of [0,10,20,30,40])g+=strip(Y(n),'#273e57')+text(24,Y(n)+4,n);
+    g+=strip(Y(limit),'#ffc06f',true)+series(r=>Y(r.snr),'#6ce9d5');
+    g+=text(30,144,'Signal, dBm','start','#a2b9ff')+text(right,144,'Noise, dBm','end','#ffca87');
+    for(const n of [-60,-90])g+=strip(P(n),'#243651')+text(26,P(n)+3,n);
+    g+=series(r=>P(r.signal),'#a2b9ff')+series(r=>P(r.noise),'#ffca87');
+    for(let t of (width<440?[0,15,30,45,59]:[0,10,20,30,40,50,59]))g+=text(X(t),height-4,t,'middle');
+    g+=text(23,height-4,'s')+'<g id="cursorLine"><path d="M0 6 V'+(height-20)+'" stroke="white" stroke-width="1.2"/><path d="M-4 5h8L0 10Z" fill="white"/></g>';
+    $('curve').innerHTML='<svg role="img" aria-label="Signal, noise and SNR over 60 seconds" viewBox="0 0 '+width+' '+height+'">'+g+'</svg>';pointer();
+    $('metrics').innerHTML=[[limit+' dB','Chart threshold'],[spans.length,'Intervals'],[spans.reduce((sum,a)=>sum+a.duration,0)+' s','Total below the threshold']].map(([n,label])=>'<div><strong>'+n+'</strong>'+label+'</div>').join('');
+  }
+  $('curve').onclick=e=>{position.value=clip(Math.round((e.clientX-$('curve').getBoundingClientRect().left-32)/offset),0,59);pointer()};
+  position.oninput=pointer;threshold.oninput=graph;threshold.onchange=()=>{if(!threshold.value||!threshold.validity.valid){threshold.value=data.limit;graph()}};
+  $('defaultLevel').onclick=()=>{threshold.value=data.limit;graph()};
+  $('getCSV').onclick=()=>saveFile('channel.csv');
+  for(const k of ['start','duration','cause'])$(k).value=answer[k]??'';
+  $('explanation').value=answer.note||'';
+  function buttons(ok){$('send').disabled=$('saveResult').disabled=!ok}
+  buttons(!!report&&C.correct(data,answer)&&report.conclusion===answer.note);
+  if(!$('send').disabled){feedback.classList.add('complete');feedback.textContent='Your result is saved in “My files”.'}
+  function update(){
+    answer={start:$('start').value,duration:$('duration').value,cause:$('cause').value,note:$('explanation').value};
+    buttons(false);feedback.textContent=report?'After changes check the answer again. The saved file contains the previous result.':'';
+    feedback.classList.remove('complete');safeSave();
+  }
+  $('solution').oninput=update;
+  $('solution').onsubmit=e=>{
+    e.preventDefault();update();
+    const b=C.problem(data);
+    if(!C.correct(data,answer)){
+      feedback.textContent=+answer.start!==b.start?'Check the first second of the longest interval below '+data.limit+' dB.':
+        +answer.duration!==b.duration?'Count both limits of the interval. Each sample lasts one second.':'Compare the change of the signal and the noise with the first 4 seconds.';
+      return;
+    }
+    report=C.makeReport(data,answer);safeSave();buttons(true);refreshFiles();task();
+    feedback.classList.add('complete');
+    feedback.textContent='Correct. In this interval the signal changed by '+(-b.loss).toFixed(1)+' dB and the noise by '+b.rise.toFixed(1)+' dB compared with the first four seconds. The file '+reportName()+' is in “My files”.';
+    toast('Checked · '+reportName()+' created');
+  };
+  $('send').onclick=()=>toReport(reportName());$('saveResult').onclick=()=>saveFile(reportName());
+  $('eraseExercise').onclick=()=>{$('confirmation').hidden=false;$('confirmation').scrollIntoView({block:'nearest'});$('keepExercise').focus()};
+  $('keepExercise').onclick=()=>{$('confirmation').hidden=true;$('eraseExercise').focus()};
+  $('confirmErase').onclick=()=>{
+    answer={};report=null;safeSave();refreshFiles();task();monitor(w);toast('The exercise is cleared for variant '+v+'.');
+  };
+  graph();const observer=new ResizeObserver(()=>{if($('curve')&&!w.el.hidden)graph()});observer.observe(w.pane);w.cleanup=()=>observer.disconnect();
+}
+/* ---- Instruments that show the case records the way field tools do ---- */
+const wins=(w,s)=>w.pane.querySelector(s),stamp=t=>new Date(K.T0+t*1000).toISOString().slice(11,19);
+const caseOf=id=>K.list.find(c=>c.id===id);
+function fitCanvas(c){const d=Math.min(devicePixelRatio||1,2),W=Math.max(1,c.clientWidth),H=Math.max(1,c.clientHeight);if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.font='11px ui-monospace,monospace';return [g,W,H]}
+function watch(w,draw){const o=new ResizeObserver(()=>{if(!w.el.hidden)draw()});o.observe(w.pane);const old=w.cleanup;w.cleanup=()=>{old?.();o.disconnect();w.cleanup=null}}
+function player(w,length,step,draw){
+  const range=wins(w,'[data-pos]'),btn=wins(w,'[data-play]'),speed=wins(w,'[data-speed]');let timer=null;
+  const label=()=>{btn.textContent=timer?'❚❚ Pause':'▶ Play';btn.setAttribute('aria-pressed',String(!!timer))};
+  const stop=()=>{clearInterval(timer);timer=null;label()};
+  btn.onclick=()=>{if(timer)return stop();if(+range.value>=length)range.value=0;timer=setInterval(()=>{if(w.el.hidden||document.hidden)return;range.value=Math.min(length,+range.value+step*(+speed.value||1));draw();if(+range.value>=length)stop()},step*1000);label()};
+  range.oninput=draw;w.cleanup=stop;label();return stop;
+}
+const playbar=(max,step,at)=>'<div class="play"><button data-play></button><input type="range" data-pos min="0" max="'+max+'" step="'+step+'" value="'+at+'" aria-label="Recording time, s"><span data-clock></span><select data-speed aria-label="Speed"><option value="1">1×</option><option value="4">4×</option><option value="10">10×</option></select></div>';
+
+/* 802.11 capture viewer: packet list, dissection tree and octets. */
+const quick=[['Beacon','wlan.fc.type_subtype == 0x0008'],['Deauth','wlan.fc.type_subtype == 0x000c'],['EAPOL','eapol'],['tbzz-lab','wlan.ssid == "tbzz-lab"']];
+function shark(w){
+  w.cleanup?.();const cap=K.capture(v).frames,ROW=22;let list=cap,sel=null,range=null;
+  w.pane.innerHTML='<div class="shark"><form class="filterbar"><input aria-label="Display filter" placeholder="Filter, for example wlan.fc.type_subtype == 0x000c" spellcheck="false" autocomplete="off"><button>Apply</button><button type="button" data-clear class="quiet">Clear</button><button type="button" data-pcap title="Opens in Wireshark">Save .pcap</button></form><div class="chips">'+quick.map(q=>'<button data-q="'+esc(q[1])+'">'+q[0]+'</button>').join('')+'<button data-addr disabled>Only the BSSID of the selected frame</button></div><div class="plist" tabindex="0" role="listbox" aria-label="Frame list"><div class="phead"><span>No.</span><span>Time, s</span><span>Source</span><span>Destination</span><span>CH</span><span>dBm</span><span>Info</span></div><div class="pbody"></div></div><div class="split"><div class="ptree" tabindex="0" aria-label="Frame fields"></div><div class="phex" tabindex="0" aria-label="Frame bytes"></div></div><div class="pstat" role="status"></div></div>';
+  const box=wins(w,'.plist'),body=wins(w,'.pbody'),input=wins(w,'.filterbar input'),status=wins(w,'.pstat');input.value=shark.expr||'';
+  const nic=m=>m==='FF:FF:FF:FF:FF:FF'?'Broadcast':m.toLowerCase();
+  const shade=f=>f.kind==='Deauthentication'?'k-bad':f.kind==='EAPOL Key'?'k-key':f.kind==='Beacon'?'k-mgt':f.kind==='QoS Data'?'k-data':'';
+  function rows(){
+    const top=Math.max(0,Math.floor(box.scrollTop/ROW)-4),n=Math.ceil(box.clientHeight/ROW)+9;
+    body.style.height=list.length*ROW+'px';
+    body.innerHTML=list.slice(top,top+n).map((f,i)=>'<div class="prow '+shade(f)+(f===sel?' sel':'')+'" role="option" aria-selected="'+(f===sel)+'" data-i="'+(top+i)+'" style="top:'+(top+i)*ROW+'px"><span>'+f.no+'</span><span>'+f.t.toFixed(6)+'</span><span>'+nic(f.sa)+'</span><span>'+nic(f.da)+'</span><span>'+f.ch+'</span><span>'+f.rssi+'</span><span>'+esc(K.info(f))+'</span></div>').join('');
+  }
+  function hex(){
+    if(!sel){wins(w,'.phex').innerHTML='';return}
+    const b=sel.d.bytes;let h='';
+    for(let o=0;o<b.length;o+=16){
+      const cell=(i,x)=>'<b class="'+(range&&i>=range[0]&&i<range[1]?'on':'')+'">'+x+'</b>';let a='',c='';
+      for(let i=o;i<o+16;i++){if(i<b.length){a+=cell(i,b[i].toString(16).padStart(2,'0'))+(i%8===7?'  ':' ');c+=cell(i,b[i]>32&&b[i]<127?esc(String.fromCharCode(b[i])):'·')}else a+='   '+(i%8===7?' ':'')}
+      h+='<i>'+o.toString(16).padStart(4,'0')+'</i>  '+a+' '+c+'\n';
+    }
+    wins(w,'.phex').innerHTML='<pre>'+h+'</pre>';
+  }
+  function tree(){
+    if(!sel){wins(w,'.ptree').innerHTML='<p class="muted">Select a frame in the list.</p>';return}
+    const leaf=n=>'<button class="tleaf" data-r="'+n[1]+','+n[2]+'">'+esc(n[0])+'</button>';
+    wins(w,'.ptree').innerHTML='<details><summary>Frame '+sel.no+': '+sel.d.bytes.length+' bytes on wire</summary><div class="tleaf">Arrival Time: 17 September 2026 '+stamp(sel.t)+' UTC</div><div class="tleaf">Time since reference: '+sel.t.toFixed(6)+' seconds</div></details>'+
+      sel.d.tree.map((n,i)=>'<details '+(i?'open':'')+'><summary data-r="'+n[1]+','+n[2]+'">'+esc(n[0])+'</summary>'+n[3].map(leaf).join('')+'</details>').join('');
+  }
+  function choose(f,scroll){
+    sel=f;range=null;if(f)f.d??=K.dissect(f);wins(w,'[data-addr]').disabled=!f||f.bssid==='FF:FF:FF:FF:FF:FF';
+    if(f&&scroll){const y=list.indexOf(f)*ROW;if(y<box.scrollTop)box.scrollTop=y;else if(y+ROW*2>box.scrollTop+box.clientHeight)box.scrollTop=y+ROW*2-box.clientHeight}
+    rows();tree();hex();
+  }
+  function apply(){
+    try{list=cap.filter(K.filter(input.value));shark.expr=input.value;input.className=input.value.trim()?'good':''}catch(e){input.className='wrong';status.textContent=e.message;return}
+    status.textContent='capture.pcap · 802.11 + radiotap · Frames: '+cap.length+' · Displayed: '+list.length+' ('+(100*list.length/cap.length).toFixed(1)+'%)';
+    box.scrollTop=0;choose(list.includes(sel)?sel:list[0]||null);
+  }
+  w.filter=x=>{input.value=x;apply()};
+  wins(w,'form').onsubmit=e=>{e.preventDefault();apply()};wins(w,'[data-clear]').onclick=()=>w.filter('');wins(w,'[data-pcap]').onclick=()=>saveFile('capture.pcap');
+  wins(w,'.chips').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.q)w.filter(b.dataset.q);else if(b&&sel)w.filter('wlan.bssid == '+sel.bssid.toLowerCase())};
+  box.onscroll=rows;body.onclick=e=>{const r=e.target.closest('.prow');if(r)choose(list[+r.dataset.i])};
+  box.onkeydown=e=>{const d={ArrowDown:1,ArrowUp:-1,PageDown:12,PageUp:-12}[e.key];if(!d||!list.length)return;e.preventDefault();choose(list[clip(list.indexOf(sel)+d,0,list.length-1)],true)};
+  wins(w,'.ptree').onclick=e=>{const r=e.target.closest('[data-r]');if(r){range=r.dataset.r.split(',').map(Number);hex();wins(w,'.phex .on')?.scrollIntoView({block:'nearest'})}};
+  apply();watch(w,rows);
+}
+
+/* Swept spectrum with waterfall. One row is the peak level within 0.1 s. */
+const SP={f0:2400,f1:2483.5,n:668,rows:1200};
+const heat=(()=>{const stops=[[0,4,6,30],[.22,10,28,110],[.42,8,120,180],[.6,40,200,140],[.78,245,220,60],[.9,240,90,30],[1,255,250,235]],t=new Uint8Array(768);
+  for(let i=0;i<256;i++){const x=i/255,k=Math.max(1,stops.findIndex(s=>s[0]>=x)),a=stops[k-1],b=stops[k],q=(x-a[0])/(b[0]-a[0]);for(let c=0;c<3;c++)t[i*3+c]=a[c+1]+(b[c+1]-a[c+1])*q}return t})();
+let sweepCache=null;
+function sweepMap(){
+  if(sweepCache?.v===v)return sweepCache;
+  const {n,rows,f0,f1}=SP,lv=new Float32Array(n*rows);let q=v*7919+17;const rnd=()=>((q=(Math.imul(q,1664525)+1013904223)>>>0)/4294967296);
+  const gauss=new Float32Array(4096).map(()=>(rnd()+rnd()+rnd()+rnd()-2)*3.1),floor=Array.from({length:n},(_,i)=>-97+1.6*Math.sin(i/71)-.9*Math.cos(i/23));
+  for(let y=0;y<rows;y++){let o=Math.floor(rnd()*4096);for(let x=0;x<n;x++)lv[y*n+x]=floor[x]+gauss[(o+=x&1?1:7)&4095]}
+  const px=(f1-f0)/n;
+  for(const [t,f,b,d,s,kind] of K.sweep(v).rows){
+    const wide=b>3,half=b/2,edge=wide?.35:.45,from=Math.max(0,Math.floor((f-half-3-f0)/px)),to=Math.min(n-1,Math.ceil((f+half+3-f0)/px)),y0=Math.floor(t*10);
+    const tilt=(rnd()-.5)*3,notch=f+(rnd()-.5)*b,depth=wide?rnd()*7:0,off=Math.floor(rnd()*4096);
+    for(let y=y0;y<=Math.min(rows-1,Math.floor((t+d/1000)*10));y++)for(let x=from;x<=to;x++){
+      const m=f0+(x+.5)*px,u=Math.abs(m-f)-half;let l=s-(wide?1:0)+tilt*(m-f)/b-depth*Math.exp(-((m-notch)**2)/.5)+gauss[(off+x*3)&4095]*.75;
+      if(u>0)l-=wide?Math.min(26,u/edge*14):u*34;if(kind==='Wi-Fi'&&Math.abs(m-f)<.16)l-=7;
+      const i=y*n+x;if(l>lv[i])lv[i]=l;
+    }
+  }
+  const img=document.createElement('canvas');img.width=n;img.height=rows;const g=img.getContext('2d'),im=g.createImageData(n,rows);
+  for(let i=0;i<lv.length;i++){const c=clip(Math.round((lv[i]+102)/62*255),0,255)*3;im.data[i*4]=heat[c];im.data[i*4+1]=heat[c+1];im.data[i*4+2]=heat[c+2];im.data[i*4+3]=255}
+  g.putImageData(im,0,0);return sweepCache={v,lv,img};
+}
+function spectrum(w){
+  w.cleanup?.();const map=sweepMap(),{n,rows,f0,f1}=SP;let mark=null,hold=spectrum.hold??true;
+  w.pane.innerHTML='<div class="scope"><div class="read"><span><small>Center</small><b>2441.75 MHz</b></span><span><small>Span</small><b>83.5 MHz</b></span><span><small>RBW</small><b>125 kHz</b></span><span><small>Marker</small><b data-mark>press the spectrum</b></span><label><input type="checkbox" data-hold '+(hold?'checked':'')+'> Peak hold</label></div><canvas data-c role="img" aria-label="Spectrum and waterfall of the 2.4 GHz band"></canvas>'+playbar(120,.1,spectrum.at??12)+'<p class="muted">A waterfall row is the highest level over 0.1 s. Newer rows are at the top. A burst is shorter than a row, so look for its duration in rf_events.csv.</p></div>';
+  const c=wins(w,'[data-c]'),pos=wins(w,'[data-pos]');let geo;
+  function draw(){
+    const [g,W,H]=fitCanvas(c),L=38,R=8,B=W-L-R,top=8,sh=Math.round(H*.4),wy=top+sh+20,wh=H-wy-2,t=+pos.value,row=clip(Math.round(t*10)-1,0,rows-1);spectrum.at=t;
+    const X=f=>L+(f-f0)/(f1-f0)*B,Y=l=>top+(-30-l)/75*sh;geo={L,B,wy,wh,row,span:Math.min(300,rows)};
+    g.fillStyle='#050b16';g.fillRect(0,0,W,H);g.lineWidth=1;
+    for(let l=-30;l>=-100;l-=10){g.strokeStyle='#16273f';g.beginPath();g.moveTo(L,Y(l));g.lineTo(W-R,Y(l));g.stroke();if(l%20===-10||W>500){g.fillStyle='#8ea3c0';g.textAlign='right';g.fillText(l,L-5,Y(l)+4)}}
+    g.textAlign='center';for(let f=2400;f<=2480;f+=W<520?20:10){g.strokeStyle='#16273f';g.beginPath();g.moveTo(X(f),top);g.lineTo(X(f),top+sh);g.stroke();g.fillStyle='#8ea3c0';g.fillText(f,clip(X(f),L+12,W-22),top+sh+14)}
+    const path=get=>{g.beginPath();for(let x=0;x<n;x++)g.lineTo(L+(x+.5)/n*B,clip(Y(get(x)),top,top+sh))};
+    if(hold){const from=Math.max(0,row-50),mx=new Float32Array(n).fill(-140);for(let y=from;y<=row;y++)for(let x=0;x<n;x++)mx[x]=Math.max(mx[x],map.lv[y*n+x]);g.strokeStyle='#c79a4a';g.lineWidth=1;path(x=>mx[x]);g.stroke()}
+    path(x=>map.lv[row*n+x]);g.strokeStyle='#7be0f0';g.lineWidth=1.2;g.stroke();g.lineTo(L+B,top+sh);g.lineTo(L,top+sh);g.fillStyle='#3bb0cf30';g.fill();
+    const have=Math.min(geo.span,row+1);g.save();g.translate(0,wy);g.scale(1,-1);g.imageSmoothingEnabled=false;g.drawImage(map.img,0,row+1-have,n,have,L,-wh*have/geo.span,B,wh*have/geo.span);g.restore();
+    g.textAlign='right';g.fillStyle='#8ea3c0';for(let s=0;s<=30;s+=10)if(t-s>=0)g.fillText((t-s).toFixed(0)+' s',L-5,wy+Math.min(wh-2,s/30*wh+9));
+    if(mark){const y=wy+(row-mark.row)/geo.span*wh;g.strokeStyle='#fff';g.setLineDash([4,3]);g.beginPath();g.moveTo(X(mark.f),top);g.lineTo(X(mark.f),H);g.stroke();g.setLineDash([]);if(y>=wy&&y<=wy+wh){g.beginPath();g.arc(X(mark.f),y,4,0,7);g.stroke()}
+      wins(w,'[data-mark]').textContent=mark.f.toFixed(2)+' MHz · '+map.lv[mark.row*n+mark.x].toFixed(0)+' dBm · '+(mark.row/10).toFixed(1)+' s'}
+    wins(w,'[data-clock]').textContent=t.toFixed(1)+' s · '+stamp(t)+' UTC';
+  }
+  c.onclick=e=>{const b=c.getBoundingClientRect(),x=clip(Math.floor((e.clientX-b.left-geo.L)/geo.B*n),0,n-1),y=e.clientY-b.top;mark={x,f:f0+(x+.5)/n*(f1-f0),row:clip(y<geo.wy?geo.row:geo.row-Math.floor((y-geo.wy)/geo.wh*geo.span),0,rows-1)};draw()};
+  wins(w,'[data-hold]').onchange=e=>{spectrum.hold=hold=e.target.checked;draw()};
+  player(w,120,.1,draw);watch(w,draw);draw();
+}
+
+/* GNSS receiver monitor: satellite levels, sky plot, receiver state and both tracks. */
+function navmon(w){
+  w.cleanup?.();const R=K.drive(v).rows;
+  w.pane.innerHTML='<div class="nav"><div class="read" data-read></div><div class="navgrid"><section><h3>Satellite level C/N₀, dB-Hz</h3><canvas data-bars role="img" aria-label="Satellite levels"></canvas></section><section><h3>Sky view</h3><canvas data-sky role="img" aria-label="Positions of the satellites"></canvas></section><section><h3>Trajectory</h3><canvas data-map role="img" aria-label="Trajectory of GNSS and the inertial channel"></canvas></section><section><h3>NMEA</h3><pre data-nmea></pre></section></div>'+playbar(149,1,navmon.at??0)+'<p class="muted">A filled bar means that the satellite is used in the solution. The white line is the inertial channel, the orange one is GNSS.</p></div>';
+  const pos=wins(w,'[data-pos]'),log=caseFiles['gnss.nmea'].split('\n'),color=s=>s.id[0]==='G'?'#5ab0ff':'#62d9a4';
+  function draw(){
+    const t=+pos.value,p=R[t];navmon.at=t;
+    const cell=(k,x,c='')=>'<span><small>'+k+'</small><b class="'+c+'">'+x+'</b></span>',d=x=>x.toFixed(1);
+    wins(w,'[data-read]').innerHTML=cell('Solution',p.fix?'3D':'none',p.fix?'okc':'badc')+cell('Satellites',p.used+' / '+p.sats.length)+cell('Mean C/N₀',p.cn?d(p.cn):'—')+cell('Spread',p.cn?d(p.sd)+' dB':'—')+cell('AGC',p.agc+'%')+cell('Discrepancy',p.d==null?'—':d(p.d)+' m',p.d>15?'badc':'')+cell('Speed',p.fix?Math.round(p.speed*3.6)+' km/h':'—');
+    wins(w,'[data-clock]').textContent=t+' s · '+stamp(t)+' UTC';
+    {const [g,W,H]=fitCanvas(wins(w,'[data-bars]')),n=p.sats.length,b=(W-26)/n;g.clearRect(0,0,W,H);
+      for(const l of [10,20,30,40,50]){const y=H-16-l/55*(H-24);g.fillStyle='#22354f';g.fillRect(24,y,W-24,1);g.fillStyle='#8ea3c0';g.textAlign='right';g.fillText(l,20,y+4)}
+      g.textAlign='center';g.font=(b<22?9:11)+'px ui-monospace,monospace';p.sats.forEach((s,i)=>{const h=s.cn/55*(H-24),x=26+i*b;g.fillStyle=color(s);g.strokeStyle=color(s);if(s.used)g.fillRect(x+1,H-16-h,b-4,h);else if(h)g.strokeRect(x+1.5,H-16-h,b-5,h);g.fillStyle='#b8c7dc';g.fillText(s.id,x+b/2-1,H-4)})}
+    {const [g,W,H]=fitCanvas(wins(w,'[data-sky]')),r=Math.min(W,H)/2-12,cx=W/2,cy=H/2;g.clearRect(0,0,W,H);g.strokeStyle='#2b4160';for(const e of [0,30,60]){g.beginPath();g.arc(cx,cy,r*(90-e)/90,0,7);g.stroke()}g.beginPath();g.moveTo(cx-r,cy);g.lineTo(cx+r,cy);g.moveTo(cx,cy-r);g.lineTo(cx,cy+r);g.stroke();g.textAlign='center';g.fillStyle='#8ea3c0';[['N',0,-1],['E',1,0],['S',0,1],['W',-1,0]].forEach(([s,x,y])=>g.fillText(s,cx+x*(r+(x?1:0)),cy+y*r+(y<0?-2:y?10:4)));
+      for(const s of p.sats){const q=r*(90-s.el)/90,a=s.az*Math.PI/180,x=cx+q*Math.sin(a),y=cy-q*Math.cos(a);g.beginPath();g.arc(x,y,9,0,7);g.fillStyle=s.used?color(s):'#17263d';g.fill();g.strokeStyle=color(s);g.stroke();g.fillStyle=s.used?'#06182b':'#c5d3e6';g.font='600 10px ui-monospace,monospace';g.fillText(s.id.slice(1),x,y+3.5);g.font='11px ui-monospace,monospace'}}
+    {const [g,W,H]=fitCanvas(wins(w,'[data-map]')),k=Math.min(W,H)/360,X=x=>W/2+(x-p.x)*k,Y=y=>H/2-(y-p.y)*k;g.clearRect(0,0,W,H);g.save();g.beginPath();g.rect(0,0,W,H);g.clip();g.strokeStyle='#1b2d47';const m=50;for(let x=Math.floor((p.x-W/2/k)/m)*m;X(x)<W;x+=m){g.beginPath();g.moveTo(X(x),0);g.lineTo(X(x),H);g.stroke()}for(let y=Math.floor((p.y-H/2/k)/m)*m;Y(y)>0;y+=m){g.beginPath();g.moveTo(0,Y(y));g.lineTo(W,Y(y));g.stroke()}
+      const line=(a,b,c)=>{g.strokeStyle=c;g.lineWidth=2;g.beginPath();let pen=false;for(const q of R.slice(0,t+1)){if(q[a]==null){pen=false;continue}pen?g.lineTo(X(q[a]),Y(q[b])):g.moveTo(X(q[a]),Y(q[b]));pen=true}g.stroke();g.lineWidth=1};line('x','y','#e8f0fb');line('gx','gy','#ffa94d');
+      g.fillStyle='#e8f0fb';g.beginPath();g.arc(W/2,H/2,4,0,7);g.fill();if(p.fix){g.fillStyle='#ffa94d';g.beginPath();g.arc(X(p.gx),Y(p.gy),5,0,7);g.fill()}
+      g.fillStyle='#c5d3e6';g.fillRect(10,H-12,50*k,2);g.textAlign='left';g.fillText('50 m',10,H-17);g.restore()}
+    wins(w,'[data-nmea]').textContent=log.slice(t*7,t*7+7).join('\n');
+  }
+  player(w,149,1,draw);watch(w,draw);draw();
+}
+/* Console output of the workstation tools. The devices exist only in the simulation. */
+const consoleTools={
+  uname:()=>'Linux tbzz-ws 6.12.0-amd64 #1 SMP x86_64 GNU/Linux  (simulation)',
+  lsusb:()=>['Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub','Bus 001 Device 006: ID 1d50:6002 OpenMoko, Inc. Ubertooth One','Bus 001 Device 005: ID 1d50:6089 OpenMoko, Inc. Great Scott Gadgets HackRF One SDR','Bus 001 Device 004: ID 0e8d:7612 MediaTek Inc. MT7612U 802.11a/b/g/n/ac Wireless Adapter','Bus 001 Device 003: ID 1546:01a9 U-Blox AG u-blox GNSS receiver','Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub'].join('\n'),
+  iw:()=>'phy#0\n\tInterface wlan0mon\n\t\tifindex 5\n\t\twdev 0x3\n\t\taddr 02:1a:00:00:0a:01\n\t\ttype monitor\n\t\tchannel 6 (2437 MHz), width: 20 MHz (no HT), center1: 2437 MHz\n\t\ttxpower 0.00 dBm',
+  hackrf_info:()=>'Found HackRF\nIndex: 0\nSerial number: 0000000000000000 (simulation)\nBoard ID Number: 2 (HackRF One)\nHardware Revision: r9',
+  capinfos:()=>{const f=K.capture(v).frames,n=24+f.reduce((s,x)=>s+16+K.size(x),0),d=f.at(-1).t-f[0].t;return ['File name:           capture.pcap','File type:           pcap','File encapsulation:  IEEE 802.11 plus radiotap radio header','Number of packets:   '+f.length,'File size:           '+n+' bytes','Capture duration:    '+d.toFixed(6)+' seconds','First packet time:   2026-09-17 '+stamp(f[0].t),'Last packet time:    2026-09-17 '+stamp(f.at(-1).t),'Average packet rate: '+(f.length/d).toFixed(1)+' packets/s','Average packet size: '+((n-24)/f.length-16).toFixed(1)+' bytes'].join('\n')}
+};
+function tshark(args){
+  let expr='',max=Infinity,file='';
+  for(let i=0;i<args.length;i++){if(args[i]==='-r')file=args[++i];else if(args[i]==='-Y')expr=args[++i]||'';else if(args[i]==='-c')max=+args[++i]}
+  if(file!=='capture.pcap')fail('Example: tshark -r capture.pcap -Y "wlan.fc.type_subtype == 0x000c"');
+  return K.capture(v).frames.filter(K.filter(expr)).slice(0,max).map(f=>String(f.no).padStart(5)+' '+f.t.toFixed(6).padStart(10)+' '+f.sa.toLowerCase()+' → '+(f.da==='FF:FF:FF:FF:FF:FF'?'Broadcast':f.da.toLowerCase()).padEnd(17)+' 802.11 '+String(K.size(f)).padStart(3)+' '+f.rssi+' dBm '+K.info(f)).join('\n');
+}
+/* Incident cases: brief, suggested commands, answers and evidence for the report. */
+for(const c of K.list)c.files=Object.keys(c.make(1));
+const caseList=()=>[{id:'channel',lab:1,title:'Radio channel quality',ico:'scope',brief:'Find the longest interval when the SNR is below the threshold and find out the cause.',done:!!report,begun:Object.values(answer).some(Boolean)},
+  ...K.list.map(c=>({...c,done:!!cases[c.id]?.report,begun:Object.values(cases[c.id]?.a||{}).some(Boolean)}))];
+function openCase(id){
+  if(id==='channel'){launch('scope');return}
+  const had=windows.has('cases');caseApp.current=id;const w=launch('cases');if(had)caseApp(w);
+}
+function openNext(){const n=caseList().find(c=>!c.done);if(n)openCase(n.id);else{caseApp.current='';const w=launch('cases');caseApp(w)}}
+function inTerminal(cmd){const w=launch('terminal');if(!compact()&&shown()[1]?.id==='cases')tile();w.exec(cmd)}
+function caseApp(w){
+  const c=K.list.find(c=>c.id===caseApp.current);w.pane.scrollTop=0;
+  if(!c){
+    const all=caseList();
+    w.pane.innerHTML='<div class="pad"><div class="row"><h2>Task</h2><span class="gap"></span><span class="tag '+(all.every(c=>c.done)?'ok':'')+'">'+all.filter(c=>c.done).length+' / '+all.length+' completed</span></div><p>Examine the recording in the terminal, give the answers and pass the result to the report. The data are synthetic and different for each variant.</p>'+all.map((c,i)=>'<button class="caseRow" data-case="'+c.id+'">'+icon(c.ico)+'<strong>'+(i+1)+'. '+c.title+'</strong><span class="tag '+(c.done?'ok':c.begun?'mid':'')+'">'+(c.done?'✓ Completed':c.begun?'Started':'Lab '+c.lab)+'</span><small>'+c.brief+'</small></button>').join('')+'</div>';
+    w.pane.onclick=e=>{const b=e.target.closest('[data-case]');if(b)openCase(b.dataset.case)};w.focus=null;return;
+  }
+  const saved=cases[c.id]??={a:{},report:null},a=saved.a;
+  w.pane.innerHTML='<div class="pad"><div class="toolbar"><button data-list>← All tasks</button><span class="gap"></span><span class="tag">Lab '+c.lab+' · variant '+v+'</span></div><h2>'+c.title+'</h2><p>'+c.brief+'</p><div class="row"><button data-app="'+c.app[0]+'" class="primary">'+c.app[1]+'</button>'+c.files.map(n=>'<button data-file="'+n+'"><i>'+svg('table')+'</i>'+n+'</button>').join('')+'</div><h3>Where to start</h3><div class="cmds">'+c.steps.map(t=>'<button data-run="'+esc(t)+'" title="Run in the terminal">$ '+esc(t)+'</button>').join('')+'</div><form class="caseForm"><h3>Your answers</h3><div class="two">'+c.fields.map(f=>'<label data-f="'+f.id+'">'+f.label+(f.type==='select'?'<select name="'+f.id+'"><option value="">Choose</option>'+f.options.map((o,i)=>'<option value="'+i+'">'+o+'</option>').join('')+'</select>':
+      '<input name="'+f.id+'" '+(f.type==='number'?'type="number" inputmode="numeric" step="1" min="'+f.min+'" max="'+f.max+'"':'type="text" maxlength="17" placeholder="02:1A:…" autocomplete="off" spellcheck="false"')+'>')+'<span class="hint" hidden></span></label>').join('')+'</div><label>Justification for the report<textarea name="note" rows="3" maxlength="2400" placeholder="Which rows of the recording confirm this? What has to be checked in another way?"></textarea></label><div class="row"><button class="primary" type="submit">Check</button><button type="button" data-send>To the Lab '+c.lab+' report</button><button type="button" data-json>Download JSON</button></div><p role="status" class="msg"></p><div class="lesson" hidden></div></form></div>';
+  const form=w.pane.querySelector('form'),msg=form.querySelector('.msg'),lesson=form.querySelector('.lesson');
+  for(const el of form.elements)if(el.name)el.value=a[el.name]??'';
+  const current=()=>saved.report&&!K.check(c,c.data,saved.a).length&&saved.report.conclusion===String(saved.a.note||'').slice(0,2400);
+  function state(){
+    const ok=current();form.querySelector('[data-send]').disabled=form.querySelector('[data-json]').disabled=!ok;
+    lesson.hidden=!ok;lesson.textContent=c.lesson;return ok;
+  }
+  if(state())msg.textContent='Completed. The file '+caseName(c)+' is in “My files”.';
+  form.oninput=e=>{
+    saved.a=Object.fromEntries([...form.elements].filter(x=>x.name).map(x=>[x.name,x.value]));safeSave();state();
+    const l=e.target.closest('[data-f]');if(l){l.classList.remove('bad');l.querySelector('.hint').hidden=true}
+    msg.textContent=saved.report?'After changes press “Check” again.':'';
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();const wrong=K.check(c,c.data,saved.a);
+    for(const l of form.querySelectorAll('[data-f]')){const f=wrong.find(f=>f.id===l.dataset.f),h=l.querySelector('.hint');l.classList.toggle('bad',!!f);h.hidden=!f;h.textContent=f?.hint||''}
+    if(wrong.length){msg.textContent=''+(c.fields.length-wrong.length)+' of '+c.fields.length+' correct. Use the hints next to the marked fields.';form.querySelector('.bad input,.bad select').focus();return}
+    saved.report=K.report(c,v,c.data,saved.a);safeSave();state();refreshFiles();task();
+    msg.textContent='Everything is correct. The file '+caseName(c)+' is saved in “My files”.';lesson.scrollIntoView({block:'nearest'});
+  };
+  w.pane.onclick=e=>{
+    const d=e.target.closest('button')?.dataset;if(!d)return;
+    if('list' in d){caseApp.current='';caseApp(w)}
+    if(d.file)openDoc(d.file);
+    if(d.run)inTerminal(d.run);
+    if('send' in d)toReport(caseName(c));
+    if('json' in d)saveFile(caseName(c));
+  };
+}
+function showData(name){const had=windows.has('data');dataView.file=name;dataView.expr='';const w=launch('data');if(had)dataView(w)}
+/* Table and chart for any CSV on the desktop. */
+function dataView(w){
+  w.cleanup?.();
+  const docs=documents(),names=[...docs.keys()].filter(n=>fileExt(n)==='csv');
+  if(!names.includes(dataView.file)){dataView.file='channel.csv';dataView.expr=''}
+  const name=dataView.file,text=docs.get(name).text;let d;
+  try{d=csvOf(text)}catch(e){w.pane.innerHTML='<div class="pad"><p></p></div>';w.pane.querySelector('p').textContent=e.message;dataView.file='channel.csv';return}
+  const nums=numeric(d),time=nums.find(o=>/^time/.test(o.c)),ys=nums.filter(o=>o!==time).map(o=>o.c);
+  w.pane.innerHTML='<div class="pad"><div class="toolbar"><label>File <select data-k="file">'+names.map(n=>'<option '+(n===name?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'+(time&&ys.length?'<label>Chart <select data-k="y">'+ys.map(y=>'<option '+(y===dataView.y?'selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label>':'')+'<span class="gap"></span><small data-count></small></div><form class="row" style="flex-wrap:nowrap"><input aria-label="Selection condition" style="flex:1;min-width:0;font-family:ui-monospace,monospace" placeholder="Condition, for example: '+esc((ys[0]||d.cols[0])+' > 10')+'" autocomplete="off" spellcheck="false"><button>Select</button><button type="button" data-reset class="quiet">Reset</button></form><small data-error style="color:#ffdc92" role="status" hidden></small><div class="graph" '+(time&&ys.length?'':'hidden')+'><div data-chart></div></div><div class="grid" tabindex="0" aria-label="Table '+esc(name)+'"></div></div>';
+  const q=x=>w.pane.querySelector(x),input=q('form input');input.value=dataView.expr||'';
+  let rows=d.rows;
+  function chart(){
+    const box=q('[data-chart]'),y=q('[data-k=y]')?.value;if(!y||w.el.hidden)return;dataView.y=y;
+    const W=Math.max(260,Math.floor(box.clientWidth)),H=210,yi=d.cols.indexOf(y),xi=time.i,L=46;
+    const all=d.rows.filter(r=>r[yi]!=='').map(r=>[+r[xi],+r[yi]]),ext=(k)=>all.reduce((m,p)=>[Math.min(m[0],p[k]),Math.max(m[1],p[k])],[Infinity,-Infinity]);
+    let [x0,x1]=ext(0),[y0,y1]=ext(1);if(y0===y1){y0--;y1++}if(x0===x1)x1++;
+    const X=x=>L+(x-x0)/(x1-x0)*(W-L-12),Y=n=>H-26-(n-y0)/(y1-y0)*(H-42),series=new Set(all.map(p=>p[0])).size===all.length;
+    let g='';for(let i=0;i<=4;i++){const n=y0+(y1-y0)*i/4;g+='<path d="M'+L+' '+Y(n)+'H'+(W-12)+'" stroke="#273e57"/><text x="'+(L-7)+'" y="'+(Y(n)+4)+'" text-anchor="end" fill="#afc2de">'+(+n.toFixed(Math.abs(y1-y0)<10?1:0))+'</text>'}
+    for(let i=0;i<=5;i++){const t=x0+(x1-x0)*i/5;g+='<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="'+(i===5?'end':'middle')+'" fill="#afc2de">'+Math.round(t)+(i===5?' s':'')+'</text>'}
+    const kept=new Set(rows),part=rows.length<d.rows.length;
+    if(series){let path='',prev=null;for(const r of d.rows){if(r[yi]===''){prev=null;continue}path+=(prev?'L':'M')+X(+r[xi]).toFixed(1)+' '+Y(+r[yi]).toFixed(1);prev=r}g+='<path d="'+path+'" fill="none" stroke="'+(part?'#46758a':'#6ce9d5')+'" stroke-width="2" stroke-linejoin="round"/>'}
+    if(!series||part)for(const r of d.rows){if(r[yi]==='')continue;const on=kept.has(r);if(series&&!on)continue;g+='<circle cx="'+X(+r[xi]).toFixed(1)+'" cy="'+Y(+r[yi]).toFixed(1)+'" r="'+(on?3:2)+'" fill="'+(on?(part?'#ffc06f':'#6ce9d5'):'#47617f')+'" '+(on?'':'opacity=".6"')+'/>'}
+    box.innerHTML='<svg role="img" aria-label="'+esc(y)+' over time" viewBox="0 0 '+W+' '+H+'" style="cursor:default"><text x="'+L+'" y="11" fill="#6ce9d5" font-weight="600">'+esc(y)+'</text>'+(part?'<text x="'+(W-12)+'" y="11" text-anchor="end" fill="#ffc06f">● selected rows</text>':'')+g+'</svg>';
+  }
+  function show(){
+    const err=q('[data-error]');err.hidden=true;rows=d.rows;
+    if(input.value.trim())try{const keep=new Map();for(const l of filterCSV(text,input.value).split('\n').slice(1))keep.set(l,(keep.get(l)||0)+1);rows=d.rows.filter(r=>keep.has(r.join(',')))}catch(e){err.hidden=false;err.textContent=e.message}
+    dataView.expr=input.value;const isNum=d.cols.map((c,i)=>nums.some(o=>o.i===i));
+    q('[data-count]').textContent='Rows: '+rows.length+(rows.length<d.rows.length?' of '+d.rows.length:'');
+    q('.grid').innerHTML='<table><thead><tr>'+d.cols.map((c,i)=>'<th '+(isNum[i]?'class="n"':'')+'>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(0,400).map(r=>'<tr>'+r.map((x,i)=>'<td '+(isNum[i]?'class="n"':'')+'>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(rows.length>400?'<p style="padding:8px 11px">The first 400 rows are shown.</p>':'');
+    chart();
+  }
+  q('form').onsubmit=e=>{e.preventDefault();show()};q('[data-reset]').onclick=()=>{input.value='';show()};
+  q('[data-k=file]').onchange=e=>{dataView.file=e.target.value;dataView.expr='';dataView(w)};
+  if(q('[data-k=y]'))q('[data-k=y]').onchange=chart;
+  show();let last=0;const ob=new ResizeObserver(()=>{const W=w.pane.clientWidth;if(W!==last){last=W;chart()}});ob.observe(w.pane);w.cleanup=()=>ob.disconnect();
+}
+function task(){
+  const all=caseList(),n=all.find(c=>!c.done),i=all.indexOf(n);
+  const points=data.trace.map((r,i)=>(i*4.2)+','+(38-r.snr*1.13)).join(' ');
+  $('task').title=n?'Open the task “'+n.title+'”':'View the completed tasks';
+  $('task').innerHTML='<span class="taskcap">'+(n?'Task '+(i+1)+' of '+all.length+' · Lab '+pad(n.lab):'✓ Variant '+pad(v))+'</span><strong>'+(n?n.title:'All the tasks are completed')+'</strong>'+
+    (i===0?'<svg class="spark" viewBox="0 0 248 41" aria-hidden="true" preserveAspectRatio="none"><path d="M0 '+(38-data.limit*1.13)+'H248" stroke="#ffc77c" stroke-dasharray="4 4" opacity=".85"/><polyline points="'+points+'" fill="none" stroke="#74efdb" stroke-width="1.8" stroke-linejoin="round"/></svg>':'')+
+    '<span class="info">'+(i===0?'When does the SNR fall below '+data.limit+' dB and what changes at that time?':n?{wlan:'Who pretends to be an access point of the tbzz-lab network?',rf:'Is there a UAV link in the 120 s of the recording?',gnss:'Where did the signal disappear, and where can the coordinates not be trusted?'}[n.id]:'Pass the results to the reports or choose another variant.')+'</span>'+
+    '<span class="dots" aria-hidden="true">'+all.map(c=>'<b class="'+(c.done?'ok':'')+'"></b>').join('')+'</span><span class="row" style="margin-top:10px">'+(n?'Start':'View')+' <i>'+svg('next')+'</i></span>';
+}
+function setVariant(n){
+  v=n;data=C.create(v);store('v',v);
+  if(params.has('v'))try{params.set('v',v);history.replaceState(null,'','?'+params.toString())}catch{}
+  let draft=read('work.'+v,{})||{};
+  note=typeof draft.note==='string'?draft.note.slice(0,18000):'';
+  answer=draft.answer&&typeof draft.answer==='object'?draft.answer:{};
+  report=draft.report?.type==='TBZZ_PC_channel'&&draft.report.variant===v?draft.report:null;
+  cases={};for(const c of K.list){const d=draft.cases?.[c.id];if(d&&typeof d==='object')cases[c.id]={a:d.a&&typeof d.a==='object'?d.a:{},report:d.report?.type==='TBZZ_PC_case'&&d.report.variant===v?d.report:null}}
+  caseFiles=Object.assign({},...K.list.map(c=>c.data=c.make(v)));
+  put('variant','Variant '+pad(v));task();
+  for(let w of windows.values()){
+    if(w.id==='terminal')w.variant();
+    else if(['note','files','scope','help','cases','data','shark','spectrum','navmon'].includes(w.id))apps[w.id].run(w);
+    else if(w.frame)syncVariant(w,false);
+  }
+  if(!storageOK)toast('Drafts are available only while you work. Download the results before you leave.');
+}
+$('variant').onclick=()=>{$('number').value=v;$('chooser').showModal();$('number').select()};
+$('cancel').onclick=()=>$('chooser').close();
+$('variants').onsubmit=e=>{
+  e.preventDefault();const x=+$('number').value;if(!C.valid(x))return;
+  $('chooser').close();if(x===v)return;
+  setVariant(x);toast('The desktop switched to variant '+v+'.');
+};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Full-screen mode is unavailable in this browser.')}};
+if(!document.fullscreenEnabled)$('full').hidden=true;
+document.addEventListener('fullscreenchange',()=>{const t=document.fullscreenElement?'Exit full-screen mode':'Full screen';$('full').title=t;$('full').setAttribute('aria-label',t)});
+function clock(){const d=new Date();put('clock',pad(d.getHours())+':'+pad(d.getMinutes()));$('clock').title=d.toLocaleDateString('en-GB',{dateStyle:'full'})}
+clock();setInterval(clock,10000);
+for(const [name,f] of read('files',[])||[])if(typeof name==='string'&&typeof f?.text==='string')files.set(name,f);
+shortcuts();dock();setVariant(v);
+const start=params.get('app');
+if(start&&Object.hasOwn(apps,start))launch(start);
+else if(!compact()){
+  const saved=read('layout',null);
+  if(Array.isArray(saved)){
+    for(const q of saved){
+      if(!Object.hasOwn(apps,q?.id))continue;const w=launch(q.id);
+      for(const k of ['x','y','w','h'])if(Number.isFinite(q[k]))w[k]=q[k];
+      place(w);if(q.max)maximize(w);if(q.off)w.el.hidden=true;
+    }
+    nextWin();
+  }else if($('stage').clientWidth>950)launch('terminal');
+}
+layoutReady=true;saveLayout();
+})();
+
+</script></body></html>
+
