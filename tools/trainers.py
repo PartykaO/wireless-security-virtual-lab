@@ -6,10 +6,10 @@ import sys,json,io,os,re,threading,http.server,functools
 from playwright.sync_api import sync_playwright
 from PIL import Image
 ROOT=os.path.abspath(os.path.dirname(os.path.abspath(__file__))+'/..');ONLY=sys.argv[1] if len(sys.argv)>1 and sys.argv[1]!='-' else '';L=sys.argv[2] if len(sys.argv)>2 else 'en';EN=L=='en'
-OUT=sys.argv[3] if len(sys.argv)>3 else ROOT+('/en/tbzz/guide/' if EN else '/tbzz/guide/')
+OUT=sys.argv[3] if len(sys.argv)>3 else ROOT+('/en/wireless/guide/' if EN else '/wireless/guide/')
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
-SRV=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=ROOT));SRV.handle_error=lambda *a:None;threading.Thread(target=SRV.serve_forever,daemon=True).start();BASE=f'http://127.0.0.1:{SRV.server_port}/'+('en/tbzz/' if EN else 'tbzz/')
+SRV=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=ROOT));SRV.handle_error=lambda *a:None;threading.Thread(target=SRV.serve_forever,daemon=True).start();BASE=f'http://127.0.0.1:{SRV.server_port}/'+('en/wireless/' if EN else 'wireless/')
 # помічники на сторінці: set – значення поля, clk – натиснути, by – елемент за текстом, w – пауза
 HELP='''window.w=ms=>new Promise(r=>setTimeout(r,ms));window.Q=s=>[...document.querySelectorAll(s)];window.q1=s=>document.querySelector(s);
 window.set=(s,v)=>{const e=typeof s==='string'?q1(s):s;if(!e)throw Error('немає '+s);if(e.type==='checkbox')e.checked=v;else e.value=v;if(e.type!=='checkbox'&&e.value!==String(v))throw Error('не приймає '+(e.id||e.name)+' '+v);for(const t of['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}))};
@@ -103,5 +103,5 @@ f=ROOT+'/i18n/shot-size.json'
 if EN and len(sys.argv)<4:
     old=json.load(open(f,encoding='utf-8')) if os.path.exists(f) else {};old.update(sizes);open(f,'w',encoding='utf-8').write(json.dumps(old,separators=(',',':')))
 elif not EN and len(sys.argv)<4:
-    f=ROOT+'/tbzz/lab-guides.js';t=open(f,encoding='utf-8').read();m=re.search(r'window\.TBZZ_SHOTS=(\{[^}]*\})',t);old=json.loads(m.group(1));old.update(sizes);open(f,'w',encoding='utf-8').write(t[:m.start(1)]+json.dumps(old,separators=(',',':'))+t[m.end(1):])
+    f=ROOT+'/wireless/lab-guides.js';t=open(f,encoding='utf-8').read();m=re.search(r'window\.TBZZ_SHOTS=(\{[^}]*\})',t);old=json.loads(m.group(1));old.update(sizes);open(f,'w',encoding='utf-8').write(t[:m.start(1)]+json.dumps(old,separators=(',',':'))+t[m.end(1):])
 print('знімків',len(sizes),'помилок',bad)

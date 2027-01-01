@@ -3,16 +3,16 @@
 const fs=require('fs'),path=require('path'),S=require('./seg.js'),C=require('./files.js'),{dict}=require('./dict.js');
 const D=dict(),EN=path.join(C.root,'en'),miss=[],warn=[],left=[],seen=new Set();let n=0;
 for(const f of C.files()){
- const a=path.join(C.root,f),b=path.join(EN,f);seen.add(f);fs.mkdirSync(path.dirname(b),{recursive:true});
+ const g=C.NAME[f]||f,a=path.join(C.root,f),b=path.join(EN,g);seen.add(g);fs.mkdirSync(path.dirname(b),{recursive:true});
  if(!/\.(html|js|css|py|csv|json|txt)$/.test(f)){if(C.SHOTS.test(f)&&fs.existsSync(b))continue;fs.copyFileSync(a,b);continue}
  let s=fs.readFileSync(a,'utf8');if(C.SAME.test(f)){fs.writeFileSync(b,s);continue}
  const tr=k=>{const v=D.get(f,k);if(v===undefined)miss.push([f,k]);return v},o={warn:(x,y)=>warn.push([f,x,y]),skip:C.skip(f),module:/^smereka\/js\//.test(f)&&/^\s*(import|export)\b/m.test(s)};
  if(/\.html$/.test(f))s=S.html(s,tr,o).replace(/(<html[^>]*lang=")uk"/,'$1en"');else if(/\.js$/.test(f))s=S.js(s,tr,o);else if(/\.css$/.test(f))s=S.css(s,tr);else s=C.lines(s,tr);
- if(/\.(js|html)$/.test(f))s=C.all(s);
+ if(/\.(js|html)$/.test(f))s=C.names(C.all(s));
  for(const[x,y,z=1]of C.FIX[f]||[]){const a=s.split(x);if(a.length-1!==z)throw Error(f+': правка трапляється '+(a.length-1)+' разів: '+x);s=a.join(y)}
- /* розміри англійських знімків */ if(f==='tbzz/stand/how-data.js'){const z=path.join(__dirname,'how-size.json');if(fs.existsSync(z))s=s.replace(/(\/\*size\*\/size:)[^]*?(\/\*size\*\/)/,(_,x,y)=>x+fs.readFileSync(z,'utf8')+y)}
+ /* розміри англійських знімків */ if(f==='wireless/stand/how-data.js'){const z=path.join(__dirname,'how-size.json');if(fs.existsSync(z))s=s.replace(/(\/\*size\*\/size:)[^]*?(\/\*size\*\/)/,(_,x,y)=>x+fs.readFileSync(z,'utf8')+y)}
  if(f==='smereka/js/guide-size.js'){const z=path.join(__dirname,'range-size.json');if(fs.existsSync(z))s=s.replace(/(GSIZE = )(\{[^}]*\})/,(_,x,y)=>x+JSON.stringify({...JSON.parse(y),...JSON.parse(fs.readFileSync(z,'utf8'))}))}
- if(f==='tbzz/lab-guides.js'){const z=path.join(__dirname,'shot-size.json');if(fs.existsSync(z))s=s.replace(/(window\.TBZZ_SHOTS=)(\{[^}]*\})/,(_,x,y)=>x+JSON.stringify({...JSON.parse(y),...JSON.parse(fs.readFileSync(z,'utf8'))}))}
+ if(f==='wireless/lab-guides.js'){const z=path.join(__dirname,'shot-size.json');if(fs.existsSync(z))s=s.replace(/(window\.TBZZ_SHOTS=)(\{[^}]*\})/,(_,x,y)=>x+JSON.stringify({...JSON.parse(y),...JSON.parse(fs.readFileSync(z,'utf8'))}))}
  if(/\.js$/.test(f))try{require('./node_modules/acorn').parse(s,{ecmaVersion:'latest',sourceType:o.module?'module':'script'})}catch(e){throw Error(f+': '+e.message+' '+s.slice(e.pos-60,e.pos+40))}
  /* кирилиця, якої не мало лишитися */
  const t=s.replace(/\/(?:[^\/\\\n\[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[gimsuy]*/g,r=>S.CYR.test(r)?'':r);if(S.CYR.test(t))left.push([f,(t.match(/[\u0400-\u04FF][^'"`<>\n]{0,40}/g)||[]).slice(0,3).join(' ¦ ')]);

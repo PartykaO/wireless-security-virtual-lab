@@ -6,10 +6,10 @@ d – комп'ютер, m – телефон, en – англійська ве�
 import sys,json,io,os,re,threading,http.server,functools
 from playwright.sync_api import sync_playwright
 from PIL import Image
-D=os.path.dirname(os.path.abspath(__file__))+'/';ROOT=os.path.abspath(D+'..');EN='en' in sys.argv[3:];OUT=ROOT+('/en/tbzz/guide/' if EN else '/tbzz/guide/')
+D=os.path.dirname(os.path.abspath(__file__))+'/';ROOT=os.path.abspath(D+'..');EN='en' in sys.argv[3:];OUT=ROOT+('/en/wireless/guide/' if EN else '/wireless/guide/')
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
-SRV=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=ROOT));SRV.handle_error=lambda *a:None;threading.Thread(target=SRV.serve_forever,daemon=True).start();BASE=f'http://127.0.0.1:{SRV.server_port}/'+('en/tbzz/' if EN else 'tbzz/')
+SRV=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=ROOT));SRV.handle_error=lambda *a:None;threading.Thread(target=SRV.serve_forever,daemon=True).start();BASE=f'http://127.0.0.1:{SRV.server_port}/'+('en/wireless/' if EN else 'wireless/')
 S=open(D+'setups.js',encoding='utf-8').read();T=open(D+'targets.js',encoding='utf-8').read()
 DEMO='Від 5 до 10 м рівень зменшився на 5,5 дБ: з −51,3 до −56,8 дБм. Запас на 40 м становить 12,4 дБ, але модель не враховує стін і людей.'
 if EN:
@@ -55,7 +55,7 @@ with sync_playwright() as p:
                 except Exception as e:print('ПОМИЛКА',n,k,mode,str(e)[:400])
                 c.close();k+=1
     b.close()
-f=ROOT+'/tbzz/stand/how-data.js';g=ROOT+'/i18n/how-size.json';t=open(f,encoding='utf-8').read();rx=r'/\*size\*/size:(.*?)/\*size\*/';old=json.load(open(g,encoding='utf-8')) if EN and os.path.exists(g) else json.loads(re.search(rx,t,re.S).group(1))
+f=ROOT+'/wireless/stand/how-data.js';g=ROOT+'/i18n/how-size.json';t=open(f,encoding='utf-8').read();rx=r'/\*size\*/size:(.*?)/\*size\*/';old=json.load(open(g,encoding='utf-8')) if EN and os.path.exists(g) else json.loads(re.search(rx,t,re.S).group(1))
 for k,v in sizes.items():
     z=old.get(k,[0,0,0,0]);d=v.get('d',z[:2]);m=v.get('m',z[2:]);old[k]=[*d,*m]
 if EN:open(g,'w',encoding='utf-8').write(json.dumps(old,separators=(',',':')));print(len(sizes),'знімків оновлено, далі node i18n/build.js');sys.exit()

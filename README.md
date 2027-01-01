@@ -5,10 +5,10 @@
 
 | Курс | Тека | Адреса |
 |---|---|---|
-| ТБЗЗ: технології бездротового зв’язку та їх захист, десять лабораторних | `tbzz` | [https://partykao.github.io/cyber-range/tbzz/labs.html](https://partykao.github.io/cyber-range/tbzz/labs.html) |
+| ТБЗЗ: технології бездротового зв’язку та їх захист, десять лабораторних. Англійська назва – Wireless Labs | `wireless` | [https://partykao.github.io/cyber-range/wireless/labs.html](https://partykao.github.io/cyber-range/wireless/labs.html) |
 | «Смерека»: штучний інтелект у безпеці бездротових мереж, 17 модулів і нічна зміна | `smereka` | [https://partykao.github.io/cyber-range/smereka/](https://partykao.github.io/cyber-range/smereka/) |
 | Tactical: вправа «Польовий шпиталь», сім рішень | `tactical` | [https://partykao.github.io/cyber-range/tactical/](https://partykao.github.io/cyber-range/tactical/) |
-| «Явір»: чергова зміна на вузлі зв’язку, 12 ходів, 4 ролі | `tbzz` | [https://partykao.github.io/cyber-range/tbzz/range.html](https://partykao.github.io/cyber-range/tbzz/range.html) |
+| «Явір»: чергова зміна на вузлі зв’язку, 12 ходів, 4 ролі | `wireless` | [https://partykao.github.io/cyber-range/wireless/range.html](https://partykao.github.io/cyber-range/wireless/range.html) |
 
 Головна сторінка `index.html` веде до всіх курсів і містить відомості про [авторство та використання ШІ](https://partykao.github.io/cyber-range/#ai), подробиці – у файлі [AI.md](AI.md). Адреса `ranges/` переводить на неї.
 
@@ -17,16 +17,16 @@
 Перша версія сайту: [https://partykao.github.io/wireless-security-virtual-lab/](https://partykao.github.io/wireless-security-virtual-lab/). Вона працює окремо, історію змін перенесено звідти.
 
 # ТБЗЗ: лабораторні роботи
-Версія 4.2. Шляхи в цьому розділі подано від теки `tbzz`.
+Версія 4.2. Шляхи в цьому розділі подано від теки `wireless`.
 
-[Лабораторія](https://partykao.github.io/cyber-range/tbzz/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/cyber-range/tbzz/guide.html) · [Завдання до лекцій](https://partykao.github.io/cyber-range/tbzz/tasks.html) · [Редактор звітів](https://partykao.github.io/cyber-range/tbzz/report-studio.html)
+[Лабораторія](https://partykao.github.io/cyber-range/wireless/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/cyber-range/wireless/guide.html) · [Завдання до лекцій](https://partykao.github.io/cyber-range/wireless/tasks.html) · [Редактор звітів](https://partykao.github.io/cyber-range/wireless/report-studio.html)
 
 ## Як виконати роботу
 1. На головній сторінці вкажіть варіант від 1 до 99, який дав викладач. Він однаковий для всіх десяти робіт.
 2. Відкрийте роботу. Запишіть прогноз, виміряйте приладом, порахуйте, доберіть захист і напишіть висновок. На роботу заплановано 30 хвилин.
-3. Завантажте один файл протоколу `TBZZ-LRn-Vv.txt` і подайте його у ВНС.
+3. Завантажте один файл протоколу `TBZZ-LRn-Vv.txt` (в англійській версії `Wireless-Labn-Vv.txt`) і подайте його у ВНС. Панель викладача читає обидва.
 
-Покрокові інструкції зі знімками є на сторінці кожної роботи (`guide.html?lab=N#how`) і одним файлом: [illustrated-guide.pdf](https://partykao.github.io/cyber-range/tbzz/illustrated-guide.pdf).
+Покрокові інструкції зі знімками є на сторінці кожної роботи (`guide.html?lab=N#how`) і одним файлом: [illustrated-guide.pdf](https://partykao.github.io/cyber-range/wireless/illustrated-guide.pdf).
 
 Після першого відкриття головної сторінки всі десять робіт і теорія працюють без інтернету. Щоб продовжити на іншому комп’ютері, збережіть роботу одним файлом у розділі «Прогрес».
 
@@ -40,6 +40,8 @@
 2. `cd i18n && npm install` (один раз), потім `node build.js -s`. Програма назве фрагменти без перекладу;
 3. `node dump.js партія файл…` випише їх, `node set.js` додасть переклад до словника;
 4. знову `node build.js -s`, потім `node test.js`: протокол, створений однією мовою, має читатися іншою без втрат.
+
+Іноземному читачеві скорочення ТБЗЗ нічого не каже, тож англійською курс зветься Wireless Labs, а завантажені файли – `Wireless_Lab06_…` замість `TBZZ_LR06_…` (функція `names` у `i18n/files.js`). Поле `type` усередині JSON спільне для обох мов. Старі адреси з текою `tbzz` переадресовує `404.html`.
 
 Знімки англійського стенда створює `python3 tools/shots.py start,end,1,2,3,4,5,6,7,8,9,10 dm en`, PDF – `python3 tools/pdf.py en`. Збирач не чіпає вже створених англійських знімків. Знімки окремих тренажерів для розширених робіт перезнімає `python3 tools/trainers.py - en`, знімки «Смереки» – `python3 tools/smereka.py - en`; для українських замість `en` пишуть `uk`. Після цього потрібен `node i18n/build.js -s`.
 
@@ -67,7 +69,7 @@
 - `stand/home.*`, `stand/guide.*`, `stand/teacher.*` – головна сторінка, теорія й панель викладача. `stand/skin.css` – спільний вигляд окремих тренажерів.
 - `stand/how-data.js` – тексти покрокових інструкцій. Якщо змінився вигляд приладу, знімки до них і PDF створюють заново: `python3 tools/shots.py`, потім `python3 tools/pdf.py`.
 - `sw.js` зберігає сторінки для роботи без інтернету. Спершу він завжди звертається до мережі, тому оновлення видно одразу.
-- Після кожної зміни в роботах запускайте `node tbzz/stand/test.js`: зразкові розв’язання 99 варіантів мають проходити, а зіпсовані відповіді й робота з сусіднього варіанта – ні.
+- Після кожної зміни в роботах запускайте `node wireless/stand/test.js`: зразкові розв’язання 99 варіантів мають проходити, а зіпсовані відповіді й робота з сусіднього варіанта – ні.
 
 ## Панель викладача (teacher.html)
 Приймає протоколи TXT, архів ZIP, який ВНС створює кнопкою «Завантажити всі роботи», папку або текст, вставлений у поле відповіді ВНС. Показує виконані пункти, час, підказки й висновок кожного студента, зведення групи за десятьма роботами, найскладніші пункти та схожі роботи. Таблиці зберігаються у CSV. Файли JSON розширених робіт перевіряються, як і раніше. Файли не залишають браузера.
