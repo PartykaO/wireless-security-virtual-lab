@@ -27,20 +27,20 @@
     return { ...K.quality(d.test, hit, 1, types), types };
   };
   const post = {
-    n: 4, slug: 'post-4', read: 'section 4.5', lab: 2, time: 20, name: 'An attack that was not in the training', topic: 'Deep learning for the analysis of network and radio-frequency traffic',
-    goal: 'Train an autoencoder on ordinary air and recognize a new attack.',
+    n: 4, slug: 'post-4', read: 'section 4.5', lab: 2, time: 20, name: 'An attack the model has never seen', topic: 'Deep learning for the analysis of network and radio-frequency traffic',
+    goal: 'Train an autoencoder on normal traffic and spot a new attack.',
     blank: () => ({ m: 2, ep: 0, tried: {}, pct: 99, type: '', plan: '', sel: -1 }), make, ae, cls, scheme, TYPES, NECK, SEEDS,
     warm: (v, a) => a.ep ? [() => make(v), ...grow(v, a.m, a.ep)] : [], steps: v => [() => cls(v), ...grow(v, NECK.at(-1), MAXE)],
-    miss: (v, a) => !a.ep ? 'Train the autoencoder.' : !a.type ? 'Name what happened at night.' : !a.plan ? 'Choose who will stand watch.' : '',
+    miss: (v, a) => !a.ep ? 'Train the autoencoder.' : !a.type ? 'Name what happened at night.' : !a.plan ? 'Choose what will be on duty.' : '',
     judge(v, a) {
       const U = node ? require('../ui.js') : UI, d = make(v), h = ae(v, a.m, a.ep).hist.at(-1)[1], ref = ae(v, NECK.at(-1), MAXE).hist.at(-1)[1], s = Object.fromEntries(PLAN.map(([p]) => [p, scheme(v, a, p)]));
       return [
         { t: 'The network is trained enough', ok: h <= Math.max(.22, ref * 2.6), w: 2, right: `Error on the held-out recordings: ${U.num(h, 2)}. A network that compresses the features to ${NECK.at(-1)} numbers gives ${U.num(ref, 2)} after ${MAXE} epochs` },
         { t: 'Threshold by the false alarm rate', ok: a.pct >= 98 && a.pct <= 99.7, w: 1, right: 'The 99th percentile of the error on ordinary windows gives about 1% of false alarms' },
         { t: 'The new attack is named', ok: a.type === d.u, w: 4, right: TYPES.find(t => t[0] === d.u)[1] },
-        { t: 'Who stands watch', ok: a.plan === 'both', w: 3, right: `Both: the weakest spot of the pair is ${U.pct(Math.min(...Object.values(s.both.rec)))}, of the classifier ${U.pct(Math.min(...Object.values(s.cls.rec)))}, of the autoencoder ${U.pct(Math.min(...Object.values(s.ae.rec)))}` }];
+        { t: 'On duty from now on', ok: a.plan === 'both', w: 3, right: `Both: the weakest spot of the pair is ${U.pct(Math.min(...Object.values(s.both.rec)))}, of the classifier ${U.pct(Math.min(...Object.values(s.cls.rec)))}, of the autoencoder ${U.pct(Math.min(...Object.values(s.ae.rec)))}` }];
     },
-    brief: () => `<p>The classifier was trained on two attacks: an evil twin and a beacon flood. At night the staff complained about the connection, but the classifier was silent: it had never seen such an attack.</p><p>Train the autoencoder. This neural network compresses the features of a window to a few numbers and reconstructs them. It has seen only ordinary air, so the reconstruction error is larger on an unusual window. Find such windows in the night recording and find out what happened.</p>`,
+    brief: () => `<p>The classifier was trained on two attacks: an evil twin and a beacon flood. At night the staff complained about the connection, but the classifier was silent: it had never seen such an attack.</p><p>Train the autoencoder. This neural network compresses the features of a window to a few numbers and reconstructs them. It has seen only normal traffic, so the reconstruction error is larger on an unusual window. Find such windows in the night recording and find out what happened.</p>`,
     tool(x) {
       const U = UI, a = x.a, v = x.v, d = make(v);
       x.tool.innerHTML = `${U.seg({ id: 'p4m', label: 'How many numbers to compress the 11 features to', options: NECK.map(m => [m, m]), value: a.m, off: x.done })}
@@ -63,12 +63,12 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = U.list({ id: 'p4t', label: 'What happened at night?', options: TYPES, value: a.type, off: x.done }) + U.list({ id: 'p4s', label: 'Who will stand watch from now on?', options: PLAN, value: a.plan, off: x.done });
+      x.form.innerHTML = U.list({ id: 'p4t', label: 'What happened at night?', options: TYPES, value: a.type, off: x.done }) + U.list({ id: 'p4s', label: 'What will be on duty from now on?', options: PLAN, value: a.plan, off: x.done });
       U.$$('input', x.form).forEach(e => e.onchange = () => { a.type = U.radio(x.form, 'p4t') ?? ''; a.plan = U.radio(x.form, 'p4s') ?? ''; x.save(); });
     },
     review(x) {
       const U = UI, v = x.v, a = x.a, d = make(v), weak = Object.entries(scheme(v, a, 'ae').rec).sort((p, q) => p[1] - q[1])[0];
-      return U.table(['On watch', ...scheme(v, a, 'cls').types.map(t => C.LABEL[t] + (t === d.u ? ' (new)' : '')), 'False alarms'], PLAN.map(([p, n]) => { const s = scheme(v, a, p); return { cls: p === 'both' ? 'best' : '', c: [n, ...s.types.map(t => U.pct(s.rec[t])), U.pct(s.fpr, 1)] }; }))+'<p>The classifier looks for similarity to the examples it was shown. The new attack resembles none of them, so it confidently answers “normal”. The autoencoder has not seen examples of attacks at all, but it notices everything unusual.</p><p>'+(weak[1] < .8 ? `It has a weak spot too: ${C.LABEL[weak[0]]}. Only ${U.pct(weak[1])} of such windows are noticed, because some of them hardly differ from ordinary ones. ${weak[0] === 'beacon_flood' ? 'In the example of lecture 4 the weak spot is the same.' : 'In the example of lecture 4 the weak spot was the beacon flood. On other data it is different, so it has to be looked for every time.'}` : 'It will not say which attack it is, so a person has to explain the alarm.')+' The two detectors complement each other, and the allowed false alarms are divided equally between them.</p>';
+      return U.table(['On duty', ...scheme(v, a, 'cls').types.map(t => C.LABEL[t] + (t === d.u ? ' (new)' : '')), 'False alarms'], PLAN.map(([p, n]) => { const s = scheme(v, a, p); return { cls: p === 'both' ? 'best' : '', c: [n, ...s.types.map(t => U.pct(s.rec[t])), U.pct(s.fpr, 1)] }; }))+'<p>The classifier looks for similarity to the examples it was shown. The new attack resembles none of them, so it confidently answers “normal”. The autoencoder has not seen examples of attacks at all, but it notices everything unusual.</p><p>'+(weak[1] < .8 ? `It has a weak spot too: ${C.LABEL[weak[0]]}. Only ${U.pct(weak[1])} of such windows are noticed, because some of them hardly differ from ordinary ones. ${weak[0] === 'beacon_flood' ? 'In the example of lecture 4 the weak spot is the same.' : 'In the example of lecture 4 the weak spot was the beacon flood. On other data it is different, so it has to be looked for every time.'}` : 'It will not say which attack it is, so a person has to explain the alarm.')+' The two detectors complement each other, and the allowed false alarms are divided equally between them.</p>';
     }
   };
   P.push(post);

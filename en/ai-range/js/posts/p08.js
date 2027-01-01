@@ -33,7 +33,7 @@
   });
   const inspect = v => K.mem(v, 'p8i', () => { const d = make(v), U = d.hosp.map((_, k) => local(v, d.w0, k, 0)), b = test(v, d.w0); return U.map((u, k) => { const o = mean(U.filter((_, i) => i !== k), Array(H - 1).fill(1)), e = test(v, Float64Array.from(d.w0, (x, j) => x + u[j])); return { k, norm: norm(u), cos: dot(u, o) / norm(u) / norm(o), d: Object.fromEntries(C.ATTACKS.map(t => [t, e[t] - b[t]])) }; }); });
   const post = {
-    n: 8, slug: 'post-8', read: 'sections 8.2 and 8.5', lab: 0, time: 20, name: 'Ten hospitals teach one model', topic: 'Federated and distributed learning in wireless systems',
+    n: 8, slug: 'post-8', read: 'sections 8.2 and 8.5', lab: 0, time: 20, name: 'Ten hospitals train one model', topic: 'Federated and distributed learning in wireless systems',
     goal: 'Find the hospitals whose updates poison the shared model.',
     blank: () => ({ out: [], rule: 'avg', log: [], q: '' }), make, run, inspect, SEEDS, RULE, NAMES, wait: 'Preparing the recordings of ten hospitals…',
     warm: (v, a) => [() => make(v), () => inspect(v), ...a.log.map(q => () => run(v, q.rule, q.out))], steps: (v, a) => [() => run(v, a.rule, a.out), () => run(v, 'avg', [])], compare: v => [...RULE.map(([r]) => () => run(v, r, [])), () => run(v, 'avg', make(v).bad)],
@@ -45,7 +45,7 @@
         { t: 'The model notices deauthentication again', ok: end >= .8, w: 3, right: `Without protection ${U.pct(no)}, with your decisions ${U.pct(end)}` },
         { t: 'Secure aggregation', ok: a.q === 'no', w: 2, right: QUEST[0][1] }];
     },
-    brief: () => `<p>Ten hospitals of the region train a detector together. They do not share recordings of the air; the coordinator gets only the changes of the model’s numbers and averages them. At first the shared model noticed all three attacks well. After several rounds it almost stopped seeing deauthentication.</p><p>Someone is sending poisoned updates. Check whether robust averaging rules help and find those responsible. Keep in mind that not every hospital has seen all the attacks.</p>`,
+    brief: () => `<p>Ten hospitals of the region train a detector together. They do not share their recordings; the coordinator receives only the changes to the model’s parameters and averages them. At first the shared model noticed all three attacks well. After several rounds it almost stopped seeing deauthentication.</p><p>Someone is sending poisoned updates. Check whether robust averaging rules help and find those responsible. Keep in mind that not every hospital has seen all the attacks.</p>`,
     tool(x) {
       const U = UI, a = x.a, v = x.v;
       const d = make(v), I = inspect(v), pp = z => { const q = Math.round(100 * z) || 0; return (q > 0 ? '+' : '') + U.num(q)+'\u00a0pp'; }, sees = h => C.ATTACKS.filter(t => h.sees[t]).map(t => ({ deauth: 'deauthentication', evil_twin: 'evil twin', beacon_flood: 'beacon flood' }[t])).join(', ');

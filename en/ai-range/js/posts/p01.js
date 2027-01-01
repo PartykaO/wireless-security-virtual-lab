@@ -21,8 +21,8 @@
   }
   const near = (x, y, rel, abs = 0) => x !== null && Math.abs(x - y) <= Math.max(abs, rel * Math.abs(y));
   const post = {
-    n: 1, slug: 'post-1', read: 'sections 1.4 and 1.6', lab: 1, time: 10, name: 'Should you believe a promise of “99%”', topic: 'Applying artificial intelligence to wireless network security tasks',
-    goal: 'Choose the system whose alarms the duty shift can handle.',
+    n: 1, slug: 'post-1', read: 'sections 1.4 and 1.6', lab: 1, time: 10, name: 'Should you trust a “99%” promise?', topic: 'Applying artificial intelligence to wireless network security tasks',
+    goal: 'Choose the system whose alarms the shift can actually handle.',
     blank: () => ({ f: '', p: '', pick: '', who: {}, view: 0, tpr: .95, lf: -3 }), make,
     miss: (v, a) => a.f === '' || a.p === '' ? 'Enter both calculations.' : a.pick === '' ? 'Choose a system.' : make(v).tasks.some((_, i) => !a.who[i]) ? 'Distribute all six tasks.' : '',
     judge(v, a) {

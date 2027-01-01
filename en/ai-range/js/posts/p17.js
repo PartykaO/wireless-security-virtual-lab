@@ -25,7 +25,7 @@
   const solo = h => { const p = 1 / (60 * h); return 1 / (60 * (3 * p * p * (1 - p) + p * p * p)); }, name = p => PAIR.find(q => q[0] === p)[1];
   const post = {
     n: 17, slug: 'post-17', lead: 'Case of lecture 6', read: 'sections 6.1 and 6.5', lab: 2, time: 15, name: 'Two out of three', topic: 'A network of sensors as a detection system',
-    goal: 'Build a voting rule that spares the duty officer and does not lose a target.',
+    goal: 'Build a voting rule that doesn’t overload the duty officer or miss a target.',
     blank: () => ({ day: 0, k: 1, w: 60, pair: 'none', rate: '', two: '', lone: '' }), make, run, met, near, per, solo, NEED, PAIR, SEEDS,
     miss: (v, a) => a.rate === '' ? 'Calculate the false alarms of the whole network.' : !a.two ? 'Say which sensors make mistakes together.' : !a.lone ? 'Decide what to do with the signal of a single sensor.' : '',
     judge(v, a) {

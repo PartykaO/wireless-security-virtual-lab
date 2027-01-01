@@ -1,7 +1,7 @@
 # Технології бездротового зв’язку та їх захист · Віртуальна лабораторія
 Ольга Партика · Національний університет «Львівська політехніка» · версія 4.2, 01.01.2027
 
-[Лабораторія](https://partykao.github.io/wireless-security-virtual-lab/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/wireless-security-virtual-lab/guide.html) · [Завдання до лекцій](https://partykao.github.io/wireless-security-virtual-lab/tasks.html) · [Редактор звітів](https://partykao.github.io/wireless-security-virtual-lab/report-studio.html) · [English version](https://partykao.github.io/wireless-security-virtual-lab/en/labs.html)
+[Лабораторія](https://partykao.github.io/wireless-security-virtual-lab/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/wireless-security-virtual-lab/guide.html) · [Завдання до лекцій](https://partykao.github.io/wireless-security-virtual-lab/tasks.html) · [Редактор звітів](https://partykao.github.io/wireless-security-virtual-lab/report-studio.html) · [Кіберполігон «Смерека»](https://partykao.github.io/wireless-security-virtual-lab/ai-range/) · [SMEREKA Tactical Range](https://partykao.github.io/wireless-security-virtual-lab/tactical/) · [English version](https://partykao.github.io/wireless-security-virtual-lab/en/labs.html)
 
 ## Як виконати роботу
 1. На головній сторінці вкажіть варіант від 1 до 99, який дав викладач. Він однаковий для всіх десяти робіт.
@@ -14,6 +14,8 @@
 
 ## Дві мови
 Українська версія лежить у корені, англійська – у теці `en`. Перемикач «UA / EN» є в шапці кожної сторінки, браузер запам’ятовує вибір. Варіант, відповіді й журнали спільні: роботу можна почати однією мовою і закінчити іншою. Протоколи TXT і файли JSON обох версій панель викладача читає однаково.
+
+Вправа «Польовий шпиталь» живе окремо, у теці `tactical`: сторінка, сценарій і значок, обидві мови в одному файлі `tactical.js`. Стара адреса `ai-range/tactical.html` переводить туди.
 
 Теку `en` складає програма з українських файлів і словника `i18n/en.json`, тому вручну її не правлять:
 1. змініть українську сторінку;

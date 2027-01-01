@@ -22,7 +22,7 @@ const GUIDE = (() => {
       ['Train the autoencoder', 'Choose how many numbers the features are compressed to (1) and press the button (2) while the error is falling (3). Try at least two widths.'],
       ['Set the threshold', 'Percentile 99 means that one in a hundred ordinary windows will raise an alarm (1). The network considers windows above the dashed line unusual (2).'],
       ['Examine a window', 'Press a mark above the threshold. You will see which features the network could not reconstruct (1) and the frames themselves (2).'],
-      ['Name the event', 'Say what happened at night (1) and who will stand watch next (2).']],
+      ['Name the event', 'Say what happened at night (1) and what will be on duty next (2).']],
     5: [
       ['Choose the features', 'Some describe the transmitter, others the room (1). To see the difference, move the pumps to other wards (2).'],
       ['Train and set the threshold', 'Compare recordings of one day and of three days (1). The threshold (2) must let your own devices through and reject foreign ones (3).'],
@@ -52,11 +52,11 @@ const GUIDE = (() => {
       ['Check the log', 'Recalculate the hashes (1) and compare the last one with the one written on paper (2).'],
       ['Protect the assistant', 'Choose what happened to the log (1) and two measures for the assistant (2).']],
     11: [
-      ['Examine the air', 'Switch between the sources (1). Compare the spectrogram (2) with the numbers: the usual limits of each feature are in the last column (3).'],
+      ['Look at the signals', 'Switch between the sources (1). Compare the spectrogram (2) with the numbers: the usual limits of each feature are in the last column (3).'],
       ['Train the model', 'Two features describe the reception conditions, not the signal (1). Choose how to set data aside for testing (2) and train the model (3).'],
       ['Compare the attempts', 'The log shows how F1 changes after an honest split (1).'],
       ['Set the threshold by the price', 'Move the slider (1) until the cost of errors becomes the lowest (2).'],
-      ['Give the answers', 'Enter the F1 you really promise on new sessions (1) and choose an aircraft the radio post does not hear (2).']],
+      ['Give the answers', 'Enter the F1 you really promise on new sessions (1) and choose an aircraft the monitoring station cannot hear (2).']],
     12: [
       ['Compare the events', 'Yellow strips mark three events (1). Switch between the indicators (2) and see what changes in each of them (3).'],
       ['Set up the alarm', 'Choose the indicator (1), the way of setting the threshold (2), the baseline (3) and the deviation (4). Both receivers in the table must meet the requirement (5).'],
@@ -86,7 +86,7 @@ const GUIDE = (() => {
     shift: [
       ['Start the shift', 'Check which detector goes with you (1) and press the button (2). A team plays on one variant.'],
       ['Check the alarms and complaints', 'A yellow circle means that the event has not been checked yet. Open the frames (1) or check the complaint (2). There are four points per turn (3).'],
-      ['Act when there is evidence', 'Under each measure it says whether there are grounds for it (1). The result appears at once. When you have finished, press “End the turn” at the top.'],
+      ['Act when there is evidence', 'Under each action you can see whether it is justified (1). The result appears at once. When you have finished, press “End the turn” at the top.'],
       ['Reconstruct the events', 'After the twelfth turn answer three questions from the log (1) and open the review (2).'],
       ['Read the review', 'The table shows what the intruder did and what the model noticed (1). Below is the same night through the eyes of other models (2). Save the file for the report.']]
   };

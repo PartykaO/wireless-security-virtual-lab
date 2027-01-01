@@ -30,7 +30,7 @@
   const verdict = v => { const m = move(v), d = m.base.far - m.all.far; return { d, ok: ['yes', 'same', 'no'].filter(k => k === 'yes' ? d >= .019 : k === 'no' ? d <= -.019 : Math.abs(d) < .021) }; };
   const post = {
     n: 14, slug: 'post-14', lead: 'Cases of lectures 7 and 9', read: 'sections 7.3, 7.6, 9.2 and 9.4', lab: 3, time: 20, name: 'The drone changed its mode', topic: 'Evading a detector, feature importance and trust in a probability',
-    goal: 'Find the mode in which the drone becomes unnoticeable and choose protection.',
+    goal: 'Find the mode that hides the drone from the detector, then choose a defense.',
     blank: () => ({ def: 'base', tried: ['base'], h: 1, d: 1, move: '', pick: '', say: '' }), make, move, seen, test, worst, top, blind, lean, bins, verdict, model, DEF, HOP, LEN, wait: 'Training the detector…',
     warm: (v, a) => [() => move(v), () => lean(v), ...a.tried.map(k => () => { worst(v, k); blind(v, k); })], steps: (v, a) => [() => model(v, a.def)], compare: v => DEF.map(([k]) => () => worst(v, k)),
     miss: (v, a) => !a.move ? 'Say what the test at new places showed.' : a.h === 1 && a.d === 1 ? 'Choose the mode that hides the drone in the table.' : !a.pick ? 'Choose protection.' : !a.say ? 'Explain what a score of 0.1 means.' : '',

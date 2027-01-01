@@ -39,9 +39,9 @@
   });
   const clock = i => { const m = 22 * 60 + i * 5; return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   const post = {
-    n: 6, slug: 'post-6', read: 'sections 6.5–6.7 and 7.4', lab: 3, time: 20, name: 'The model on watch', topic: 'Intelligent intrusion detection and prevention systems in wireless networks',
-    goal: 'Understand why the picture of alarms has changed and decide whether to touch the model.',
-    blank: () => ({ inc: 0, cause: '', act: '' }), make, outcome, drift, scored, incidents, SEEDS, RIGHT, ACT, late: true, wait: 'Training the detector and looking through two hours of air…',
+    n: 6, slug: 'post-6', read: 'sections 6.5–6.7 and 7.4', lab: 3, time: 20, name: 'The model on duty', topic: 'Intelligent intrusion detection and prevention systems in wireless networks',
+    goal: 'Work out why the alarm pattern changed and decide whether to touch the model.',
+    blank: () => ({ inc: 0, cause: '', act: '' }), make, outcome, drift, scored, incidents, SEEDS, RIGHT, ACT, late: true, wait: 'Training the detector and looking through two hours of traffic…',
     warm: v => [() => det(v), () => make(v), () => scored(v), () => drift(v), () => incidents(v)], compare: v => ACT.filter(q => q[0] !== 'respond').map(q => () => outcome(v, q[0])),
     miss: (v, a) => !a.cause ? 'Name the cause of the change.' : !a.act ? 'Choose what to do with the model.' : '',
     judge(v, a) {
@@ -50,7 +50,7 @@
         { t: 'Cause of the change', ok: a.cause === d.kind, w: 5, right: CAUSE.find(c => c[0] === d.kind)[1]+'. The feature that changed the most is “'+(C.FNAME[top[0]])+'”, PSI '+(U.num(top[1], 2)) },
         { t: 'Action', ok: a.act === RIGHT[d.kind], w: 5, part: a.act === 'none' && d.kind === 'attack' ? .4 : 0, right: ACT.find(c => c[0] === RIGHT[d.kind])[1] }];
     },
-    brief: v => `<p>The detector has been on watch since 22:00. At about ${clock(make(v).cut)} the picture changed. Before touching the model you need to understand the cause: an attack, a change in the network and a moved sensor look similar on the chart but need different actions.</p><p>Compare the alarms, the features and the frames, and then decide what to do until morning.</p>`,
+    brief: v => `<p>The detector has been on duty since 22:00. At about ${clock(make(v).cut)} the picture changed. Before touching the model you need to understand the cause: an attack, a change in the network and a moved sensor look similar on the chart but need different actions.</p><p>Compare the alarms, the features and the frames, and then decide what to do until morning.</p>`,
     tool(x) {
       const U = UI, a = x.a, v = x.v, d = make(v);
       const S = scored(v).slice(0, CUT), per = S.map(s => s.filter(q => q.al).length * 12), I = incidents(v).slice(0, 5), cur = I[Math.min(a.inc, I.length - 1)], bud = Math.round(det(v).alpha * 500 * 12);

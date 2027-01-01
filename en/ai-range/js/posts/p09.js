@@ -21,7 +21,7 @@
   const TOOLS = [['rec', 'Our recordings'], ['shap', 'What the model relies on'], ['one', 'One decision'], ['rel', 'Can the probabilities be trusted']];
   const post = {
     n: 9, slug: 'post-9', read: 'sections 9.1, 9.3 and 9.4', lab: 3, time: 15, name: 'Accepting someone else’s model', topic: 'Explainability, trust and quality assessment of AI models for cybersecurity',
-    goal: 'Decide whether to accept the contractor’s model and prove it.',
+    goal: 'Decide whether to accept the contractor’s model, and back up your decision.',
     blank: () => ({ tab: 'rec', used: [], one: 0, cal: false, cause: '', act: '' }), make, global, SEEDS, late: true, wait: 'Opening the contractor’s model…',
     warm: (v, a, done) => [() => make(v), ...(a.tab === 'shap' || done ? [() => global(v)] : []), ...(a.tab === 'one' ? [0, 1, 2, 3].map(k => () => { const i = cases(v)[k]; if (i !== undefined) local(v, i); }) : [])], compare: v => [() => global(v)],
     miss: (v, a) => a.used.length < 3 ? 'Use at least three checks.' : !a.cause ? 'Say what the check revealed.' : !a.act ? 'Choose a decision.' : '',

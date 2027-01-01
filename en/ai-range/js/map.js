@@ -40,7 +40,7 @@ const Plan = (() => {
   const SPOT = { 'in the parking lot': [250, 500], 'at the entrance to Admissions': [240, 414], 'in the garden behind the laboratory': [702, 372], 'in the first-floor corridor of Surgery': [176, 128] };
   function night(spot) {
     const lines = [-34, -40, -45, -49, -52.5, -55.5, -58, -60.5, -63].map(z => `<path class="iso" d="${contour(z)}"/>`).join(''), q = SPOT[spot];
-    return `<svg class="map dark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Plan of the hospital at night${spot ? ', foreign source '+spot : ''}">
+    return `<svg class="map dark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Plan of the hospital at night${spot ? ', unknown transmitter '+spot : ''}">
       ${lines}<path class="road" stroke-width="26" d="M-20 560H790M345 560V215M345 250H550M95 560V60M740 -20V560"/><path class="road" stroke-width="16" d="M95 60H345M550 250V480"/>
       ${TREES.map(([x, y]) => `<circle class="tree" cx="${x}" cy="${y}" r="13"/>`).join('')}<g>${[0, 1, 2, 3, 4, 5].map(i => `<path class="bay" d="M${130 + i * 32} 470v44"/>`).join('')}</g>
       ${HOUSES.map(h => `<polygon class="shade" points="${poly(h.p, 9, 10)}"/>`).join('')}${HOUSES.map(h => `<polygon class="bld" points="${poly(h.p)}"/>`).join('')}

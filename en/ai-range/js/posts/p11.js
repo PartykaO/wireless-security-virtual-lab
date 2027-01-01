@@ -16,10 +16,10 @@
   const conf = (v, m, f, s, t = .5) => M.confusion(cross(v, m, f, s), make(v).rows.map(r => r.uav), t), cost = (v, a, t) => { const c = conf(v, a.m, a.f, a.s, t); return { ...c, cost: c.fp + make(v).k * c.fn }; }, best = (v, a) => GRID.map(t => [t, cost(v, a, t).cost]).sort((p, q) => p[1] - q[1])[0];
   const post = {
     n: 11, slug: 'post-11', lead: 'Cases of lectures 2 and 3', read: 'sections 1.4, 2.7, 3.2 and 3.7', lab: 1, time: 20, name: 'Drone or Wi-Fi', topic: 'Detecting UAVs by features of the radio environment',
-    goal: 'Train a UAV detector and state its quality honestly.',
+    goal: 'Train a UAV detector and report its quality honestly.',
     blank: () => ({ see: 'control', no: 0, f: V.ALL.slice(), m: 'RF', s: 'rnd', log: [], t: .5, f1: '', hide: '' }), make, cross, conf, cost, best, GRID,
     warm: (v, a) => a.log.map(q => () => cross(v, q.m, q.f, q.s)), steps: (v, a) => [() => cross(v, a.m, a.f, a.s)], compare: v => [['RF', V.ALL, 'rnd'], ['RF', V.ALL, 'ses'], ['LR', V.SHAPE, 'ses'], ['RF', V.SHAPE, 'ses']].map(q => () => cross(v, ...q)),
-    miss: (v, a) => !a.log.length ? 'Train and evaluate at least one model.' : a.f.length < 3 ? 'Keep at least three features.' : !a.log.some(q => id(q.m, q.f, q.s) === id(a.m, a.f, a.s)) ? 'You have changed the settings. Train and evaluate the model once more.' : a.f1 === '' ? 'Enter the F1 for the customer.' : !a.hide ? 'Say which aircraft the post will not hear.' : '',
+    miss: (v, a) => !a.log.length ? 'Train and evaluate at least one model.' : a.f.length < 3 ? 'Keep at least three features.' : !a.log.some(q => id(q.m, q.f, q.s) === id(a.m, a.f, a.s)) ? 'You have changed the settings. Train and evaluate the model once more.' : a.f1 === '' ? 'Enter the F1 for the customer.' : !a.hide ? 'Say which aircraft the station will not hear.' : '',
     judge(v, a) {
       const U = node ? require('../ui.js') : UI, d = make(v), [t0, c0] = best(v, a), now = cost(v, a, a.t), hon = conf(v, a.m, a.f, 'ses'), x = U.read(a.f1), z = x > 1.5 ? x / 100 : x, bad = a.f.filter(k => !V.SHAPE.includes(k));
       return [
@@ -27,9 +27,9 @@
         { t: 'Without the level and the frequency', ok: !bad.length, w: 2, part: bad.length === 1 ? .5 : 0, right: 'The level depends on distance, the frequency on the occupied channel, not on the type of source' },
         { t: 'Threshold for the price of errors', ok: now.cost <= 1.12 * c0, w: 3, right: `A miss costs ${d.k} ${U.plural(d.k, 'false alarm', 'false alarms', 'false alarms')}. The lowest cost is ${U.num(c0)} at a threshold of ${U.num(t0, 2)}, with your threshold it is ${U.num(now.cost)}` },
         { t: 'Estimate for the customer', ok: z !== null && Math.abs(z - hon.f1) <= .012, w: 1, right: `F1 on new sessions: ${U.num(hon.f1, 2)}` },
-        { t: 'What the post will not hear', ok: a.hide === 'fiber', w: 1, right: 'An aircraft on optical fiber transmits nothing into the air, so another sensor is needed' }];
+        { t: 'What the station will not hear', ok: a.hide === 'fiber', w: 1, right: 'A drone flown over optical fiber transmits nothing over the air, so another sensor is needed' }];
     },
-    brief: v => { const k = make(v).k; return `<p>There is a radio post on the roof of the hospital. It divides the recording of the air into windows and calculates eight numbers for each. A model has to be trained to tell UAV signals from Wi-Fi, BLE and background, so that people can be led to shelter in time.</p><p>The post is above ${PLACE[k]}. The management has decided that one missed target costs as much as <b>${k}</b> ${UI.plural(k, 'false alarm', 'false alarms', 'false alarms')}. Choose an honest test and a threshold for this price.</p>`; },
+    brief: v => { const k = make(v).k; return `<p>There is a radio monitoring station on the roof of the hospital. It splits the recorded signal into windows and calculates eight numbers for each. A model has to be trained to tell UAV signals from Wi-Fi, BLE and background, so that people can be led to shelter in time.</p><p>The station is above ${PLACE[k]}. The management has decided that one missed target costs as much as <b>${k}</b> ${UI.plural(k, 'false alarm', 'false alarms', 'false alarms')}. Choose an honest test and a threshold for this price.</p>`; },
     tool(x) {
       const U = UI, a = x.a, v = x.v, d = make(v), off = x.done;
       x.tool.innerHTML = `<h3>What can be heard on the air</h3><div class="tabs" role="group" aria-label="Source">${V.CLASS.map(c => `<button type="button" data-c="${c}" aria-pressed="${a.see === c}">${U.cap(V.NAME[c])}</button>`).join('')}</div>
@@ -55,7 +55,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = U.field({ id: 'p11f', label: 'Which F1 will you state to the customer?', value: a.f1, off: x.done }) + U.list({ id: 'p11h', label: 'Which aircraft will this post not hear at all?', options: HIDE, value: a.hide, off: x.done })+'<p class="hint">The threshold for the alarm will be taken from the instrument.</p>';
+      x.form.innerHTML = U.field({ id: 'p11f', label: 'Which F1 will you state to the customer?', value: a.f1, off: x.done }) + U.list({ id: 'p11h', label: 'Which aircraft will this station not hear at all?', options: HIDE, value: a.hide, off: x.done })+'<p class="hint">The threshold for the alarm will be taken from the instrument.</p>';
       x.form.oninput = () => { a.f1 = U.val(x.form, 'p11f'); a.hide = U.radio(x.form, 'p11h') ?? ''; x.save(); };
     },
     review(x) {

@@ -17,7 +17,7 @@
   const toT = (v, kind, pos) => { const n = K.mem(v, 'p3s' + kind, () => [...trained(v, kind).n].sort((a, b) => b - a)), i = Math.round(Math.pow(pos / 1000, 3) * (n.length - 1)); return n[i] + 1e-9; };
   const post = {
     n: 3, slug: 'post-3', read: 'sections 3.2, 3.3, 3.7 and 3.8', lab: 1, time: 20, name: 'Model and threshold', topic: 'Machine learning for detecting anomalies and threats in wireless networks',
-    goal: 'Choose a model and a threshold at which the duty officer has time to check the alarms.',
+    goal: 'Choose a model and a threshold that leave the duty officer time to check the alarms.',
     blank: () => ({ run: false, kind: '', pos: 520, weak: '' }), make, trained, at, real, KINDS, toT, SEEDS,
     warm: (v, a) => a.run ? KINDS.map(k => () => trained(v, k)) : [], steps: v => KINDS.map(k => () => trained(v, k)), compare: v => KINDS.map(k => () => real(v, k, trained(v, k).t)),
     miss: (v, a) => !a.run ? 'Train the models.' : !a.kind ? 'Choose a model.' : !a.weak ? 'Say which attack the model misses most often.' : '',

@@ -21,7 +21,7 @@
   });
   const post = {
     n: 2, slug: 'post-2', read: 'sections 2.4, 2.6 and 2.7', lab: 1, time: 20, name: 'What the model really learned', topic: 'Data and features for the intelligent analysis of a wireless environment',
-    goal: 'Prepare the data so that the estimate on paper comes true in the new building.',
+    goal: 'Prepare the data so that the test score holds up in a new building.',
     blank: () => ({ f: ALL.slice(), s: 'rnd', log: [], bad: [], why: '' }), make: v => ({ audit: audit(v) }), paper, real, ALL, SEEDS,
     warm: (v, a) => a.log.map(q => () => paper(v, q.f, q.s)), steps: (v, a) => [() => paper(v, a.f, a.s), () => real(v, a.f, a.s)], compare: v => [[ALL, 'rnd'], [C.FEATURES, 'plc'], [C.BASE, 'plc']].flatMap(([f, s]) => [() => paper(v, f, s), () => real(v, f, s)]),
     miss: (v, a) => !a.bad.length ? 'Mark the corrupted rows of the recording.' : !a.log.length ? 'Evaluate at least one set of features.' : a.f.length < 3 ? 'Keep at least three features.' : !a.why ? 'Explain why the signal level does harm in another building.' : '',

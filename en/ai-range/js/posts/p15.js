@@ -14,8 +14,8 @@
   const forest = (v, more) => K.mem(v, 'p15f' + (more ? 7 : 6), () => { const r = C.rng(v, 1504), a = set(v, 0, 48, 6, 1), b = make(v).test, row = q => [...N.numbers(q, r), ...(more ? [N.even(q)] : [])], A = a.Q.map(row), B = b.Q.map(row), m = M.many(A, a.Y, 2, { trees: 60, min: 2, seed: [v, 1505] }); return right(i => m.one(B[i]), b); });
   const six = v => K.mem(v, 'p15q', () => { const r = C.rng(v, 1506), { Q, Y } = make(v).test, R = Q.map(q => N.numbers(q, r)); return [0, 1].map(k => V.SHAPE.map((_, j) => M.quantile(R.filter((_, i) => Y[i] === k).map(x => x[j]), .5))); });
   const post = {
-    n: 15, slug: 'post-15', lead: 'Case of lecture 4', read: 'sections 4.3 and 4.7', lab: 0, project: 2, time: 20, name: 'Hops or a sweep', topic: 'A convolutional network on a spectrogram',
-    goal: 'Teach a convolutional network to see what the features do not contain.',
+    n: 15, slug: 'post-15', lead: 'Case of lecture 4', read: 'sections 4.3 and 4.7', lab: 0, project: 2, time: 20, name: 'Hopping or sweeping', topic: 'A convolutional network on a spectrogram',
+    goal: 'Train a convolutional network to see what the features miss.',
     blank: () => ({ see: 'hop', no: 0, k: 1, s: 6, log: [], rf: '', mb: '', why: '', send: '' }), make, set, train, score, forest, six, rate, SES, EP, SEEDS,
     steps: (v, a) => plan(v, a.k, a.s), compare: (v, a) => [...plan(v, a.k, a.s), ...plan(v, 3, 48), () => forest(v, 0), () => forest(v, 1)],
     miss: (v, a) => !a.log.length ? 'Train at least one network.' : !a.log.some(q => q.k === a.k && q.s === a.s) ? 'You have changed the settings. Train the network once more.' : a.rf === '' ? 'Enter the receptive field.' : a.mb === '' ? 'Calculate the stream of raw samples.' : !a.why ? 'Explain why six features are not enough.' : !a.send ? 'Choose what to send to the center.' : '',
@@ -28,7 +28,7 @@
         { t: 'Why six features are not enough', ok: a.why === 'order', w: 2, right: 'A control channel chooses its frequency at random, a sweep jammer goes in even steps. The bandwidth, the number of hops and the burst duration are the same for both' },
         { t: 'What to send to the center', ok: a.send === 'ans', w: 1, right: 'The answer and a picture of the alarm. The channel is not enough for all the samples, and six features do not separate these signals' }];
     },
-    brief: v => `<p>The radio post on the roof hears narrow bursts that hop in frequency. This is how the control channel of a drone sounds. A sweep jammer, which goes through the band in steps, sounds the same. For a drone people are led to shelter, for a jammer the transmitter is searched for.</p><p>A forest of trees on the six features of module 11 gives only ${UI.pct(forest(v, 0))} correct answers here${forest(v, 0) < .62 ? ': this is guessing' : ''}. Try showing the model a picture, that is, a spectrogram of 24 × 24 cells. For testing we will take sessions the network has not seen.</p>`,
+    brief: v => `<p>The rooftop station hears narrow bursts that hop in frequency. This is how the control channel of a drone sounds. A sweep jammer, which goes through the band in steps, sounds the same. A drone means leading people to shelter; a jammer means searching for the transmitter.</p><p>A forest of trees on the six features of module 11 gives only ${UI.pct(forest(v, 0))} correct answers here${forest(v, 0) < .62 ? ': this is guessing' : ''}. Try showing the model a picture, that is, a spectrogram of 24 × 24 cells. For testing we will take sessions the network has not seen.</p>`,
     late: true, warm: v => [() => forest(v, 0), () => six(v)], wait: 'Preparing the recordings…',
     tool(x) {
       const U = UI, a = x.a, v = x.v, d = make(v), off = x.done, q6 = six(v);
@@ -48,7 +48,7 @@
     },
     form(x) {
       const U = UI, a = x.a;
-      x.form.innerHTML = '<p>The network now selected in the instrument will be taken for grading.</p>'+U.field({ id: 'p15r', label: 'Receptive field of this network, cells', value: a.rf, off: x.done })+U.field({ id: 'p15m', label: `To see all 84 MHz, the receiver takes 84 million samples per second of ${make(x.v).bytes} bytes each. How many MB⁠/⁠s is this?`, value: a.mb, off: x.done })+U.list({ id: 'p15w', label: 'Why are six features not enough?', options: WHY, value: a.why, off: x.done })+U.list({ id: 'p15e', label: 'What should the radio post send to the center?', options: SEND, value: a.send, off: x.done });
+      x.form.innerHTML = '<p>The network now selected in the instrument will be taken for grading.</p>'+U.field({ id: 'p15r', label: 'Receptive field of this network, cells', value: a.rf, off: x.done })+U.field({ id: 'p15m', label: `To see all 84 MHz, the receiver takes 84 million samples per second of ${make(x.v).bytes} bytes each. How many MB⁠/⁠s is this?`, value: a.mb, off: x.done })+U.list({ id: 'p15w', label: 'Why are six features not enough?', options: WHY, value: a.why, off: x.done })+U.list({ id: 'p15e', label: 'What should the station send to the center?', options: SEND, value: a.send, off: x.done });
       x.form.oninput = () => { a.rf = U.val(x.form, 'p15r'); a.mb = U.val(x.form, 'p15m'); a.why = U.radio(x.form, 'p15w') ?? ''; a.send = U.radio(x.form, 'p15e') ?? ''; x.save(); };
     },
     review(x) {

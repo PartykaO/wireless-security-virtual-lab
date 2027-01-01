@@ -58,7 +58,7 @@
   const SAFE = { hi: .55, lo: .25, n: 2, k: 1, known: 'yes', human: 'crit', back: 5 };
   const post = {
     n: 10, slug: 'post-10', read: 'sections 10.1 and 10.4–10.7', lab: 3, time: 25, name: 'When a machine may act on its own', topic: 'Intelligent automation and orchestration of wireless network protection',
-    goal: 'Write a response policy that contains attacks and does not switch the hospital off.',
+    goal: 'Write a response policy that contains attacks without shutting the hospital down.',
     blank: () => ({ p: { hi: .5, lo: .4, n: 1, k: 0, known: 'no', human: 'never', back: 15 }, see: 'bait', ep: 0, chk: false, rec: '', guard: [], ran: false }), make, simulate, met, play, SAFE, AIM,
     miss: (v, a) => !a.ran ? 'Change the policy and look at the result.' : a.rec === '' ? 'Say what happened to the log.' : !a.guard.length ? 'Choose protection for the assistant.' : '',
     judge(v, a) {
