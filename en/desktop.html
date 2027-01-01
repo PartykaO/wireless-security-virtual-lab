@@ -461,7 +461,7 @@ const CaseLab=(()=>{
   function rf(v){
     const s=sweep(v),u=x=>x.toFixed(1);
     return {'rf_events.csv':table(['time_s','center_MHz','width_MHz','duration_ms','rssi_dBm'],s.rows.map(r=>[r[0].toFixed(3),r[1],r[2].toFixed(2),r[3].toFixed(2),r[4]]),v),
-      'profile.txt':'Training signal profile P-'+v+'\nBandwidth: '+u(s.bw)+' ± 0.4 MHz\nBurst duration: '+u(s.dur)+' ± 0.3 ms\nHopping: the center frequency changes from burst to burst.\nSeries: there are bursts in every second for at least 5 seconds in a row.\nThe profile is conventional and does not describe a real product.'};
+      'profile.txt':'Training signal profile P-'+v+'\nBandwidth: '+u(s.bw)+' ± 0.4 MHz\nBurst duration: '+u(s.dur)+' ± 0.3 ms\nHopping: the center frequency changes from burst to burst.\nSeries: there are bursts in every second for at least 5 seconds in a row.\nThe profile is fictional and does not describe a real product.'};
   }
   function rfSolve(f){
     const [bw,dur]=[...f['profile.txt'].matchAll(/: ([\d.,]+) ±/g)].map(m=>+m[1].replace(',','.'));

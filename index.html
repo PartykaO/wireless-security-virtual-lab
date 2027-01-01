@@ -343,7 +343,7 @@ if(location.hash==='#signatures')document.querySelector('[data-tab="signatures"]
 })();</script><script>(()=>{
 const $=s=>document.getElementById('fl'+s),types=['Недостатньо даних','Квадрокоптер','Літакового типу','Гібрид'],modes=[types[0],'Ручний','Маршрут'];
 const rows=flightData(LEGACY_CASE);
-const age=r=>{let x=r[3].filter(e=>e[1].startsWith('Стан:')).pop();return x?2000-x[0]:null},mode=(r,t)=>{let x=r[3].filter(e=>e[1].startsWith('Стан:')).pop();return x&&age(r)<=t?modes.indexOf(x[1].slice(6)):0};
+const age=r=>{let x=r[3].filter(e=>e[1].startsWith('Стан:')).pop();return x?2000-x[0]:null},mode=(r,t)=>{let x=r[3].filter(e=>e[1].startsWith('Стан:')).pop();return x&&age(r)<=t?modes.indexOf(x[1].split(': ')[1]):0};
 const sel=(s,a)=>'<select id="fl'+s+'"><option value="">Оберіть</option>'+a.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select>';
 $('Cases').innerHTML=rows.map((r,i)=>'<article><b>Сеанс '+(i+1)+'</b>'+r[3].map(e=>'<div class="event7"><b>'+e[0]+' мс</b><span>'+e[1]+'</span></div>').join('')+'<label>Тип '+sel('T'+i,types)+'</label><label>Вік стану, мс <input id="flA'+i+'"></label><label>Режим '+sel('M'+i,modes)+'</label></article>').join('');
 const head=['№','Тип за даними','Режим за 500 мс','Тип на стенді','Режим на стенді'],facts=rows.map((r,i)=>[i+1,types[r[0]],modes[mode(r,500)],types[r[1]],modes[r[2]]]);

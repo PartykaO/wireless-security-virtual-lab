@@ -11,6 +11,7 @@ for(const f of C.files()){
  if(/\.(js|html)$/.test(f))s=C.all(s);
  for(const[x,y,z=1]of C.FIX[f]||[]){const a=s.split(x);if(a.length-1!==z)throw Error(f+': правка трапляється '+(a.length-1)+' разів: '+x);s=a.join(y)}
  /* розміри англійських знімків */ if(f==='stand/how-data.js'){const z=path.join(__dirname,'how-size.json');if(fs.existsSync(z))s=s.replace(/(\/\*size\*\/size:)[^]*?(\/\*size\*\/)/,(_,x,y)=>x+fs.readFileSync(z,'utf8')+y)}
+ if(f==='lab-guides.js'){const z=path.join(__dirname,'shot-size.json');if(fs.existsSync(z))s=s.replace(/(window\.TBZZ_SHOTS=)(\{[^}]*\})/,(_,x,y)=>x+JSON.stringify({...JSON.parse(y),...JSON.parse(fs.readFileSync(z,'utf8'))}))}
  if(/\.js$/.test(f))try{require('./node_modules/acorn').parse(s,{ecmaVersion:'latest',sourceType:o.module?'module':'script'})}catch(e){throw Error(f+': '+e.message+' '+s.slice(e.pos-60,e.pos+40))}
  /* кирилиця, якої не мало лишитися */
  const t=s.replace(/\/(?:[^\/\\\n\[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[gimsuy]*/g,r=>S.CYR.test(r)?'':r);if(S.CYR.test(t))left.push([f,(t.match(/[\u0400-\u04FF][^'"`<>\n]{0,40}/g)||[]).slice(0,3).join(' ¦ ')]);

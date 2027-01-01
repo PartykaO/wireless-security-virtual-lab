@@ -129,7 +129,7 @@ D[9]={title:'GNSS anomaly detector',lect:'Lecture 8, sections 4–8',goal:'Find 
  ask:'Which feature fired first, and which gave the fewest false alarms? What must the system do while the coordinates cannot be trusted?'};
 
 /* 10 ----------------------------------------------- */
-const STAT=[['ok','Completed'],['bad','Violated'],['open','Not proven']];
+const STAT=[['ok','Met'],['bad','Violated'],['open','Not proven']];
 D[10]={title:'Communication node audit',lect:'Lecture 8, sections 9–13; lecture 7, sections 8 and 10',goal:'Check a node in a limited time, separate violations from missing evidence and choose measures within the budget.',
  facts:['Evidence is the result of a check, not the absence of complaints.','A requirement that was not checked has the status “not proven”. This is not a violation yet.','A backup with a shared power supply or a shared antenna is not a backup.','After a fix the test is repeated, otherwise the result is unknown.'],
  init(){M.a=B.audit(v)},
