@@ -2,215 +2,193 @@
 <html lang="uk"><head>
 <meta charset="utf-8"><script src="../shared/lang.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101e31">
+<meta name="theme-color" content="#0a1238">
 <title>Віртуальний комп’ютер · ТБЗЗ</title>
 <style>
+/* Віртуальний комп’ютер. Кольори й шрифти ті самі, що на головній сторінці сайту. */
+@font-face{font-family:Golos;src:url("../shared/fonts/golos-text-cyrillic-wght-normal.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Golos;src:url("../shared/fonts/golos-text-latin-wght-normal.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-2115,U+2120-218F}
+@font-face{font-family:Unbounded;src:url("../shared/fonts/unbounded-uk.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Unbounded;src:url("../shared/fonts/unbounded-latin.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-024F,U+2000-2115}
+@font-face{font-family:JBM;src:url("../shared/fonts/jetbrains-mono-cyrillic-400-normal.woff2") format("woff2");font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:JBM;src:url("../shared/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");font-display:swap;unicode-range:U+0000-024F,U+2010-2044,U+2212}
 *{box-sizing:border-box}
-:root{--ink:#f0f5ff;--muted:#b0bfd5;--cyan:#70eedb;--line:#34455e;--bg:#111d30;--panel:#18253a;--tray:87px;--bar:46px;color-scheme:dark;font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink)}
-body{margin:0;overflow:hidden;height:100vh;height:100dvh;background:#102444;display:flex;flex-direction:column}
+:root{--deep:#0a1238;--panel:#101a4b;--raised:#1b286c;--line:#2e3e8d;--edge:#4b5dc2;--ink:#f2f5ff;--muted:#b9c5ec;--hot:#ffd60a;--teal:#4fe0c0;--warm:#ffc06f;--cyan:var(--hot);--mono:JBM,ui-monospace,'Cascadia Code','DejaVu Sans Mono',monospace;--head:Unbounded,Golos,sans-serif;--bar:54px;--tray:98px;color-scheme:dark;font:15px/1.5 Golos,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);font-synthesis-weight:none;font-variant-ligatures:no-contextual}
+body{margin:0;overflow:hidden;height:100vh;height:100dvh;background:var(--deep);display:flex;flex-direction:column}
 [hidden]{display:none!important}button,input,select,textarea{font:inherit;color:inherit}
 button,.return,.brand{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button{background:#20324a;border:1px solid #415570;padding:8px 13px;font-weight:600;border-radius:9px}
-button:hover{background:#314969}button:disabled{opacity:.55;cursor:default}
-button.primary{color:#062826;background:var(--cyan);border-color:transparent;font-weight:720}
-button.primary:hover{background:#a4fff3}
-button.iconbtn,.quiet{background:transparent;border-color:transparent;padding:6px 9px;border-radius:7px}
-button.iconbtn:hover,.quiet:hover{background:#abc9fe21}
-input,textarea,select{border:1px solid #445775;background:#0d1727;padding:9px 11px;max-width:100%;border-radius:8px}
-textarea{resize:vertical}::placeholder{color:#97a9c1;opacity:1}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
-a{color:#95ecf2;text-underline-offset:3px}h1,h2,h3,p{margin:0}h2{font-size:19px;letter-spacing:-.02em}h3{font-size:15px}
-p{color:#c4d0e0;line-height:1.6}small,.muted{color:var(--muted);font-size:13px}
+button{background:var(--raised);border:1px solid var(--edge);padding:8px 15px;font-weight:600;border-radius:99px}
+button:hover{background:#2c3d98}button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--hot);border-color:var(--hot);color:var(--deep);font-weight:700}
+button.primary:hover{background:#ffe45c}
+button.iconbtn,.quiet{background:transparent;border-color:transparent;padding:7px 11px}
+button.iconbtn:hover,.quiet:hover{background:#8fa4ff2b}
+input,textarea,select{border:1px solid var(--edge);background:var(--deep);padding:9px 12px;max-width:100%;border-radius:9px}
+textarea{resize:vertical}::placeholder{color:#97a5d6;opacity:1}
+:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+a{color:#b4c3ff;text-underline-offset:3px}h1,h2,h3,p{margin:0}h1,h2{font-family:var(--head);font-weight:600}h2{font-size:19px;line-height:1.3}h3{font-size:16px}
+p{color:#cdd6f5;line-height:1.55}small,.muted{color:var(--muted);font-size:13.5px}
 svg{display:block}i{display:inline-flex;font-style:normal;align-items:center;justify-content:center}i svg{height:19px;width:19px;flex:none}
 .row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.gap{flex:1}
-#wall{position:fixed;inset:0;background:#142536 url(./wallpaper.webp) 72% 60%/cover;pointer-events:none;overflow:hidden}
-#bar{height:var(--bar);flex:none;display:flex;align-items:center;gap:7px;padding:0 14px;background:#081324da;backdrop-filter:blur(24px);border-bottom:1px solid #afcce327;z-index:5;font-size:13px}
-#bar button,#bar a{background:transparent;border:none;padding:5px 9px;border-radius:7px;color:#f6faff;text-decoration:none;white-space:nowrap}
-#bar button:hover,#bar a:hover,#bar button[aria-expanded=true]{background:#c1dcff21}
-#bar .brand{font-size:15px;font-weight:750;letter-spacing:.06em;gap:7px;padding:3px 7px 3px 2px}
-.brand>svg{width:29px;height:29px}
-#active{font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b3c4dc}
-#bar #variant{color:#d4e0fc;border:1px solid #415572;font-weight:600;padding:4px 9px}
-.offline,#clock{display:flex;align-items:center;gap:7px;font-weight:540;font-variant-numeric:tabular-nums;padding-inline:8px}
-.offline{color:#b1dfec}.light{display:inline-flex;width:7px;height:7px;background:var(--cyan);border-radius:100%;box-shadow:0 0 9px #66eacd80}
+#wall{position:fixed;inset:0;background:linear-gradient(100deg,#0a1238e6 20%,#0a123859 62%,transparent),url(./wallpaper.webp) 78% 62%/cover;pointer-events:none}
+
+/* верхня панель */
+#bar{height:var(--bar);flex:none;display:flex;align-items:center;gap:8px;padding:0 18px;background:var(--deep);border-bottom:1px solid var(--line);z-index:5;font-size:15px}
+#bar button,#bar a{background:transparent;border-color:transparent;padding:7px 11px;color:#fff;text-decoration:none;white-space:nowrap}
+#bar button:hover,#bar a:hover{background:#8fa4ff2b;border-radius:99px}
+#bar .brand{font:600 18px/1 var(--head);gap:10px;padding:4px 8px 4px 0;margin-right:6px}#bar .brand:hover{background:none}.brand svg{width:34px;height:30px}
+#bar #menu{justify-content:flex-start;width:min(380px,34vw);background:#16225f;border:1px solid var(--edge);padding:8px 14px;color:var(--muted);font-weight:500;overflow:hidden}
+#bar #menu:hover,#bar #menu[aria-expanded=true]{background:#21307c;color:#fff}#menu span{overflow:hidden;text-overflow:ellipsis}#menu kbd{margin-left:auto;font:500 12.5px/1 Golos,sans-serif;padding:5px 7px;border-radius:5px;background:#2c3d98;color:#dfe6ff}
+#bar #variant{background:var(--hot);color:var(--deep);font-weight:700}#bar #variant:hover{background:#ffe45c}
+#bar .tlang{font:600 15px/1 Golos,sans-serif}#bar .tlang a:hover{border-radius:5px}
+#clock{font-variant-numeric:tabular-nums;font-weight:500;padding-inline:6px}
+
+/* стіл із завданнями */
 #stage{flex:1;min-height:0;isolation:isolate;position:relative}
-#shortcuts{position:absolute;top:15px;left:14px;bottom:6px;display:flex;flex-direction:column;flex-wrap:wrap;gap:4px;align-content:flex-start;max-width:100%}
-.shortcut{width:110px;min-height:91px;flex:none;border-radius:11px;display:flex;gap:7px;flex-direction:column;background:none;border-color:transparent;color:white;font-size:13px;font-weight:555;line-height:1.23;text-shadow:0 1px 4px #020f27;padding:8px 4px}
-.shortcut:hover,.shortcut:focus-visible{background:#97baf42b;border-color:#9abed235}
-.appicon{display:grid;place-items:center;width:45px;height:45px;flex:none;border-radius:12px;background:linear-gradient(150deg,var(--hi),var(--lo));color:var(--fg,#fff);box-shadow:inset 0 1px 1px #ffffff57,inset 0 -1px 1px #0004,0 3px 7px #010e233a}
-.appicon svg{width:66%;height:66%}
-#task{z-index:0;position:absolute;bottom:28px;right:3.2%;width:300px;max-width:35%;display:block;background:#0a1a30c4;border:1px solid #a0c9fb47;backdrop-filter:blur(24px);box-shadow:0 12px 55px #020d2529;padding:17px 19px;text-align:left;border-radius:18px}
-#task:hover{background:#152940ef;border-color:#c8fff498}
-#task .taskcap{font-size:11px;letter-spacing:.11em;color:var(--cyan);text-transform:uppercase}
-#task strong{display:block;font-size:18px;margin:6px 0;letter-spacing:-.02em}
-#task .info{font-size:13px;display:block;color:#d4dfef;font-weight:480}
-#task .spark{width:100%;height:40px;margin:7px 0}
-#task .row{color:#95f5ec;font-size:13px;justify-content:space-between}
+#board{position:absolute;inset:0;z-index:0;overflow:auto;scrollbar-width:thin;padding:clamp(12px,2.6vh,34px) 22px 12px;display:flex;flex-direction:column;gap:clamp(11px,1.9vh,20px)}
+#board>*{width:min(max(880px,58vw),100%);flex:none}
+#board h1{font-size:clamp(23px,2.5vw,36px);line-height:1.15}#board header p{margin-top:7px;font-size:16px}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;align-items:start;justify-items:stretch;gap:0;padding:0 0 14px;text-align:left;font-weight:400;border-radius:16px;overflow:hidden;background:#0f1849;border-color:var(--line)}
+.card:hover{background:#17236a;border-color:#8fa4ff}.card canvas{width:100%;height:clamp(60px,10.4vh,118px);display:block;background:#070d2b;border-bottom:1px solid var(--line)}
+.card strong{font:600 17px/1.25 var(--head);padding:13px 16px 0}.card .ask{padding:5px 16px 0;color:#cdd6f5;line-height:1.4}
+.card .foot{display:flex;align-items:center;gap:10px;padding:11px 16px 0;color:var(--muted);font-size:14px}
+.card .foot b{margin-left:auto;padding:6px 15px;border-radius:99px;border:1px solid var(--edge);color:#fff;font-weight:600}
+.card.now .foot b{background:var(--hot);border-color:var(--hot);color:var(--deep);font-weight:700}.card.done .foot b{background:#0f7a5c;border-color:#0f7a5c}
+#board footer{margin-top:auto;font-size:13px;color:var(--muted)}#board footer .wrap{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}#board footer a{color:#fff}#board footer .tft-r{flex-basis:100%;width:100%;margin:0;opacity:1;font-size:12.5px}
+
+/* панель програм */
 #tray{height:var(--tray);flex:none;position:relative;display:flex;justify-content:center;align-items:center;pointer-events:none;z-index:4}
-#dock{pointer-events:auto;max-width:calc(100% - 24px);overflow-x:auto;display:flex;align-items:center;gap:4px;padding:7px 9px 6px;border-radius:22px;border:1px solid #b7d5ff45;box-shadow:0 9px 38px #03102242;background:#0b1930c7;backdrop-filter:blur(28px);scrollbar-width:thin}
-#dock button{position:relative;flex:none;background:none;border:none;padding:2px 4px 8px;border-radius:13px;transition:transform .12s}
-#dock button:hover{background:#a7b8df25;transform:translateY(-2px)}
-#dock button.run:after{content:"";height:4px;width:4px;border-radius:5px;position:absolute;bottom:1px;background:#b5c4d8}
-#dock button.front:after{width:15px;background:var(--cyan)}
-#dock .sep{height:33px;width:1px;background:#acc9ff47;margin:0 3px;flex:none}
-#dock .appicon{width:42px;height:42px}
-#launcher,dialog{position:fixed;z-index:10;box-shadow:0 22px 100px #0009;border:1px solid #506277;background:#111e33fa;backdrop-filter:blur(27px);border-radius:20px;padding:18px;color:var(--ink)}
-#launcher{width:min(530px,calc(100% - 22px));top:calc(var(--bar) + 7px);left:12px;max-height:calc(100dvh - var(--bar) - 16px);display:flex;flex-direction:column;gap:10px}
-#find{width:100%}
+#dock{pointer-events:auto;max-width:calc(100% - 20px);overflow-x:auto;display:flex;align-items:stretch;gap:2px;padding:7px 9px 5px;border-radius:20px;border:1px solid var(--line);background:#0a1238f2;scrollbar-width:none}
+#dock button{position:relative;flex:none;flex-direction:column;gap:4px;width:76px;background:none;border-color:transparent;padding:4px 2px 9px;border-radius:13px;font-size:12.5px;font-weight:500;line-height:1.2;color:#dbe3ff}
+#dock button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:2px}
+#dock button:hover{background:#8fa4ff24}
+#dock button.run::after{content:"";height:4px;width:12px;border-radius:5px;position:absolute;bottom:2px;background:#7f90d8}
+#dock button.front{color:#fff}#dock button.front::after{width:34px;background:var(--hot)}
+#dock .sep{width:1px;background:var(--line);margin:8px 5px;flex:none}
+.appicon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:13px;background:var(--tile);color:var(--fg);box-shadow:inset 0 0 0 1px #ffffff1f}
+.appicon svg{width:60%;height:60%}
+
+/* меню програм, вікно вибору варіанта, повідомлення */
+#launcher,dialog{position:fixed;z-index:10;box-shadow:0 24px 90px #02061dcc;border:1px solid var(--edge);background:var(--panel);border-radius:18px;padding:18px;color:var(--ink)}
+#launcher{width:min(900px,calc(100% - 24px));top:5px;left:12px;padding-top:12px;max-height:calc(100dvh - 18px);display:flex;flex-direction:column;gap:10px}
+#launcher .row{flex-wrap:nowrap}#find{width:100%;font-size:16px;border-radius:99px;padding:10px 18px}
 #results{overflow:auto;scrollbar-width:thin;padding:0 3px 4px}
-.groupTitle{font-size:11px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;color:var(--muted);padding:8px 0}
-.appgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.appgrid button,.single{background:transparent;border-color:transparent;justify-content:flex-start;text-align:left;gap:10px;padding:7px 8px;line-height:1.25}
-.appgrid button:hover,.single:hover{background:#30435e}.appgrid .appicon,.single .appicon{width:33px;height:33px;border-radius:9px}
-dialog{width:min(400px,calc(100% - 24px));padding:24px}dialog::backdrop{background:#01071280}
-dialog form{display:grid;gap:14px}
-#toast{position:fixed;z-index:12;right:14px;bottom:calc(var(--tray) + 8px);width:fit-content;max-width:min(380px,90%);overflow-wrap:anywhere;color:#e3fffb;background:#123943f7;border:1px solid #3a897f;padding:13px 16px;border-radius:10px;box-shadow:0 10px 32px #02091177;pointer-events:none}
+.groupTitle{font-weight:700;color:var(--muted);padding:10px 8px 5px;font-size:14px}
+.appgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.appgrid button{background:transparent;border-color:transparent;justify-content:flex-start;text-align:left;gap:11px;padding:6px 8px;line-height:1.25;border-radius:11px;font-weight:500}
+.appgrid button:hover{background:#8fa4ff2b}.appgrid .appicon{width:34px;height:34px;border-radius:10px}
+dialog{width:min(430px,calc(100% - 24px));padding:26px}dialog::backdrop{background:#02061dcc}dialog form{display:grid;gap:14px}
+#toast{position:fixed;z-index:12;right:16px;bottom:calc(var(--tray) + 8px);width:fit-content;max-width:min(400px,90%);overflow-wrap:anywhere;color:var(--deep);background:#eef2ff;font-weight:500;padding:12px 17px;border-radius:12px;box-shadow:0 10px 32px #02061d99;pointer-events:none}
+#snap{position:absolute;display:none;border:2px solid var(--hot);background:#ffd60a1f;border-radius:14px;pointer-events:none;z-index:99999}
 
-.window{position:absolute;display:flex;flex-direction:column;border-radius:15px;background:var(--bg);border:1px solid #5b7089;overflow:hidden;box-shadow:0 20px 60px #02091474,0 3px 10px #02091448;isolation:isolate;min-width:0}
-.window.live{border-color:#7491b3;box-shadow:0 24px 75px #02091484,0 3px 10px #02091450}
+/* вікна */
+.window{position:absolute;display:flex;flex-direction:column;border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow:hidden;box-shadow:0 18px 50px #02061d80;isolation:isolate;min-width:0}
+.window.live{border-color:#7488ea;box-shadow:0 22px 70px #02061db3}
 .window.max{border-radius:0;border:0}
-.titlebar{display:flex;align-items:center;flex:none;gap:9px;height:40px;background:#1c2a41;padding:0 6px 0 12px;user-select:none;touch-action:none;cursor:move;font-size:13px;color:#c1d0e2}
-.live .titlebar{background:#23354f;color:#fff}
-.titlebar strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:620;flex:1}
-.titlebar .appicon{width:23px;height:23px;border-radius:6px}
+.titlebar{display:flex;align-items:center;flex:none;gap:10px;height:44px;background:#141f5a;padding:0 7px 0 12px;user-select:none;touch-action:none;cursor:move;font-size:15px;color:var(--muted)}
+.live .titlebar{background:#22318a;color:#fff}
+.titlebar strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;flex:1}
+.titlebar .appicon{width:26px;height:26px;border-radius:8px}
 .winBtns{display:flex;gap:2px}
-.winBtns button{background:none;border:none;padding:7px 9px;border-radius:6px;color:#d2dff0}
-.winBtns button:hover{background:#495d77}.winBtns button:last-child:hover{background:#ba4962;color:white}
+.winBtns button{background:none;border-color:transparent;padding:8px 9px;border-radius:8px;color:#dfe6ff}
+.winBtns button:hover{background:#4357c4}.winBtns button:last-child:hover{background:#d5344a;color:#fff}
 .winBtns svg{width:16px;height:16px}
-.pane{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative}
-.pane:has(iframe){overflow:hidden;background:#0d1525}
-.pane iframe{width:100%;height:100%;border:0;display:block}
-.size{position:absolute;bottom:1px;right:1px;width:16px;height:16px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 48%,#7894af 49% 53%,transparent 54% 63%,#7894af 64% 69%,transparent 70%);opacity:.8}
+.pane{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b5dc2 transparent;position:relative}.pane:focus{outline:none}
+.pane:has(iframe){overflow:hidden;background:#0c1013}.pane iframe{width:100%;height:100%;border:0;display:block}
+.size{position:absolute;bottom:1px;right:1px;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 48%,#8fa4ff 49% 54%,transparent 55% 64%,#8fa4ff 65% 70%,transparent 71%);opacity:.8}
 .max .size{display:none}body.moving iframe{pointer-events:none}body.moving{user-select:none}
-.pad{padding:20px;display:grid;gap:14px}
-.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.toolbar .quiet,.toolbar button,.toolbar a{font-size:13px}
-.terminal{background:#081323}.terminal .pane{display:flex;flex-direction:column;overflow:hidden}
-.shell{font:14px/1.57 ui-monospace,'Cascadia Code','DejaVu Sans Mono',monospace;flex:1;overflow:auto;overscroll-behavior:contain;padding:17px 19px 9px;min-height:0;scrollbar-width:thin}
-.shell .output{white-space:pre-wrap;overflow-wrap:anywhere;color:#d1ddf2;margin:0 0 8px}
-.shell .mint,.mint{color:var(--cyan)}.shell .intro{font-weight:650;color:#c0c9ff}
-.command{display:flex;gap:8px;align-items:center}
-.prompt{color:#75ecd3;font-weight:600;white-space:nowrap}
-.command input{background:none;border:0;border-radius:0;flex:1;min-width:26px;font:inherit;color:#fff;outline:0;padding:4px 0;caret-color:var(--cyan)}
-.tips{padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #263850;background:#0d1c31}
-.tips button{background:#152943;color:#c8daf5;border:1px solid #304660;border-radius:6px;padding:5px 9px;font:12px/1.4 ui-monospace,monospace}
-.tips button:hover{color:#a2f9ed;border-color:#6bb8c5}
-.tips button:last-child{margin-left:auto;font-family:inherit}
-.file{display:flex;align-items:center;gap:12px;padding:10px 7px;border-bottom:1px solid var(--line)}
-.file .appicon{width:36px;height:36px;border-radius:9px}
-.item{flex:1;min-width:0;text-align:left;background:none;border:none;padding:3px;display:block;overflow-wrap:anywhere;font-size:14px}
-.item small{display:block;font-weight:400;padding-top:3px;font-size:12px}
-.fileActions{display:flex;gap:4px;flex-wrap:wrap}.fileActions button{font-size:12px;padding:7px 9px}
-.preview{white-space:pre-wrap;font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;padding:14px;background:#091526;border-radius:10px;max-height:390px;overflow:auto;margin:0}
-.notesPane{display:flex;flex-direction:column;height:100%;gap:13px;padding:15px}
-.notesPane textarea{flex:1;width:100%;resize:none;min-height:130px;padding:18px;font:16px/1.75 system-ui;color:#e9e7de;background:#101a2a}
+.sync{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:7px 12px;background:#3d3408;color:#ffeaa3;border-bottom:1px solid #7a6a1a;flex:none;font-size:14px}
+.sync button{padding:4px 12px;font-size:14px;background:#5c4e10;border-color:#a38f2a}
+.pad{padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.toolbar .quiet,.toolbar button,.toolbar a{font-size:14px}
+.tag{font-size:13.5px;font-weight:600;padding:3px 11px;border-radius:99px;background:#26367f;color:#dfe6ff;white-space:nowrap}
+.tag.ok{background:#0f7a5c;color:#fff}.tag.mid{background:#5c4e10;color:#ffeaa3}
 .line{border-top:1px solid var(--line)}
-.labRow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
-.labRow .number{font:600 14px ui-monospace,monospace;background:#203b52;color:#84e4dd;padding:8px;border-radius:9px}
-.labRow b{flex:1;min-width:150px}.labRow button{font-size:13px;padding:8px 10px}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.metrics div{border-left:2px solid #50738e;padding-left:11px;color:var(--muted);font-size:13px}.metrics strong{display:block;color:var(--ink);font-size:21px;letter-spacing:-.02em}
-.graph{background:#0b1729;border:1px solid #30435b;padding:12px;border-radius:12px}
-.graph svg{width:100%;cursor:crosshair;height:auto;display:block;font:12px system-ui}
-.graph input{min-width:0;width:100%;padding:0;accent-color:var(--cyan);cursor:pointer}
-.graph .detail{color:#ddedff;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px}
-.answer label,.answer>div{display:grid;gap:5px}
-.answer>div{display:flex;gap:10px;flex-wrap:wrap}
-.answer>div label{flex:1;min-width:114px;font-size:13px}
-.answer>div label:last-child{flex:2;min-width:198px}
-.answer input,.answer select{width:100%;min-width:0}
-.answer textarea{width:100%;margin-top:6px}
-.answer h3,.answer p{margin-bottom:9px}
-.answer .msg{font-size:13px;color:#ffdc92;margin-top:9px}
-.answer .complete{color:#91f1d8}
-.help section{display:grid;gap:6px}.help code,.pad code{color:#8ee7dd;padding:1px 4px;background:#233950;border-radius:4px}
-@media(max-width:940px){#active{display:none}#task{max-width:40%;width:260px;bottom:14px}#shortcuts{left:5px;top:9px}.shortcut{width:96px;min-height:79px;gap:5px;font-size:12px}.shortcut .appicon{width:39px;height:39px}}
+.preview{white-space:pre-wrap;font:14px/1.55 var(--mono);overflow-wrap:anywhere;padding:14px;background:#070d2b;border-radius:10px;max-height:390px;overflow:auto;margin:0}
+
+/* термінал */
+.terminal{background:#070d2b}.terminal .pane{display:flex;flex-direction:column;overflow:hidden}
+.shell{font:14.5px/1.55 var(--mono);flex:1;overflow:auto;overscroll-behavior:contain;padding:17px 19px 9px;min-height:0;scrollbar-width:thin}
+.shell .output{white-space:pre-wrap;overflow-wrap:anywhere;color:#dbe3ff;margin:0 0 8px}
+.mint{color:var(--hot)}.shell .mint{color:#dbe3ff}.shell .intro{color:var(--hot)}
+.command{display:flex;gap:8px;align-items:center}.prompt{color:var(--teal);white-space:nowrap}
+.command input{background:none;border:0;border-radius:0;flex:1;min-width:26px;font:inherit;color:#fff;outline:0;padding:4px 0;caret-color:var(--hot)}
+.tips{padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);background:var(--panel)}
+.tips button{padding:5px 12px;font:13.5px/1.4 var(--mono)}.tips button:last-child{margin-left:auto;font-family:inherit;font-weight:600}
+.cmds{display:grid;gap:6px}.cmds button{justify-content:flex-start;text-align:left;font:14px/1.45 var(--mono);background:#070d2b;color:#ffe98a;border-color:var(--line);padding:8px 13px;border-radius:9px;overflow-wrap:anywhere}.cmds button:hover{border-color:var(--hot)}
+
+/* файли, нотатки, роботи, завдання */
+.file{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}.file .appicon{width:38px;height:38px}
+.item{flex:1;min-width:0;text-align:left;background:none;border-color:transparent;border-radius:9px;padding:4px 6px;display:block;overflow-wrap:anywhere}.item:hover{background:#8fa4ff24}.item small{display:block;font-weight:400}
+.fileActions{display:flex;gap:5px;flex-wrap:wrap}.fileActions button{font-size:13.5px;padding:6px 12px}
+.notesPane{display:flex;flex-direction:column;height:100%;gap:13px;padding:15px}
+.notesPane textarea{flex:1;width:100%;resize:none;min-height:130px;padding:18px;font-size:17px;line-height:1.65}
+.labRow{display:flex;align-items:center;gap:9px 11px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--line)}
+.labRow .number{font:600 15px/1 var(--head);min-width:28px;color:var(--hot)}.labRow b{flex:1;min-width:170px;font-weight:600}.labRow button{font-size:14px;padding:6px 13px}
+.steps3{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px;color:var(--muted)}.steps3 label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:28px}.steps3 input{accent-color:var(--hot);padding:0;margin:0;width:16px;height:16px}.labRow .steps3{width:100%;padding-left:39px}
+.caseRow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;text-align:left;width:100%;padding:14px;border-radius:14px;background:#16225f;border-color:var(--line);font-weight:400}
+.caseRow:hover{background:#21307c}.caseRow .appicon{grid-row:span 2}.caseRow strong{font-size:16px;font-weight:700}.caseRow small{grid-column:2/-1}
+.caseForm{display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}.caseForm label{display:grid;gap:5px;font-weight:600;min-width:0}.caseForm .bad input,.caseForm .bad select{border-color:#ff9d2e;box-shadow:0 0 0 1px #ff9d2e}
+.caseForm .hint{color:#ffcf8a;font-weight:400}.caseForm input,.caseForm select,.caseForm textarea{width:100%;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:13px;align-items:start}
+.lesson{border-left:4px solid var(--teal);background:#123a52;padding:12px 15px;border-radius:0 10px 10px 0;color:#e2fbf4}
+.help section{display:grid;gap:7px}.help code,.pad code{font-family:var(--mono);font-size:.93em;color:#ffe98a;padding:1px 5px;background:#070d2b;border-radius:5px}
+
+/* графіки й таблиці */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metrics div{border-left:3px solid var(--hot);padding-left:12px;color:var(--muted);font-size:14px}.metrics strong{display:block;color:var(--ink);font-size:22px;font-weight:700}
+.graph{background:#070d2b;border:1px solid var(--line);padding:12px;border-radius:12px}.graph svg{width:100%;cursor:crosshair;height:auto;display:block;font:12.5px Golos,system-ui}
+.graph input{min-width:0;width:100%;padding:0;accent-color:var(--hot);cursor:pointer}.graph .detail{color:#dfe6ff;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}
+.answer label,.answer>div{display:grid;gap:5px}.answer>div{display:flex;gap:10px;flex-wrap:wrap}.answer>div label{flex:1;min-width:114px;font-weight:600}.answer>div label:last-child{flex:2;min-width:198px}
+.answer input,.answer select{width:100%;min-width:0}.answer textarea{width:100%;margin-top:8px}.answer h3,.answer p{margin-bottom:9px}.answer .msg,.caseForm .msg{color:#ffcf8a;margin-top:9px}.answer .complete{color:#8ff0d6}
+.grid{overflow:auto;max-height:290px;border:1px solid var(--line);border-radius:10px;scrollbar-width:thin}.grid table{border-collapse:collapse;width:100%;font:13px/1.4 var(--mono);white-space:nowrap}
+.grid th{position:sticky;top:0;background:#22318a;text-align:left;font-weight:400;color:#fff}.grid td,.grid th{padding:5px 11px;border-bottom:1px solid #223071}.grid .n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* прилади */
+.shark{height:100%;display:flex;flex-direction:column;background:var(--panel)}
+.filterbar{display:flex;gap:6px;padding:10px 11px 6px}.filterbar input{flex:1;min-width:0;padding:6px 11px;font:13.5px/1.4 var(--mono)}.filterbar input.good{background:#0c3a2c;border-color:#2fa57f}.filterbar input.wrong{background:#4a1626;border-color:#e0566d}.filterbar button{padding:5px 13px;font-size:14px;white-space:nowrap}
+.chips{display:flex;gap:5px;flex-wrap:wrap;padding:0 11px 8px}.chips button{padding:3px 12px;font-size:13.5px;font-weight:500}
+.plist{flex:1.25;min-height:110px;overflow:auto;position:relative;border-block:1px solid var(--line);font:12.5px/22px var(--mono);scrollbar-width:thin;overflow-anchor:none}
+.phead,.prow{display:grid;grid-template-columns:52px 88px 144px 144px 30px 42px minmax(260px,1fr);gap:0 8px;padding:0 11px;white-space:nowrap;min-width:866px}.prow span,.phead span{overflow:hidden;text-overflow:ellipsis}
+.phead{position:sticky;top:0;z-index:1;background:#22318a;color:#fff}.pbody{position:relative;min-width:866px}
+.prow{position:absolute;left:0;right:0;height:22px;color:#dbe3ff;cursor:default}.prow:hover{background:#2c3d98}.k-mgt{background:#121d54}.k-data{background:#10244f}.k-key{background:#333a0c}.k-bad{background:#571a2b;color:#ffdcdc}.prow.sel{background:#3f58d8;color:#fff}
+.split{flex:1;min-height:90px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.ptree,.phex{overflow:auto;scrollbar-width:thin;padding:6px 8px;min-width:0}.ptree{border-right:1px solid var(--line);font-size:13.5px}
+.ptree summary{cursor:pointer;padding:2px 5px;background:#1b286c;border-radius:4px;margin-bottom:1px;overflow-wrap:anywhere}.tleaf{display:block;width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:1px 6px 1px 22px;font-weight:400;font-size:13.5px;color:#d3dcfb;overflow-wrap:anywhere}button.tleaf:hover{background:#2c3d98}
+.phex pre{margin:0;font:12.5px/1.55 var(--mono);color:#dbe3ff}.phex i{color:#8496da;display:inline}.phex b{font-weight:400}.phex b.on{background:#3f58d8;color:#fff}
+.pstat{padding:5px 12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);background:#141f5a}
+.scope,.nav{height:100%;min-height:400px;display:flex;flex-direction:column;gap:9px;padding:13px 15px}.scope canvas{flex:1;min-height:220px;width:100%;border-radius:8px;cursor:crosshair}.scope p,.nav p{font-size:13.5px}
+.read{display:flex;flex-wrap:wrap;gap:5px 24px;align-items:end}.read small{display:block;font-size:13px}.read b{font:15px/1.4 var(--mono);color:#fff}.read label{margin-left:auto;display:flex;gap:7px;align-items:center}.read input{accent-color:var(--hot)}.read b.okc{color:#7ff0c9}.read b.badc{color:#ffa08f}
+.play{display:flex;gap:10px;align-items:center;font:13.5px var(--mono)}.play input{flex:1;min-width:60px;padding:0;accent-color:var(--hot)}.play button{min-width:104px;padding:6px 12px;font:600 14px Golos,sans-serif}.play select{padding:5px 7px}
+.nav{min-height:540px}.navgrid{flex:1;min-height:0;display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:1fr 1fr;gap:9px}.navgrid section{background:#070d2b;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;min-width:0;min-height:0}.navgrid h3{font-size:13.5px;color:var(--muted);font-weight:600}.navgrid canvas{flex:1;min-height:0;height:0;width:100%}.navgrid pre{margin:5px 0 0;font:12px/1.6 var(--mono);overflow:auto;color:#b8f2df;scrollbar-width:thin}
+
+/* вужчі й нижчі екрани */
+@media(max-height:720px){:root{--bar:50px;--tray:84px}#dock{padding:5px 8px 3px}#dock .appicon{width:38px;height:38px;border-radius:11px}#dock button{width:72px;gap:3px;padding-bottom:8px}.card .ask{font-size:14.5px}}
+@media(max-width:1120px){#bar .return span{display:none}#dock button{width:66px;font-size:12px}#menu kbd{display:none}}
+@media(max-width:960px){.appgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){#dock button{width:72px}#dock .appicon{width:38px;height:38px}}
 @media(max-width:710px),(max-height:500px){
-:root{--tray:68px;--bar:43px}
-#bar{padding:0 6px;gap:3px}#bar .offline,#active,#bar .return span,#clock span,.brand span{display:none}
-#bar button,#bar a,#bar #variant{padding:4px 6px}
-#bar .brand{padding-right:0}
-#clock{padding:0 3px}
-#dock{border-radius:17px;gap:1px;padding:4px 6px;max-width:calc(100% - 14px)}
-#dock .appicon{width:35px;height:35px;border-radius:10px}
-#dock button{padding:3px 3px 8px}
-#dock .sep{margin:0 2px}
-#shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:7px;inset:16px 8px auto;justify-items:center}
-.shortcut{width:100%;min-height:85px;max-width:125px;font-size:13px}
-.shortcut .appicon{width:43px;height:43px}
-#task{max-width:calc(100% - 22px);width:305px;bottom:25px;right:14px}
-.size,.maximize{display:none}.titlebar{cursor:default;gap:6px}
-.window{border-radius:0;border:0}
-.pad{padding:14px;gap:12px}.shell{padding:12px;font-size:13px}
-.tips{padding:8px;gap:5px}.tips button{font-size:12px;padding:5px}
-.appgrid{grid-template-columns:1fr 1fr}.appgrid button{font-size:12px;padding:6px 3px;gap:6px;overflow-wrap:anywhere}
-#launcher{padding:13px}
-.file{flex-wrap:wrap;gap:7px}.fileActions{width:100%;padding-left:40px}.metrics strong{font-size:17px}.metrics div{padding-left:6px;font-size:12px}
+:root{--bar:50px;--tray:calc(70px + env(safe-area-inset-bottom))}
+#bar{padding:0 8px 0 12px;gap:2px}.brand svg{width:30px}#bar .brand{font-size:16px;margin-right:auto}#bar #menu{order:5;width:44px;height:44px;padding:0;justify-content:center;background:none;border-color:transparent;color:#fff}#menu span,#full,#clock,#bar .return{display:none}#bar #variant{padding:6px 12px}
+#board{padding:18px 16px 14px;gap:16px}#board header p{font-size:15.5px}#cards{grid-template-columns:minmax(0,1fr);gap:11px}
+.card{grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto auto;padding:0}.card canvas{grid-row:1/-1;height:100%;min-height:128px;border-bottom:0;border-right:1px solid var(--line)}.card strong{font-size:16px;padding:12px 14px 0}.card .ask{padding:4px 14px 0;font-size:15px}.card .foot{padding:9px 14px 12px}
+#tray{align-items:stretch;background:var(--deep);border-top:1px solid var(--line)}#dock{max-width:none;width:100%;justify-content:flex-start;border:0;border-radius:0;background:none;padding:5px 4px env(safe-area-inset-bottom)}#dock .sep{display:none}
+#dock button{flex:1 0 58px;width:auto;max-width:86px;font-size:11.5px;gap:2px;padding:3px 0 7px}#dock .all,#dock .home{position:sticky;left:-4px;z-index:1;background:var(--deep);border-radius:0;max-width:none}#dock .home{left:auto;right:-4px}#dock .appicon{width:32px;height:32px;border-radius:10px}
+.size,.maximize{display:none!important}.titlebar{cursor:default}.window{border-radius:0;border:0}#tile{display:none!important}
+.pad{padding:16px 14px}.shell{padding:14px;font-size:14px}.tips{padding:8px 10px}
+.appgrid{grid-template-columns:1fr 1fr}.appgrid button{font-size:15px;padding:7px 4px;gap:9px}#launcher{padding:14px 12px;top:8px;max-height:calc(100dvh - 16px)}
+.file{flex-wrap:wrap;gap:8px}.fileActions{width:100%;padding-left:50px}.metrics strong{font-size:18px}.metrics div{padding-left:8px}.labRow .steps3{padding-left:0}
+.filterbar{flex-wrap:wrap}.filterbar input{flex-basis:100%}.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.ptree{border-right:0;border-bottom:1px solid var(--line)}.navgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:220px;flex:none}.nav{height:auto}.play{flex-wrap:wrap}.play input{flex-basis:100%;order:-1}.read label{margin-left:0}.graph .toolbar{gap:5px}.graph .toolbar .quiet{padding-inline:8px}
 }
-@media(max-height:660px){#task .spark{display:none}#task .row{margin-top:8px}#task{padding:12px 14px}.shortcut{min-height:67px;font-size:12px;gap:3px;padding:4px}.shortcut .appicon{width:34px;height:34px}}
-@media(max-width:415px){#menu span,#full{display:none}.appgrid .appicon{width:29px;height:29px}}
-@media(max-height:500px){#shortcuts{grid-template-columns:repeat(5,1fr)}#task{bottom:10px;left:12px;right:auto;width:310px;max-width:calc(100% - 22px)}#task .info{display:none}}
-@media(max-height:340px){#task{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
-.pane:focus{outline:none}
-.shark{height:100%;display:flex;flex-direction:column;background:#0f1a2b}
-.filterbar{display:flex;gap:6px;padding:8px 10px 5px}.filterbar input{flex:1;min-width:0;padding:5px 9px;border-radius:5px;font:13px/1.4 ui-monospace,monospace}.filterbar input.good{background:#143a2a;border-color:#3f8f68}.filterbar input.wrong{background:#48202a;border-color:#b05566}.filterbar button{padding:4px 10px;font-size:13px;border-radius:6px;white-space:nowrap}
-.chips{display:flex;gap:5px;flex-wrap:wrap;padding:0 10px 7px}.chips button{padding:2px 9px;font-size:12px;border-radius:5px;font-weight:500}
-.plist{flex:1.25;min-height:110px;overflow:auto;position:relative;border-block:1px solid #30435e;font:12px/22px ui-monospace,'Cascadia Code',monospace;scrollbar-width:thin;overflow-anchor:none}
-.phead,.prow{display:grid;grid-template-columns:52px 84px 138px 138px 30px 40px minmax(250px,1fr);gap:0 8px;padding:0 10px;white-space:nowrap;min-width:830px}.prow span,.phead span{overflow:hidden;text-overflow:ellipsis}
-.phead{position:sticky;top:0;z-index:1;background:#22354f;font-weight:650;color:#d5e1f1}.pbody{position:relative;min-width:830px}
-.prow{position:absolute;left:0;right:0;height:22px;color:#d4deec;cursor:default}.prow:hover{background:#28405f}.k-mgt{background:#152338}.k-data{background:#13293a}.k-key{background:#2f3a1c}.k-bad{background:#4b2229;color:#ffd5d5}.prow.sel{background:#2f64a8;color:#fff}
-.split{flex:1;min-height:90px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.ptree,.phex{overflow:auto;scrollbar-width:thin;padding:6px 8px;min-width:0}.ptree{border-right:1px solid #30435e;font-size:12.5px}
-.ptree summary{cursor:pointer;padding:2px 4px;background:#1b2b43;border-radius:3px;margin-bottom:1px;overflow-wrap:anywhere}.ptree p{font-size:13px}.tleaf{display:block;width:100%;text-align:left;background:none;border:0;border-radius:3px;padding:1px 6px 1px 22px;font-weight:400;font-size:12.5px;color:#cbd8ea;overflow-wrap:anywhere}button.tleaf:hover{background:#28405f}
-.phex pre{margin:0;font:12px/1.55 ui-monospace,'Cascadia Code',monospace;color:#cfdaea}.phex i{color:#7f95b3;display:inline}.phex b{font-weight:400}.phex b.on{background:#2f64a8;color:#fff}
-.pstat{padding:4px 11px;font-size:12px;color:#b8c7dc;border-top:1px solid #30435e;background:#16243a}
-.scope,.nav{height:100%;min-height:430px;display:flex;flex-direction:column;gap:8px;padding:11px 13px}.scope canvas{flex:1;min-height:240px;width:100%;border-radius:6px;cursor:crosshair}.scope p,.nav p{font-size:12px}
-.read{display:flex;flex-wrap:wrap;gap:5px 22px;align-items:end}.read small{display:block;font-size:11px}.read b{font:600 14px ui-monospace,monospace}.read label{margin-left:auto;font-size:13px;display:flex;gap:6px;align-items:center}.okc{color:#7fe6b0}.badc{color:#ff9d8f}
-.play{display:flex;gap:9px;align-items:center;font:12.5px ui-monospace,monospace}.play input{flex:1;min-width:60px;padding:0;accent-color:var(--cyan)}.play button{min-width:96px;padding:5px 9px;font-size:13px}.play select{padding:4px 5px}
-.nav{min-height:560px}.navgrid{flex:1;min-height:0;display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:1fr 1fr;gap:9px}.navgrid section{background:#0b1626;border:1px solid #283b56;border-radius:8px;padding:7px 9px;display:flex;flex-direction:column;min-width:0;min-height:0}.navgrid h3{font-size:12px;color:#a9bbd3;font-weight:600}.navgrid canvas{flex:1;min-height:0;height:0;width:100%}.navgrid pre{margin:5px 0 0;font:11px/1.6 ui-monospace,monospace;overflow:auto;color:#b5e6cf;scrollbar-width:thin}
-@media(max-width:710px){.filterbar{flex-wrap:wrap}.filterbar input{flex-basis:100%}.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.ptree{border-right:0;border-bottom:1px solid #30435e}.navgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:220px}.play{flex-wrap:wrap}.play input{flex-basis:100%;order:-1}.nav{height:auto}.navgrid{flex:none}.read label{margin-left:0}}
-#task .dots{display:flex;gap:5px;margin-top:11px}#task .dots b{height:4px;flex:1;border-radius:4px;background:#5a7191}#task .dots b.ok{background:var(--cyan)}
-#snap{position:absolute;display:none;border:2px solid #70eedb;background:#70eedb24;border-radius:14px;pointer-events:none;z-index:99999}
-.sync{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:7px 12px;background:#3b3017;color:#ffe3a8;font-size:13px;border-bottom:1px solid #6d5a2c;flex:none}
-.sync button{padding:4px 10px;font-size:13px;background:#5b4a20;border-color:#8c7437}
-.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px;background:#263a55;color:#c3d3ea;white-space:nowrap}
-.tag.ok{background:#1c473f;color:#a9f5dd}.tag.mid{background:#463c22;color:#ffe0a0}
-.caseRow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 13px;align-items:center;text-align:left;width:100%;padding:13px;background:#1b2b43;border-color:#354a67;border-radius:12px}
-.caseRow .appicon{grid-row:span 2}.caseRow strong{font-size:15px}.caseRow small{grid-column:2/-1;font-weight:400}
-.cmds{display:grid;gap:6px}.cmds button{justify-content:flex-start;text-align:left;font:13px/1.45 ui-monospace,'Cascadia Code',monospace;background:#0b1729;color:#a6f3e4;border-color:#2c4260;padding:7px 11px;overflow-wrap:anywhere}
-.cmds button:hover{border-color:#6bb8c5}
-.caseForm{display:grid;gap:13px}.caseForm label{display:grid;gap:5px;font-size:13px;font-weight:600}.caseForm .bad input,.caseForm .bad select{border-color:#f0a35e}
-.caseForm .hint{color:#ffdc92;font-size:13px;font-weight:400}
-.pad,.caseForm{grid-template-columns:minmax(0,1fr)}.caseForm label{min-width:0}.caseForm input,.caseForm select,.caseForm textarea{width:100%;min-width:0}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:13px;align-items:start}
-.lesson{border-left:3px solid var(--cyan);background:#12303a;padding:12px 15px;border-radius:0 10px 10px 0;color:#d9f5ef}
-.grid{overflow:auto;max-height:290px;border:1px solid var(--line);border-radius:10px;scrollbar-width:thin}
-.grid table{border-collapse:collapse;width:100%;font:12.5px/1.4 ui-monospace,monospace;white-space:nowrap}
-.grid th{position:sticky;top:0;background:#213450;text-align:left;font-weight:650;color:#cfdef3}.grid td,.grid th{padding:5px 11px;border-bottom:1px solid #263850}
-.grid .n{text-align:right;font-variant-numeric:tabular-nums}
-.steps3{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}.steps3 label{display:flex;gap:5px;align-items:center;cursor:pointer;min-height:26px}.steps3 input{accent-color:var(--cyan);padding:0;margin:0;width:15px;height:15px}
-.labRow .steps3{width:100%;padding-left:45px}
-@media(max-width:710px){#tile{display:none!important}.labRow .steps3{padding-left:0}}
-
-@media(min-width:941px) and (min-height:661px) and (max-height:778px){
- .shortcut{min-height:75px;padding:5px 2px;gap:3px}.shortcut .appicon{width:41px;height:41px}
-}
-@media(min-width:951px) and (max-width:1100px){#task{width:252px;right:2%}}
-@media(max-width:430px){.graph .toolbar{gap:5px}.graph .toolbar .quiet{padding-inline:3px}}
-
-@font-face{font-family:Golos;src:url("../shared/fonts/golos-text-cyrillic-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0400-052F,U+2116}
-@font-face{font-family:Golos;src:url("../shared/fonts/golos-text-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-2115,U+2120-218F}
-
-@media screen {html,body{font-family:Golos,system-ui,sans-serif}button.primary{background:#75f1de;color:#0c2244}h1,h2{letter-spacing:-.025em}}#wall{background-image:linear-gradient(110deg,#08162be0,transparent 70%),url(./wallpaper.webp)}#bar{background:#0a1833f0}#bar #variant{border-color:#618dc9;background:#234074}.shortcut:hover{background:#4670ba40;border-color:#8ac7f17d}.shortcut{text-shadow:0 1px 4px #000b}.shortcut .appicon{border-radius:14px}</style>
+@media(max-height:800px) and (min-width:711px){#board footer .tft-r{display:none}}
+@media(max-height:500px){:root{--bar:44px;--tray:56px}#dock button span{display:none}#cards{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:no-preference){#dock button,.card{transition:background-color .12s,border-color .12s}}
+</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%2310161b%27/%3E%3Cpath d=%27M8 45h9l4-7 4 7h5l6-30 7 30h4l3-9 4 9h2%27 fill=%27none%27 stroke=%27%23ffd60a%27 stroke-width=%275%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"></head><body>
 <div id="wall" aria-hidden="true"></div>
 <header id="bar">
- <a href="./labs.html" class="brand" title="До каталогу курсу"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ТБЗЗ</span></a>
- <button id="menu" aria-expanded="false" aria-controls="launcher" aria-label="Програми" title="Програми (Ctrl+K)"><i data-symbol="grid"></i><span>Програми</span></button>
- <span id="active"></span>
+ <a href="./labs.html" class="brand" title="До лабораторних робіт"><svg viewBox="0 0 68 60" aria-hidden="true"><path d="M3 46h11l5-9 5 9h6l9-41 10 41h5l4-13 5 13h3" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 56h62" stroke="#7f90d8" stroke-width="3"/></svg>ТБЗЗ</a>
+ <button id="menu" aria-expanded="false" aria-controls="launcher" aria-label="Знайти програму або роботу" title="Ctrl+K"><i data-symbol="search"></i><span>Знайти програму або роботу</span><kbd>Ctrl K</kbd></button>
  <span class="gap"></span>
- <span class="offline" title="Тільки навчальні дані"><span class="light"></span>Симуляція</span>
  <button id="tile" title="Розмістити два останні вікна поруч" hidden><i data-symbol="tile"></i><span>Поруч</span></button>
  <button id="variant" title="Змінити варіант"></button>
  <button id="full" class="iconbtn" aria-label="На весь екран" title="На весь екран"><i data-symbol="full"></i></button>
@@ -218,15 +196,17 @@ dialog form{display:grid;gap:14px}
  <a href="./labs.html" class="return" title="Повернутися в кабінет"><span>Кабінет</span><i data-symbol="exit"></i></a>
 </header>
 <main id="stage" aria-label="Робочий стіл">
- <div id="shortcuts"></div>
- <button id="task" data-next></button>
+ <section id="board" aria-labelledby="boardTitle">
+  <header><h1 id="boardTitle">Чотири розслідування</h1><p id="boardInfo"></p></header>
+  <div id="cards"></div>
+  <footer><div class="wrap"><span>Усі дані синтетичні, програми нічого не передають в ефір.</span></div></footer>
+ </section>
  <div id="windows"></div>
  <div id="snap" aria-hidden="true"></div>
 </main>
 <div id="tray"><nav id="dock" aria-label="Панель програм"></nav></div>
 <section id="launcher" aria-label="Усі програми" hidden>
- <div class="row"><h2>Програми</h2><span class="gap"></span><button class="quiet" data-app="help">Як працювати</button><button id="dismiss" class="iconbtn" aria-label="Закрити меню"><i data-symbol="close"></i></button></div>
- <input type="search" id="find" placeholder="Знайти програму або ЛР…" aria-label="Пошук програм" autocomplete="off">
+ <div class="row"><input type="search" id="find" placeholder="Пошук, наприклад ЛР 3" aria-label="Пошук програм" autocomplete="off"><button class="quiet" data-app="help">Довідка</button><button id="dismiss" class="iconbtn" aria-label="Закрити меню"><i data-symbol="close"></i></button></div>
  <div id="results"></div>
 </section>
 <dialog id="chooser">
@@ -586,11 +566,14 @@ const glyph={
  detector:'M12 3A9 9 0 1 0 21 12M12 7A5 5 0 1 0 17 12M12 12L20 4',
  wifi:'M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 20H12.05',
  download:'M12 3V15M7 10L12 15L17 10M4 16V21H20V16',
+ search:'M10.5 3.5A7 7 0 1 0 10.5 17.5A7 7 0 1 0 10.5 3.5M15.8 15.8L21 21',
  next:'M4 12H20M14 6L20 12L14 18',save:'M4 4H17L20 7V20H4ZM8 4V10H15V4M8 20V14H16V20'
 };
-const palettes={grid:['#909eff','#5946cb'],files:['#60ccff','#2064c6'],packets:['#2cd1c6','#03769e'],terminal:['#344b62','#0a172a','#7dffe5'],ble:['#70b6ff','#235ee5'],lte:['#b28bff','#6540c4'],scope:['#44ead0','#067c79'],radio:['#ffaf6e','#d14d41'],report:['#86a7ff','#455cd4'],note:['#ffde76','#eb992c','#392a1d'],help:['#5688ae','#2e4e76'],labs:['#8c9cff','#6156cd'],shield:['#57c8fe','#3263bc'],detector:['#48bd98','#166857'],wifi:['#74c9fc','#2765bf'],spectrum:['#ffb35c','#b8413a'],gnss:['#62d9a4','#1c7560'],flag:['#ff8fa3','#c23a63'],table:['#7ee0b0','#1f8767'],desk:['#435e7e','#1c293c']};
+/* колір плитки показує вид програми: жовтий – завдання, бірюзовий – мережі, помаранчевий – спектр і SDR, зелений – навігація й захист, синій – сам комп’ютер */
+const tiles={hot:['#ffd60a','flag labs report'],teal:['#4fe0c0','scope packets wifi ble lte'],warm:['#ff9d2e','spectrum radio detector'],green:['#c9dc8f','gnss shield table'],blue:['#a3b4ff','files note help']};
+const tileOf=k=>{const t=Object.values(tiles).find(t=>t[1].split(' ').includes(k));return t?[t[0],'#0a1238']:k==='terminal'?['#050a22','#ffd60a']:['#26367f','#fff']};
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='lte'?3:1.85)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyph[k]+'"/></svg>';
-const icon=k=>{let [a,b,f]=palettes[k]||palettes.labs;return '<i class="appicon" style="--hi:'+a+';--lo:'+b+';--fg:'+(f||'white')+'">'+svg(k)+'</i>'};
+const icon=k=>{const [t,f]=tileOf(k);return '<i class="appicon" style="--tile:'+t+';--fg:'+f+'">'+svg(k)+'</i>'};
 document.querySelectorAll('[data-symbol]').forEach(i=>i.innerHTML=svg(i.dataset.symbol));
 const rootURL=new URL('./',location.href),compact=()=>matchMedia('(max-width:710px),(max-height:500px)').matches;
 const params=new URLSearchParams(location.search),prefix='tbzz.pc.1.';
@@ -608,7 +591,7 @@ function safeSave(){if(!store('work.'+v,{note,answer,report,cases}))toast('Ло�
 const apps={},native=(id,name,ico,width,height,run,tags='')=>apps[id]={id,name,ico,width,height,run,tags};
 const web=(id,name,ico,url,lab=0,tags='')=>apps[id]={id,name,ico,url,lab,tags};
 const groups=[['Записи й прилади',['shark','spectrum','navmon','devices']],['Робочий стіл',['cases','terminal','files','data','note','help']],['Лабораторні програми',['scope','packets','ble','lte','radio','detector','mod','wifi','iot','mobile']],['Курс',['labs','guide','defense','report']]];
-native('terminal','Термінал','terminal',555,334,terminal,'shell консоль');
+native('terminal','Термінал','terminal',720,430,terminal,'shell консоль');
 native('files','Мої файли','files',670,455,fileManager,'диск csv json');
 native('cases','Завдання','flag',690,620,caseApp,'розслідування практика кейс');
 native('data','Перегляд даних','table',760,600,dataView,'таблиця графік csv');
@@ -664,18 +647,16 @@ window.addEventListener('storage',e=>{if(e.key===PROGRESS&&windows.has('labs'))c
 
 
 const pinned=['cases','terminal','files','scope','shark','spectrum','navmon','radio','note','report'];
+/* короткі підписи під значками; решта програм підписана повною назвою */
+const short={files:'Файли',scope:'Канал',shark:'Wi-Fi',spectrum:'Спектр',navmon:'GNSS',radio:'SDR',report:'Звіт',labs:'Роботи',data:'Дані'};
 function dock(){
-  const button=(id,k,name,attrs,cls='')=>'<button class="'+cls+'" title="'+esc(name)+'" aria-label="'+esc(name)+'" '+attrs+'>'+icon(k)+'</button>';
-  const items=[...new Set([...(compact()?['cases','terminal','files','labs','note']:pinned),...windows.keys()])];
-  $('dock').innerHTML=button('grid','grid','Усі програми','data-toggle="menu"')+'<span class="sep"></span>'+
-    items.map(id=>button(id,apps[id].ico,apps[id].name,'data-switch="'+id+'"',windows.has(id)?'run'+(active===id?' front':''):'')).join('')+
-    '<span class="sep"></span>'+button('desk','desk','Показати робочий стіл','data-toggle="desktop"');
-  put('active',apps[active]?.name||'Робочий стіл');$('tile').hidden=compact()||shown().length<2;saveLayout();
+  const button=(id,k,name,label,attrs,cls='')=>'<button class="'+cls+'" title="'+esc(name)+'" '+attrs+'>'+icon(k)+'<span>'+label+'</span></button>';
+  const items=[...new Set([...(compact()?['cases','terminal','files','labs']:innerWidth<900?pinned.filter(id=>!['radio','note'].includes(id)):pinned),...windows.keys()])];
+  $('dock').innerHTML=button('grid','grid','Усі програми','Програми','data-toggle="menu"','all')+'<span class="sep"></span>'+
+    items.map(id=>button(id,apps[id].ico,apps[id].name,short[id]||apps[id].name,'data-switch="'+id+'"',windows.has(id)?'run'+(active===id?' front':''):'')).join('')+
+    '<span class="sep"></span>'+button('desk','desk','Показати робочий стіл','Стіл','data-toggle="desktop"','home'+(active?'':' front'));
+  $('tile').hidden=compact()||shown().length<2;saveLayout();
   const current=$('dock').querySelector('.front');if(current)current.scrollIntoView({block:'nearest',inline:'nearest'});
-}
-function shortcuts(){
-  const ids=['cases','labs','shark','spectrum','navmon','terminal'];
-  $('shortcuts').innerHTML=ids.map(id=>'<button class="shortcut" data-app="'+id+'">'+icon(apps[id].ico)+'<span>'+apps[id].name+'</span></button>').join('');
 }
 function programs(){
   const q=$('find').value.trim().toLocaleLowerCase('uk');
@@ -692,14 +673,17 @@ function programs(){
 }
 function menu(open=$('launcher').hidden){
   $('launcher').hidden=!open;$('menu').setAttribute('aria-expanded',String(open));
-  if(open){$('find').value='';programs();$('find').focus()}
+  if(open){/* рядок пошуку з’являється на місці кнопки */const b=$('menu').getBoundingClientRect();$('launcher').style.left=compact()?'':clip(b.left-15,12,Math.max(12,innerWidth-$('launcher').offsetWidth-12))+'px';$('find').value='';programs();$('find').focus()}
 }
 $('menu').onclick=()=>menu();$('tile').onclick=tile;$('dismiss').onclick=()=>menu(false);
 $('find').oninput=programs;
 $('find').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click()};
 const shown=()=>[...windows.values()].filter(w=>!w.el.hidden).sort((a,b)=>+b.el.style.zIndex-+a.el.style.zIndex);
 let layoutReady=false,layoutTimer;
+/* коли вікна закривають майже весь стіл, картки під ними не показуємо */
+function cover(){const S=$('stage'),n=shown().reduce((n,w)=>n+w.el.offsetWidth*w.el.offsetHeight,0);$('board').style.visibility=n>S.clientWidth*S.clientHeight*.7?'hidden':''}
 function saveLayout(){
+  cover();
   if(!layoutReady)return;clearTimeout(layoutTimer);
   layoutTimer=setTimeout(()=>store('layout',[...windows.values()].sort((a,b)=>+a.el.style.zIndex-+b.el.style.zIndex).slice(-5).map(w=>({id:w.id,x:w.x,y:w.y,w:w.w,h:w.h,max:w.max,off:w.el.hidden}))),200);
 }
@@ -709,6 +693,14 @@ function half(w,side){
   Object.assign(w,{w:W/2-9,h:H-10,x:side?W/2+3:6,y:5});place(w);
 }
 function tile(){const [a,b]=shown();if(!b)return;const left=a.x<=b.x;half(a,left?0:1);half(b,left?1:0);focusWin(b);focusWin(a);saveLayout()}
+/* два вікна на весь стіл: a ліворуч займає частку k ширини, b праворуч */
+function pair(a,b,k){
+  if(compact()||$('stage').clientWidth<1000){focusWin(a);return}
+  for(const w of [a,b])if(w.max)maximize(w);
+  const g=8,W=$('stage').clientWidth,h=$('stage').clientHeight-2*g,l=Math.round((W-3*g)*k);
+  Object.assign(a,{x:g,y:g,w:l,h});Object.assign(b,{x:l+2*g,y:g,w:W-l-3*g,h});
+  place(a);place(b);focusWin(b);focusWin(a);saveLayout();
+}
 function place(w){
   const W=$('stage').clientWidth,H=$('stage').clientHeight,full=compact()||w.max;
   w.w=clip(w.w,Math.min(344,W),W);w.h=clip(w.h,Math.min(216,H),H);
@@ -768,8 +760,7 @@ function launch(id){
   if(w){focusWin(w);return w}
   const W=$('stage').clientWidth,H=$('stage').clientHeight,delta=windows.size%4;
   const width=Math.min(a.width||Math.max(W*.88,900),W-18),height=Math.min(a.height||H-26,H-18);
-  const left=id==='terminal'?Math.max(112,Math.min(W*.15,(W-width)/2,W-width-300)):Math.max(10,(W-width)/2-22+delta*16);
-  const top=id==='terminal'?Math.max(20,(H-height)*.39):(H-height)/2+delta*7-10;
+  const left=Math.max(10,(W-width)/2-22+delta*16),top=(H-height)/2+delta*7-10;
   const el=document.createElement('section');el.className='window '+(id==='terminal'?'terminal':'');el.setAttribute('aria-label',a.name);
   el.innerHTML='<div class="titlebar">'+icon(a.ico)+'<strong>'+a.name+'</strong><div class="winBtns">'+
     (a.url&&a.lab&&!/^(report|defense|guide)/.test(a.id)?'<button data-app="'+byLab('guide',a.lab)+'" title="Інструкція до ЛР '+a.lab+'" aria-label="Інструкція до ЛР '+a.lab+'">'+svg('help')+'</button><button data-app="'+byLab('report',a.lab)+'" title="Звіт до ЛР '+a.lab+'" aria-label="Звіт до ЛР '+a.lab+'">'+svg('report')+'</button>':'')+(a.url?winButton('pop','out','Відкрити окремо'):'')+winButton('minimize','min','Згорнути')+winButton('maximize','max','Розгорнути')+winButton('close','close','Закрити')+
@@ -923,7 +914,7 @@ function embed(w,a){
 /* Inside a window the course header repeats the desktop panel, so it is folded away. */
 function dress(doc){
   const st=doc.createElement('style');
-  st.textContent='.ws-top,.ws-return,main~footer{display:none!important}body>header:not(:has(nav)){padding-top:14px!important;padding-bottom:10px!important}body>header:not(:has(nav)) h1{font-size:clamp(20px,3vw,27px)!important;margin:4px 0!important}main{padding-top:12px}html{scrollbar-width:thin;scrollbar-color:#46597a transparent}';
+  st.textContent='.ws-top,.ws-return,main~footer,.range-path{display:none!important}body>header:not(:has(nav)){padding-top:14px!important;padding-bottom:10px!important}body>header:not(:has(nav)) h1{font-size:clamp(20px,3vw,27px)!important;margin:4px 0!important}main{padding-top:12px}html{scrollbar-width:thin;scrollbar-color:#46597a transparent}';
   doc.head.append(st);
 }
 const ownVariant=a=>/^(lr1|lr10|labs|report\d*|guide\d*)$/.test(a.id);
@@ -1034,9 +1025,9 @@ function instructions(){
 }
 function manual(w){
   w.pane.innerHTML='<div class="pad help"><h2>Як працювати за віртуальним комп’ютером</h2>'+
-    '<section><h3>1. Запустіть програму</h3><p>Натисніть піктограму один раз. У меню «Програми» є всі інструменти. Відкрийте «Лабораторні роботи», щоб обрати одну з десяти ЛР. Перевірте варіант усередині кожної програми.</p><div class="row"><button data-app="labs">Роботи</button><button data-app="terminal">Термінал</button></div></section>'+
+    '<section><h3>1. Виберіть завдання</h3><p>На столі чотири картки. Натисніть картку, і умова та потрібний прилад відкриються поруч. Кнопка «Стіл» унизу повертає до карток. Решту програм і десять ЛР шукайте в меню «Програми».</p><div class="row"><button data-app="labs">Роботи</button><button data-app="terminal">Термінал</button></div></section>'+
     '<section><h3>2. Спробуйте вправу з каналом</h3><p>'+esc(instructions())+'</p><p>У терміналі введіть <code>head channel.csv</code>, <code>stats</code> або <code>plot</code>. Для переліку команд введіть <code>help</code>.</p><div><button data-app="scope" class="primary">До вправи</button></div></section>'+
-    '<section><h3>3. Розслідуйте інциденти</h3><p>У програмі «Завдання» є чотири вправи із записами радіоканалу, Wi-Fi, сигналів БпЛА та GNSS. Команди можна поєднувати знаком <code>|</code>, наприклад <code>grep Deauth wlan.csv | wc -l</code>. Команда <code>save</code> зберігає вибірку як доказ для звіту.</p><div><button data-app="cases">Завдання</button></div></section>'+
+    '<section><h3>3. Працюйте в терміналі</h3><p>Команди можна поєднувати знаком <code>|</code>, наприклад <code>grep Deauth wlan.csv | wc -l</code>. Команда <code>save</code> зберігає вибірку як доказ для звіту.</p><div><button data-app="cases">Завдання</button></div></section>'+
     '<section><h3>4. Упорядкуйте вікна</h3><p>Перетягніть вікно за заголовок до лівого чи правого краю, щоб воно зайняло пів екрана. Кнопка «Поруч» розміщує два останні вікна. Розмір змінюйте за правий нижній кут. Ctrl+K відкриває пошук програм. Подвійне натискання на заголовок розгортає вікно. На вузькому екрані вікна займають увесь стіл. Панель унизу перемикає й згортає програми.</p></section>'+
     '<section><h3>5. Збережіть роботу</h3><p>Нотатки, відповіді, копії файлів і розташування вікон залишаються в цьому браузері, якщо сховище доступне. Для іншого комп’ютера завантажте файли. У редакторі звітів можна додати JSON, CSV або TXT із завантажень. Звіт у ВНС подайте самостійно.</p>'+
     '<div class="row"><button data-app="files">Мої файли</button><button data-app="report">Звіти</button></div></section>'+
@@ -1266,18 +1257,18 @@ function monitor(w){
     const width=Math.max(245,Math.floor($('curve').clientWidth)),right=width-12,delta=(right-32)/59;
     const limit=threshold.value!==''&&threshold.validity.valid?+threshold.value:data.limit;
     const height=width<430?212:239,X=j=>32+j*delta,Y=r=>126-r*2.8,P=r=>height-26-(r+100)*(height-175)/51;
-    const text=(x,y,t,a='end',clr='#afc2de')=>'<text x="'+x+'" y="'+y+'" fill="'+clr+'" text-anchor="'+a+'">'+t+'</text>';
+    const text=(x,y,t,a='end',clr='#b9c5ec')=>'<text x="'+x+'" y="'+y+'" fill="'+clr+'" text-anchor="'+a+'">'+t+'</text>';
     const strip=(y,c,dashed=false)=>'<path d="M32 '+y+' H'+right+'" stroke="'+c+'" '+(dashed?'stroke-dasharray="5 3"':'')+'/>';
     const series=(f,color)=>'<polyline fill="none" stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" points="'+trace.map((r,i)=>X(i)+','+f(r)).join(' ')+'"/>';
     angle=X;offset=delta;
     const spans=C.intervals(trace,limit);
     let g='';
-    for(const a of spans)g+='<rect x="'+(X(a.start)-delta/2)+'" y="10" width="'+(delta*a.duration)+'" height="'+(height-31)+'" fill="#ffac5b" opacity=".125"/>';
-    for(const n of [0,10,20,30,40])g+=strip(Y(n),'#273e57')+text(24,Y(n)+4,n);
-    g+=strip(Y(limit),'#ffc06f',true)+series(r=>Y(r.snr),'#6ce9d5');
-    g+=text(30,144,'Сигнал, дБм','start','#a2b9ff')+text(right,144,'Шум, дБм','end','#ffca87');
-    for(const n of [-60,-90])g+=strip(P(n),'#243651')+text(26,P(n)+3,n);
-    g+=series(r=>P(r.signal),'#a2b9ff')+series(r=>P(r.noise),'#ffca87');
+    for(const a of spans)g+='<rect x="'+(X(a.start)-delta/2)+'" y="10" width="'+(delta*a.duration)+'" height="'+(height-31)+'" fill="#ff9d2e" opacity=".125"/>';
+    for(const n of [0,10,20,30,40])g+=strip(Y(n),'#223071')+text(24,Y(n)+4,n);
+    g+=strip(Y(limit),'#ff9d2e',true)+series(r=>Y(r.snr),'#ffd60a');
+    g+=text(30,144,'Сигнал, дБм','start','#8fa4ff')+text(right,144,'Шум, дБм','end','#4fe0c0');
+    for(const n of [-60,-90])g+=strip(P(n),'#1c2a70')+text(26,P(n)+3,n);
+    g+=series(r=>P(r.signal),'#8fa4ff')+series(r=>P(r.noise),'#4fe0c0');
     for(let t of (width<440?[0,15,30,45,59]:[0,10,20,30,40,50,59]))g+=text(X(t),height-4,t,'middle');
     g+=text(23,height-4,'с')+'<g id="cursorLine"><path d="M0 6 V'+(height-20)+'" stroke="white" stroke-width="1.2"/><path d="M-4 5h8L0 10Z" fill="white"/></g>';
     $('curve').innerHTML='<svg role="img" aria-label="Сигнал, шум і SNR протягом 60 секунд" viewBox="0 0 '+width+' '+height+'">'+g+'</svg>';pointer();
@@ -1415,14 +1406,14 @@ function spectrum(w){
   function draw(){
     const [g,W,H]=fitCanvas(c),L=38,R=8,B=W-L-R,top=8,sh=Math.round(H*.4),wy=top+sh+20,wh=H-wy-2,t=+pos.value,row=clip(Math.round(t*10)-1,0,rows-1);spectrum.at=t;
     const X=f=>L+(f-f0)/(f1-f0)*B,Y=l=>top+(-30-l)/75*sh;geo={L,B,wy,wh,row,span:Math.min(300,rows)};
-    g.fillStyle='#050b16';g.fillRect(0,0,W,H);g.lineWidth=1;
-    for(let l=-30;l>=-100;l-=10){g.strokeStyle='#16273f';g.beginPath();g.moveTo(L,Y(l));g.lineTo(W-R,Y(l));g.stroke();if(l%20===-10||W>500){g.fillStyle='#8ea3c0';g.textAlign='right';g.fillText(l,L-5,Y(l)+4)}}
-    g.textAlign='center';for(let f=2400;f<=2480;f+=W<520?20:10){g.strokeStyle='#16273f';g.beginPath();g.moveTo(X(f),top);g.lineTo(X(f),top+sh);g.stroke();g.fillStyle='#8ea3c0';g.fillText(f,clip(X(f),L+12,W-22),top+sh+14)}
+    g.fillStyle='#070d2b';g.fillRect(0,0,W,H);g.lineWidth=1;
+    for(let l=-30;l>=-100;l-=10){g.strokeStyle='#1c2a70';g.beginPath();g.moveTo(L,Y(l));g.lineTo(W-R,Y(l));g.stroke();if(l%20===-10||W>500){g.fillStyle='#b9c5ec';g.textAlign='right';g.fillText(l,L-5,Y(l)+4)}}
+    g.textAlign='center';for(let f=2400;f<=2480;f+=W<520?20:10){g.strokeStyle='#1c2a70';g.beginPath();g.moveTo(X(f),top);g.lineTo(X(f),top+sh);g.stroke();g.fillStyle='#b9c5ec';g.fillText(f,clip(X(f),L+12,W-22),top+sh+14)}
     const path=get=>{g.beginPath();for(let x=0;x<n;x++)g.lineTo(L+(x+.5)/n*B,clip(Y(get(x)),top,top+sh))};
     if(hold){const from=Math.max(0,row-50),mx=new Float32Array(n).fill(-140);for(let y=from;y<=row;y++)for(let x=0;x<n;x++)mx[x]=Math.max(mx[x],map.lv[y*n+x]);g.strokeStyle='#c79a4a';g.lineWidth=1;path(x=>mx[x]);g.stroke()}
     path(x=>map.lv[row*n+x]);g.strokeStyle='#7be0f0';g.lineWidth=1.2;g.stroke();g.lineTo(L+B,top+sh);g.lineTo(L,top+sh);g.fillStyle='#3bb0cf30';g.fill();
     const have=Math.min(geo.span,row+1);g.save();g.translate(0,wy);g.scale(1,-1);g.imageSmoothingEnabled=false;g.drawImage(map.img,0,row+1-have,n,have,L,-wh*have/geo.span,B,wh*have/geo.span);g.restore();
-    g.textAlign='right';g.fillStyle='#8ea3c0';for(let s=0;s<=30;s+=10)if(t-s>=0)g.fillText((t-s).toFixed(0)+' с',L-5,wy+Math.min(wh-2,s/30*wh+9));
+    g.textAlign='right';g.fillStyle='#b9c5ec';for(let s=0;s<=30;s+=10)if(t-s>=0)g.fillText((t-s).toFixed(0)+' с',L-5,wy+Math.min(wh-2,s/30*wh+9));
     if(mark){const y=wy+(row-mark.row)/geo.span*wh;g.strokeStyle='#fff';g.setLineDash([4,3]);g.beginPath();g.moveTo(X(mark.f),top);g.lineTo(X(mark.f),H);g.stroke();g.setLineDash([]);if(y>=wy&&y<=wy+wh){g.beginPath();g.arc(X(mark.f),y,4,0,7);g.stroke()}
       wins(w,'[data-mark]').textContent=mark.f.toFixed(2).replace('.',',')+' МГц · '+map.lv[mark.row*n+mark.x].toFixed(0)+' дБм · '+(mark.row/10).toFixed(1).replace('.',',')+' с'}
     wins(w,'[data-clock]').textContent=t.toFixed(1).replace('.',',')+' с · '+stamp(t)+' UTC';
@@ -1444,11 +1435,11 @@ function navmon(w){
     wins(w,'[data-read]').innerHTML=cell('Розв’язок',p.fix?'3D':'немає',p.fix?'okc':'badc')+cell('Супутники',p.used+' / '+p.sats.length)+cell('C/N₀ середня',p.cn?d(p.cn):'—')+cell('Розкид',p.cn?d(p.sd)+' дБ':'—')+cell('AGC',p.agc+' %')+cell('Розбіжність',p.d==null?'—':d(p.d)+' м',p.d>15?'badc':'')+cell('Швидкість',p.fix?Math.round(p.speed*3.6)+' км/год':'—');
     wins(w,'[data-clock]').textContent=t+' с · '+stamp(t)+' UTC';
     {const [g,W,H]=fitCanvas(wins(w,'[data-bars]')),n=p.sats.length,b=(W-26)/n;g.clearRect(0,0,W,H);
-      for(const l of [10,20,30,40,50]){const y=H-16-l/55*(H-24);g.fillStyle='#22354f';g.fillRect(24,y,W-24,1);g.fillStyle='#8ea3c0';g.textAlign='right';g.fillText(l,20,y+4)}
+      for(const l of [10,20,30,40,50]){const y=H-16-l/55*(H-24);g.fillStyle='#223071';g.fillRect(24,y,W-24,1);g.fillStyle='#b9c5ec';g.textAlign='right';g.fillText(l,20,y+4)}
       g.textAlign='center';g.font=(b<22?9:11)+'px ui-monospace,monospace';p.sats.forEach((s,i)=>{const h=s.cn/55*(H-24),x=26+i*b;g.fillStyle=color(s);g.strokeStyle=color(s);if(s.used)g.fillRect(x+1,H-16-h,b-4,h);else if(h)g.strokeRect(x+1.5,H-16-h,b-5,h);g.fillStyle='#b8c7dc';g.fillText(s.id,x+b/2-1,H-4)})}
-    {const [g,W,H]=fitCanvas(wins(w,'[data-sky]')),r=Math.min(W,H)/2-12,cx=W/2,cy=H/2;g.clearRect(0,0,W,H);g.strokeStyle='#2b4160';for(const e of [0,30,60]){g.beginPath();g.arc(cx,cy,r*(90-e)/90,0,7);g.stroke()}g.beginPath();g.moveTo(cx-r,cy);g.lineTo(cx+r,cy);g.moveTo(cx,cy-r);g.lineTo(cx,cy+r);g.stroke();g.textAlign='center';g.fillStyle='#8ea3c0';[['Пн',0,-1],['Сх',1,0],['Пд',0,1],['Зх',-1,0]].forEach(([s,x,y])=>g.fillText(s,cx+x*(r+(x?1:0)),cy+y*r+(y<0?-2:y?10:4)));
-      for(const s of p.sats){const q=r*(90-s.el)/90,a=s.az*Math.PI/180,x=cx+q*Math.sin(a),y=cy-q*Math.cos(a);g.beginPath();g.arc(x,y,9,0,7);g.fillStyle=s.used?color(s):'#17263d';g.fill();g.strokeStyle=color(s);g.stroke();g.fillStyle=s.used?'#06182b':'#c5d3e6';g.font='600 10px ui-monospace,monospace';g.fillText(s.id.slice(1),x,y+3.5);g.font='11px ui-monospace,monospace'}}
-    {const [g,W,H]=fitCanvas(wins(w,'[data-map]')),k=Math.min(W,H)/360,X=x=>W/2+(x-p.x)*k,Y=y=>H/2-(y-p.y)*k;g.clearRect(0,0,W,H);g.save();g.beginPath();g.rect(0,0,W,H);g.clip();g.strokeStyle='#1b2d47';const m=50;for(let x=Math.floor((p.x-W/2/k)/m)*m;X(x)<W;x+=m){g.beginPath();g.moveTo(X(x),0);g.lineTo(X(x),H);g.stroke()}for(let y=Math.floor((p.y-H/2/k)/m)*m;Y(y)>0;y+=m){g.beginPath();g.moveTo(0,Y(y));g.lineTo(W,Y(y));g.stroke()}
+    {const [g,W,H]=fitCanvas(wins(w,'[data-sky]')),r=Math.min(W,H)/2-12,cx=W/2,cy=H/2;g.clearRect(0,0,W,H);g.strokeStyle='#2e3e8d';for(const e of [0,30,60]){g.beginPath();g.arc(cx,cy,r*(90-e)/90,0,7);g.stroke()}g.beginPath();g.moveTo(cx-r,cy);g.lineTo(cx+r,cy);g.moveTo(cx,cy-r);g.lineTo(cx,cy+r);g.stroke();g.textAlign='center';g.fillStyle='#b9c5ec';[['Пн',0,-1],['Сх',1,0],['Пд',0,1],['Зх',-1,0]].forEach(([s,x,y])=>g.fillText(s,cx+x*(r+(x?1:0)),cy+y*r+(y<0?-2:y?10:4)));
+      for(const s of p.sats){const q=r*(90-s.el)/90,a=s.az*Math.PI/180,x=cx+q*Math.sin(a),y=cy-q*Math.cos(a);g.beginPath();g.arc(x,y,9,0,7);g.fillStyle=s.used?color(s):'#16225f';g.fill();g.strokeStyle=color(s);g.stroke();g.fillStyle=s.used?'#06182b':'#c5d3e6';g.font='600 10px ui-monospace,monospace';g.fillText(s.id.slice(1),x,y+3.5);g.font='11px ui-monospace,monospace'}}
+    {const [g,W,H]=fitCanvas(wins(w,'[data-map]')),k=Math.min(W,H)/360,X=x=>W/2+(x-p.x)*k,Y=y=>H/2-(y-p.y)*k;g.clearRect(0,0,W,H);g.save();g.beginPath();g.rect(0,0,W,H);g.clip();g.strokeStyle='#1c2a70';const m=50;for(let x=Math.floor((p.x-W/2/k)/m)*m;X(x)<W;x+=m){g.beginPath();g.moveTo(X(x),0);g.lineTo(X(x),H);g.stroke()}for(let y=Math.floor((p.y-H/2/k)/m)*m;Y(y)>0;y+=m){g.beginPath();g.moveTo(0,Y(y));g.lineTo(W,Y(y));g.stroke()}
       const line=(a,b,c)=>{g.strokeStyle=c;g.lineWidth=2;g.beginPath();let pen=false;for(const q of R.slice(0,t+1)){if(q[a]==null){pen=false;continue}pen?g.lineTo(X(q[a]),Y(q[b])):g.moveTo(X(q[a]),Y(q[b]));pen=true}g.stroke();g.lineWidth=1};line('x','y','#e8f0fb');line('gx','gy','#ffa94d');
       g.fillStyle='#e8f0fb';g.beginPath();g.arc(W/2,H/2,4,0,7);g.fill();if(p.fix){g.fillStyle='#ffa94d';g.beginPath();g.arc(X(p.gx),Y(p.gy),5,0,7);g.fill()}
       g.fillStyle='#c5d3e6';g.fillRect(10,H-12,50*k,2);g.textAlign='left';g.fillText('50 м',10,H-17);g.restore()}
@@ -1474,9 +1465,11 @@ function tshark(args){
 for(const c of K.list)c.files=Object.keys(c.make(1));
 const caseList=()=>[{id:'channel',lab:1,title:'Якість радіоканалу',ico:'scope',brief:'Знайдіть найдовший інтервал, коли SNR нижче порога, і з’ясуйте причину.',done:!!report,begun:Object.values(answer).some(Boolean)},
   ...K.list.map(c=>({...c,done:!!cases[c.id]?.report,begun:Object.values(cases[c.id]?.a||{}).some(Boolean)}))];
+/* Завдання відкривається разом зі своїм приладом: умова ліворуч, прилад праворуч. */
 function openCase(id){
-  if(id==='channel'){launch('scope');return}
-  const had=windows.has('cases');caseApp.current=id;const w=launch('cases');if(had)caseApp(w);
+  if(id==='channel'){const t=launch('terminal');pair(launch('scope'),t,.58);return}
+  const c=K.list.find(c=>c.id===id),tool=launch(c.app[0]),had=windows.has('cases');
+  caseApp.current=id;const w=launch('cases');if(had)caseApp(w);pair(w,tool,.42);
 }
 function openNext(){const n=caseList().find(c=>!c.done);if(n)openCase(n.id);else{caseApp.current='';const w=launch('cases');caseApp(w)}}
 function inTerminal(cmd){const w=launch('terminal');if(!compact()&&shown()[1]?.id==='cases')tile();w.exec(cmd)}
@@ -1546,12 +1539,12 @@ function dataView(w){
     const all=d.rows.filter(r=>r[yi]!=='').map(r=>[+r[xi],+r[yi]]),ext=(k)=>all.reduce((m,p)=>[Math.min(m[0],p[k]),Math.max(m[1],p[k])],[Infinity,-Infinity]);
     let [x0,x1]=ext(0),[y0,y1]=ext(1);if(y0===y1){y0--;y1++}if(x0===x1)x1++;
     const X=x=>L+(x-x0)/(x1-x0)*(W-L-12),Y=n=>H-26-(n-y0)/(y1-y0)*(H-42),series=new Set(all.map(p=>p[0])).size===all.length;
-    let g='';for(let i=0;i<=4;i++){const n=y0+(y1-y0)*i/4;g+='<path d="M'+L+' '+Y(n)+'H'+(W-12)+'" stroke="#273e57"/><text x="'+(L-7)+'" y="'+(Y(n)+4)+'" text-anchor="end" fill="#afc2de">'+(+n.toFixed(Math.abs(y1-y0)<10?1:0))+'</text>'}
-    for(let i=0;i<=5;i++){const t=x0+(x1-x0)*i/5;g+='<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="'+(i===5?'end':'middle')+'" fill="#afc2de">'+Math.round(t)+(i===5?' с':'')+'</text>'}
+    let g='';for(let i=0;i<=4;i++){const n=y0+(y1-y0)*i/4;g+='<path d="M'+L+' '+Y(n)+'H'+(W-12)+'" stroke="#223071"/><text x="'+(L-7)+'" y="'+(Y(n)+4)+'" text-anchor="end" fill="#b9c5ec">'+(+n.toFixed(Math.abs(y1-y0)<10?1:0))+'</text>'}
+    for(let i=0;i<=5;i++){const t=x0+(x1-x0)*i/5;g+='<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="'+(i===5?'end':'middle')+'" fill="#b9c5ec">'+Math.round(t)+(i===5?' с':'')+'</text>'}
     const kept=new Set(rows),part=rows.length<d.rows.length;
-    if(series){let path='',prev=null;for(const r of d.rows){if(r[yi]===''){prev=null;continue}path+=(prev?'L':'M')+X(+r[xi]).toFixed(1)+' '+Y(+r[yi]).toFixed(1);prev=r}g+='<path d="'+path+'" fill="none" stroke="'+(part?'#46758a':'#6ce9d5')+'" stroke-width="2" stroke-linejoin="round"/>'}
-    if(!series||part)for(const r of d.rows){if(r[yi]==='')continue;const on=kept.has(r);if(series&&!on)continue;g+='<circle cx="'+X(+r[xi]).toFixed(1)+'" cy="'+Y(+r[yi]).toFixed(1)+'" r="'+(on?3:2)+'" fill="'+(on?(part?'#ffc06f':'#6ce9d5'):'#47617f')+'" '+(on?'':'opacity=".6"')+'/>'}
-    box.innerHTML='<svg role="img" aria-label="'+esc(y)+' за часом" viewBox="0 0 '+W+' '+H+'" style="cursor:default"><text x="'+L+'" y="11" fill="#6ce9d5" font-weight="600">'+esc(y)+'</text>'+(part?'<text x="'+(W-12)+'" y="11" text-anchor="end" fill="#ffc06f">● відібрані рядки</text>':'')+g+'</svg>';
+    if(series){let path='',prev=null;for(const r of d.rows){if(r[yi]===''){prev=null;continue}path+=(prev?'L':'M')+X(+r[xi]).toFixed(1)+' '+Y(+r[yi]).toFixed(1);prev=r}g+='<path d="'+path+'" fill="none" stroke="'+(part?'#6173c9':'#ffd60a')+'" stroke-width="2" stroke-linejoin="round"/>'}
+    if(!series||part)for(const r of d.rows){if(r[yi]==='')continue;const on=kept.has(r);if(series&&!on)continue;g+='<circle cx="'+X(+r[xi]).toFixed(1)+'" cy="'+Y(+r[yi]).toFixed(1)+'" r="'+(on?3:2)+'" fill="'+(on?(part?'#ff9d2e':'#ffd60a'):'#5566b8')+'" '+(on?'':'opacity=".6"')+'/>'}
+    box.innerHTML='<svg role="img" aria-label="'+esc(y)+' за часом" viewBox="0 0 '+W+' '+H+'" style="cursor:default"><text x="'+L+'" y="11" fill="#ffd60a" font-weight="600">'+esc(y)+'</text>'+(part?'<text x="'+(W-12)+'" y="11" text-anchor="end" fill="#ff9d2e">● відібрані рядки</text>':'')+g+'</svg>';
   }
   function show(){
     const err=q('[data-error]');err.hidden=true;rows=d.rows;
@@ -1566,15 +1559,32 @@ function dataView(w){
   if(q('[data-k=y]'))q('[data-k=y]').onchange=chart;
   show();let last=0;const ob=new ResizeObserver(()=>{const W=w.pane.clientWidth;if(W!==last){last=W;chart()}});ob.observe(w.pane);w.cleanup=()=>ob.disconnect();
 }
+/* Картки на столі. Малюнок побудовано із запису цього варіанта, але відповіді на ньому не видно. */
+const asks={channel:()=>'Коли SNR опускається нижче '+data.limit+' дБ і що тоді змінюється?',wlan:()=>'Хто видає себе за точку мережі tbzz-lab?',rf:()=>'Чи є у записі на 120 с канал зв’язку БпЛА?',gnss:()=>'Де зник сигнал, а де координатам не можна вірити?'};
+const pairs={channel:'монітор каналу й термінал',wlan:'аналізатор кадрів',rf:'спектр 2,4 ГГц',gnss:'монітор GNSS'};
 function task(){
-  const all=caseList(),n=all.find(c=>!c.done),i=all.indexOf(n);
-  const points=data.trace.map((r,i)=>(i*4.2)+','+(38-r.snr*1.13)).join(' ');
-  $('task').title=n?'Відкрити завдання «'+n.title+'»':'Переглянути виконані завдання';
-  $('task').innerHTML='<span class="taskcap">'+(n?'Завдання '+(i+1)+' із '+all.length+' · ЛР '+pad(n.lab):'✓ Варіант '+pad(v))+'</span><strong>'+(n?n.title:'Усі завдання виконано')+'</strong>'+
-    (i===0?'<svg class="spark" viewBox="0 0 248 41" aria-hidden="true" preserveAspectRatio="none"><path d="M0 '+(38-data.limit*1.13)+'H248" stroke="#ffc77c" stroke-dasharray="4 4" opacity=".85"/><polyline points="'+points+'" fill="none" stroke="#74efdb" stroke-width="1.8" stroke-linejoin="round"/></svg>':'')+
-    '<span class="info">'+(i===0?'Коли SNR опускається нижче '+data.limit+' дБ і що змінюється в цей час?':n?{wlan:'Хто видає себе за точку мережі tbzz-lab?',rf:'Чи є у 120 с запису канал зв’язку БпЛА?',gnss:'Де зник сигнал, а де координатам не можна вірити?'}[n.id]:'Передайте результати до звітів або виберіть інший варіант.')+'</span>'+
-    '<span class="dots" aria-hidden="true">'+all.map(c=>'<b class="'+(c.done?'ok':'')+'"></b>').join('')+'</span><span class="row" style="margin-top:10px">'+(n?'Почати':'Переглянути')+' <i>'+svg('next')+'</i></span>';
+  const all=caseList(),next=all.find(c=>!c.done),n=all.filter(c=>c.done).length;
+  put('boardInfo',next?'Запис ефіру вже тут. Виберіть завдання, і умова та прилад відкриються поруч. Виконано '+n+' із '+all.length+'.':'Усі завдання варіанта '+v+' виконано. Передайте результати до звітів або виберіть інший варіант.');
+  $('cards').innerHTML=all.map(c=>'<button class="card '+(c.done?'done':c===next?'now':'')+'" data-task="'+c.id+'"><canvas aria-hidden="true"></canvas><strong>'+c.title+'</strong><span class="ask">'+asks[c.id]()+'</span><span class="foot"><span>ЛР '+c.lab+', '+pairs[c.id]+'</span><b>'+(c.done?'Виконано':c.begun?'Продовжити':'Почати')+'</b></span></button>').join('');
+  sketch();
 }
+$('cards').onclick=e=>{const b=e.target.closest('[data-task]');if(b)openCase(b.dataset.task)};
+function sketch(){
+  const at=id=>$('cards').querySelector('[data-task="'+id+'"] canvas');
+  const line=(g,pts,color,width)=>{g.strokeStyle=color;g.lineWidth=width;g.lineJoin='round';g.beginPath();pts.forEach(p=>g.lineTo(...p));g.stroke()};
+  {const [g,W,H]=fitCanvas(at('channel')),Y=x=>H-8-x/34*(H-16),n=Math.min(60,Math.max(26,Math.round(W/6))),X=i=>i/(n-1)*W;g.clearRect(0,0,W,H);
+    g.setLineDash([5,5]);line(g,[[0,Y(data.limit)],[W,Y(data.limit)]],'#8fa4ff',1);g.setLineDash([]);line(g,data.trace.slice(0,n).map((r,i)=>[X(i),Y(r.snr)]),'#ffd60a',2.2)}
+  {const [g,W,H]=fitCanvas(at('wlan')),F=K.capture(v).frames,h=(H-16)/3,span=Math.min(60,W/7);g.clearRect(0,0,W,H);
+    for(const f of F){if(f.t>span)break;const k=[1,6,11].indexOf(f.ch);g.fillStyle='rgba(79,224,192,'+(.2+Math.max(0,f.rssi+92)/70)+')';g.fillRect(f.t/span*W,5+k*(h+3),1.1,h)}}
+  {const [g,W,H]=fitCanvas(at('gnss')),R=K.drive(v).rows,xs=R.map(r=>r.x),ys=R.map(r=>r.y),[x0,x1,y0,y1]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];g.clearRect(0,0,W,H);
+    g.strokeStyle='#1c2a70';g.lineWidth=1;for(let x=W%24/2;x<W;x+=24){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=H%24/2;y<H;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+    const k=Math.min((W-36)/(x1-x0||1),(H-26)/(y1-y0||1)),P=R.map(r=>[W/2+(r.x-(x0+x1)/2)*k,H/2-(r.y-(y0+y1)/2)*k]);line(g,P,'#c9dc8f',2.4);
+    for(const [p,c] of [[P[0],'#fff'],[P.at(-1),'#ffd60a']]){g.fillStyle=c;g.beginPath();g.arc(...p,4.5,0,7);g.fill()}}
+  /* водоспад будується довше за решту, тому чекає на вільну мить */
+  const wait=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:500}):f=>setTimeout(f,60),c=at('rf'),now=v;
+  wait(()=>{if(!c.isConnected||now!==v)return;const [g,W,H]=fitCanvas(c),m=sweepMap();g.imageSmoothingEnabled=true;g.save();g.translate(0,H);g.rotate(-Math.PI/2);g.drawImage(m.img,0,0,SP.n,SP.rows,0,0,H,W);g.restore()});
+}
+let drawn='';new ResizeObserver(()=>{const c=$('cards').querySelector('canvas'),k=c?c.clientWidth+'×'+c.clientHeight:'';if(c&&c.clientWidth&&k!==drawn){if(drawn)sketch();drawn=k}}).observe($('cards'));
 function setVariant(n){
   v=n;data=C.create(v);store('v',v);
   if(params.has('v'))try{params.set('v',v);history.replaceState(null,'','?'+params.toString())}catch{}
@@ -1605,7 +1615,7 @@ document.addEventListener('fullscreenchange',()=>{const t=document.fullscreenEle
 function clock(){const d=new Date();put('clock',pad(d.getHours())+':'+pad(d.getMinutes()));$('clock').title=d.toLocaleDateString('uk-UA',{dateStyle:'full'})}
 clock();setInterval(clock,10000);
 for(const [name,f] of read('files',[])||[])if(typeof name==='string'&&typeof f?.text==='string')files.set(name,f);
-shortcuts();dock();setVariant(v);
+dock();setVariant(v);
 const start=params.get('app');
 if(start&&Object.hasOwn(apps,start))launch(start);
 else if(!compact()){
@@ -1617,7 +1627,7 @@ else if(!compact()){
       place(w);if(q.max)maximize(w);if(q.off)w.el.hidden=true;
     }
     nextWin();
-  }else if($('stage').clientWidth>950)launch('terminal');
+  }
 }
 layoutReady=true;saveLayout();
 })();
