@@ -14,7 +14,7 @@
 
 Курси не залежать один від одного. Спільне лежить у теці `shared`: шрифти, `lang.js` (перемикач мов, підпис авторки, посилання «Усі курси»), `path.css` (смуга над вправами) і `waterfall.js` (малюнок спектра на головній). Англійську версію всіх трьох курсів складає програма в теку `en`. `tools` робить знімки й PDF для інструкцій, `server` потрібен лише для командних змін на власному сервері.
 
-Попередня адреса: [https://partykao.github.io/wireless-security-virtual-lab/](https://partykao.github.io/wireless-security-virtual-lab/). Історію змін перенесено звідти.
+Перша версія сайту: [https://partykao.github.io/wireless-security-virtual-lab/](https://partykao.github.io/wireless-security-virtual-lab/). Вона працює окремо, історію змін перенесено звідти.
 
 # ТБЗЗ: лабораторні роботи
 Версія 4.2. Шляхи в цьому розділі подано від теки `tbzz`.
