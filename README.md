@@ -8,6 +8,7 @@
 | ТБЗЗ: технології бездротового зв’язку та їх захист, десять лабораторних | `tbzz` | [https://partykao.github.io/cyber-range/tbzz/labs.html](https://partykao.github.io/cyber-range/tbzz/labs.html) |
 | «Смерека»: штучний інтелект у безпеці бездротових мереж, 17 модулів і нічна зміна | `smereka` | [https://partykao.github.io/cyber-range/smereka/](https://partykao.github.io/cyber-range/smereka/) |
 | Tactical: вправа «Польовий шпиталь», сім рішень | `tactical` | [https://partykao.github.io/cyber-range/tactical/](https://partykao.github.io/cyber-range/tactical/) |
+| Кіберполігони «Явір», «Смерека» і Tactical за рівнем підготовки, декларація про ШІ | `ranges` | [https://partykao.github.io/cyber-range/ranges/](https://partykao.github.io/cyber-range/ranges/) |
 
 Курси не залежать один від одного. Спільне лежить у теці `shared`: шрифти й `lang.js`, який додає перемикач мов, підпис авторки та посилання «Усі курси». Англійську версію всіх трьох курсів складає програма в теку `en`. `tools` робить знімки й PDF для інструкцій, `server` потрібен лише для командних змін на власному сервері.
 
