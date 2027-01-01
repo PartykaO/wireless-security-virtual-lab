@@ -7,7 +7,7 @@
 "stand/lab10.js":{"Виконано":"Met"},
 "gear/app.js":{"Деталі":"Parts"},
 "gear/data.js":{"Запис":"Recording"},
-"stand/guide.js":{"Захід":"Measure"},
+"stand/guide.js":{"Захід":"Measure","змін":"changes","зміна":"change","зміни":"changes","подій":"events","подія":"event","події":"events"},
 "tasks/data.js":{"Збій пам’яті чи виконання коду?":"Memory fault or code execution?","Датчик. У завданні «Сигнал датчика» кадри 3, 4 і 8 побітово збігаються. Чи доведено, що приймач тричі виконав команду?":"Sensor. In the task “Sensor signal” frames 3, 4 and 8 coincide bit for bit. Is it proven that the receiver carried out the command three times?"},
 "world-cases.html":{"Захід":"Measure"},
 "report-studio.html":{"Вид":"Type"},
@@ -33,7 +33,8 @@
 "teacher.html":{"Роботи":"Submissions"},
 "ai-range/js/teacher.js":{"Робота":"File"},
 "stand/lab02.js":{"Наступна точка":"Next AP"},
-"ai-range/js/posts/p08.js":{"двійник":"evil twin"}
+"ai-range/js/posts/p08.js":{"двійник":"evil twin"},
+"packet-analyzer-v2.html":{"Початок {0} с · інтервал {1} с · кадрів в інтервалі: до {2}":"Start {0} s · interval {1} s · frames per interval: up to {2}"}
 },
 "Сторінки немає · ТБЗЗ":"Page not found · TBZZ",
 "Такої сторінки немає":"There is no such page",
@@ -9090,7 +9091,6 @@
 "Система {0}: з тих, що вкладаються у {1} перевірок, вона помічає найбільше атак":"System {0}: of those that fit into {1} checks it notices the most attacks",
 "Розподіл завдань: {0} із 6":"Distribution of tasks: {0} of 6",
 "Лікарня «Смерека» купує систему, що шукає атаки у Wi-Fi. Чотири постачальники обіцяють різне. {0} переглядають за 8-годинну зміну <b>{1}</b> вікон по 5 секунд, і лише у <b>{2}</b> з них справді є атака.":"The “Smereka” hospital is buying a system that looks for attacks in Wi-Fi. Four vendors promise different things. {0} look through <b>{1}</b> windows of 5 seconds during an 8-hour shift, and only <b>{2}</b> of them really contain an attack.",
-"Перевірка однієї тривоги триває {0} хв, на зміні {1}. Разом вони встигнуть перевірити <b>{2}</b> тривог.":"Checking one alarm takes {0} min, and the shift has {1}. In total <b>{2}</b> alarms can be checked.",
 "Два сенсори":"Two sensors",
 "Три сенсори":"Three sensors",
 "Чотири сенсори":"Four sensors",
@@ -10445,5 +10445,6 @@
 "Деталь {0} ?":"Part {0} ?",
 "Позначка на фото ?":"Mark on the photo ?",
 "На знімках демонстраційний варіант {0}, тому ваші числа будуть іншими.":"The screenshots show the demonstration variant {0}, so your numbers will be different.",
-"Інтервал {0}, кадрів: {1}":"Interval {0}, frames: {1}"
+"Інтервал {0}, кадрів: {1}":"Interval {0}, frames: {1}",
+"Перевірка однієї тривоги триває {0} хв, на зміні {1}. Разом вони встигнуть перевірити <b>{2}</b> {3}.":"Checking one alarm takes {0} min, and the shift has {1}. In total <b>{2}</b> {3} can be checked."
 }
