@@ -129,3 +129,8 @@ dt a:hover{text-decoration-color:currentColor}
  .date::after{content:"  ·  " attr(data-link)} html[lang=en] .date::after{content:"  ·  partykao.github.io/wireless-security-virtual-lab/en/ranges/"}
  dt a{text-decoration:none}
 }
+
+.statement .authorship{font-size:18px;line-height:1.45;color:var(--ink);padding:12px 16px;background:#f0f6fa;border-left:3px solid #296083}
+.statement .authorship strong{font-weight:650}
+.statement .authorship+.purpose{margin-top:16px}
+@media print{.statement .authorship{font-size:12pt;margin-top:8pt;padding:6pt 9pt;break-inside:avoid}.statement .authorship+.purpose{margin-top:8pt}}

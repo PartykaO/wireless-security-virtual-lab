@@ -14,3 +14,6 @@ footer .ai-note a{font-size:14px;font-weight:600;text-decoration:underline;text-
 @media(max-width:430px){.range-path a,.range-path a:visited{font-size:12px;gap:5px}.range-path>div{gap:5px;padding-inline:12px}}
 @media(max-width:344px){.range-path a:last-child::after{display:none}}
 @media print{.range-path{display:none}}
+
+footer .authorship{color:var(--ink,inherit);font:600 17px/1.4 Golos,system-ui,sans-serif;margin:0 0 18px}
+footer.range-foot .authorship{color:#fff}

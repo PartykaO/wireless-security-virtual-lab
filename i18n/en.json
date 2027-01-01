@@ -10518,7 +10518,6 @@
 "Друкувати декларацію":"Print disclosure",
 "Кіберполігони «Явір», «Смерека» та «Смерека Tactical»":"Yavir, Smereka and Smereka Tactical cyber ranges",
 "Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.":"Help with programming, texts, graphics, translation and testing.",
-"Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.":"Help with programming, texts, graphics, translation and testing.",
 "Доопрацювання й перевірка":"Revision and testing",
 "Нормативні джерела":"Policy and legislation",
 "<1>Положення Львівської політехніки про використання ШІ</1>, п. 3.8 і 3.9.1, наказ № 493-1-10 від 03.07.2026.":"<1>Lviv Polytechnic Regulations on the Use of AI</1>, sections 3.8 and 3.9.1, Order No. 493-1-10 of 3 July 2026.",
@@ -10527,9 +10526,12 @@
 "Національний університет «Львівська політехніка»":"Lviv Polytechnic National University",
 "Матеріали можна вільно використовувати на заняттях із посиланням на сайт. Для інших цілей потрібна згода авторки.":"You may use the materials for teaching with a link to the site. Other uses require the author’s permission.",
 "↑ До полігонів":"↑ Back to the ranges",
-"Генеративний ШІ використано для створення інтерактивних вправ українською та англійською мовами. У текстових запитах описували навчальну мету, умови сценарію та вимоги до інтерфейсу. Результати уточнювали за відгуками про роботу тренажерів.":"Generative AI supported the development of interactive exercises in Ukrainian and English. Text prompts described learning objectives, scenario conditions and interface requirements. Feedback on the prototypes guided revisions.",
 "Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.":"Help with programming, texts, graphics, translation and testing.",
-"Викладачка визначила тематику вправ і запропонувала додати тактичний напрям. Під час доопрацювання «Явір» виокремлено для студентів молодших курсів, а завдання зі стійкості зв’язку в польовому шпиталі оформлено як окремий сценарій.":"The instructor specified the exercise topics and proposed a tactical component. The revised design highlights Yavir for early undergraduate students and presents communications resilience at a field hospital as a separate scenario.",
 "В обох мовних версіях перевірено запуск зміни в «Яворі», розрахунки для п’яти порогів детектора в «Смереці» та підрахунок балів у Tactical за правильних і хибних відповідей.":"Tests in both languages covered starting a shift in Yavir, calculations for five detection thresholds in Smereka and scoring for correct and incorrect answers in Tactical.",
-"Результати вправ слугують для самоперевірки. Оцінку за навчальну роботу визначає викладач.":"Exercise results support self-assessment. The instructor determines the academic grade."
+"Результати вправ слугують для самоперевірки. Оцінку за навчальну роботу визначає викладач.":"Exercise results support self-assessment. The instructor determines the academic grade.",
+"Ольга Партика — авторка ідей та навчальних вправ.":"Olha Partyka developed the original concepts and authored the exercises.",
+"Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.":"Help with programming, texts, graphics, translation and testing.",
+"За задумом авторки «Явір» призначено для студентів молодших курсів. Під час доопрацювання завдання зі стійкості зв’язку в польовому шпиталі виокремлено в самостійну вправу.":"The author designed Yavir for students in the early years of their degree. During revision, the field hospital scenario became a separate exercise on communications resilience.",
+"Курс «Штучний інтелект у безпеці бездротових мереж». Кафедра захисту інформації, Національний університет «Львівська політехніка».":"Course “Artificial Intelligence in Wireless Network Security”. Department of Information Protection, Lviv Polytechnic National University.",
+"Генеративний ШІ застосовано для підготовки текстів за авторськими завданнями, програмування тренажерів, перекладу та створення графіки. У запитах описували навчальну мету, умови сценарію й вимоги до інтерфейсу. Результати уточнювали за відгуками про роботу тренажерів.":"Generative AI helped draft text based on the author’s assignments, implement the simulations, translate materials and create graphics. The prompts specified learning objectives, scenario conditions and interface requirements. Feedback on the prototypes guided revisions."
 }
