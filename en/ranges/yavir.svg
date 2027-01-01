@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="leaf"><stop offset=".5" stop-color="#ed9600"/><stop offset=".5" stop-color="#bd4107"/></linearGradient>
+    <mask id="veins">
+      <path fill="white" d="M0 0h100v100H0z"/>
+      <path stroke="black" stroke-width="3" fill="none" d="M50 80V28M50 66L25 47M50 66l25-19M50 80L30 73M50 80l20-7"/>
+      <g fill="white" stroke="black" stroke-width="2.6">
+        <circle cx="50" cy="27" r="4"/><circle cx="25" cy="47" r="4"/><circle cx="75" cy="47" r="4"/>
+        <circle cx="30" cy="73" r="3.5"/><circle cx="70" cy="73" r="3.5"/>
+      </g>
+    </mask>
+  </defs>
+  <path fill="url(#leaf)" mask="url(#veins)" d="M50 2 37 21 32 26 38 44 25 34 4 37 11 52 10 57 19 63 27 65 18 69 9 79 26 83 32 88 48 81 45 98H55L52 81 68 88 74 83 91 79 82 69 73 65 81 63 90 57 89 52 96 37 75 34 62 44 68 26 63 21Z"/>
+</svg>

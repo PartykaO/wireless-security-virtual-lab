@@ -1,7 +1,7 @@
 # Технології бездротового зв’язку та їх захист · Віртуальна лабораторія
 Ольга Партика · Національний університет «Львівська політехніка» · версія 4.2, 01.01.2027
 
-[Лабораторія](https://partykao.github.io/wireless-security-virtual-lab/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/wireless-security-virtual-lab/guide.html) · [Завдання до лекцій](https://partykao.github.io/wireless-security-virtual-lab/tasks.html) · [Редактор звітів](https://partykao.github.io/wireless-security-virtual-lab/report-studio.html) · [English version](https://partykao.github.io/wireless-security-virtual-lab/en/labs.html)
+[Кіберполігони](https://partykao.github.io/wireless-security-virtual-lab/ranges/) · [Декларація про використання ШІ](https://partykao.github.io/wireless-security-virtual-lab/ranges/#ai) · [Лабораторія](https://partykao.github.io/wireless-security-virtual-lab/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/wireless-security-virtual-lab/guide.html) · [Завдання до лекцій](https://partykao.github.io/wireless-security-virtual-lab/tasks.html) · [Редактор звітів](https://partykao.github.io/wireless-security-virtual-lab/report-studio.html) · [English version](https://partykao.github.io/wireless-security-virtual-lab/en/labs.html)
 
 ## Як виконати роботу
 1. На головній сторінці вкажіть варіант від 1 до 99, який дав викладач. Він однаковий для всіх десяти робіт.
