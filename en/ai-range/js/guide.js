@@ -7,7 +7,7 @@ const GUIDE = (() => {
       ['Compare the systems', 'Switch between the systems (1). Circles in the field are false alarms, diamonds are windows with an attack (2). Below it says how often the system makes mistakes (3).'],
       ['Calculate and choose', 'False alarms: multiply the number of windows by the error rate (1). Share of genuine ones: divide the attacks noticed by all the alarms (2). Install the system whose alarms the shift can handle (3).'],
       ['Distribute the tasks', 'For each task choose who will do it (1).'],
-      ['Commit the decision', 'After you press the blue button you will see the points, the correct answers and the explanations (1). Write a conclusion (2) and save the file for the report (3). Every post ends this way.']],
+      ['Commit the decision', 'After you press the blue button you will see the points, the correct answers and the explanations (1). Write a conclusion (2) and save the file for the report (3). Every module ends this way.']],
     2: [
       ['Mark the corrupted rows', 'Look through the recording row by row. Look for a level that cannot exist, a repetition and a time out of order. Put a mark on the left (1).'],
       ['Review the features', 'There is an explanation under each name (1). Uncheck the features that tell where and how the recording was made rather than what the intruder did (2).'],

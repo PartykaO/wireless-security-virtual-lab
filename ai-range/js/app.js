@@ -30,10 +30,14 @@
   function start() {
     const nx = nextPost(), did = POSTS.filter(p => result(p.n) !== null).length, begun = did > 0 || Object.keys(data.posts).length > 0;
     const row = p => { const r = result(p.n), s = data.posts[p.n]; return `<li><a href="#${p.slug}" class="${r !== null ? 'got' : s ? 'open' : ''}"><b>${p.n}</b><strong>${p.name}</strong><em>${r !== null ? U.num(r, r % 1 ? 1 : 0) + ' з 10' : s ? 'розпочато' : p.time + ' хв'}</em><span>${p.goal} ${p.project ? 'Курсовий,\u00a0тема\u00a0' + p.project + '.' : p.lab ? 'ЛР\u00a0' + p.lab + '.' : 'Самостійна\u00a0робота.'}</span></a></li>`; };
-    app.innerHTML = `<section class="hero"><div class="wrap"><div><h1>Кіберполігон «Смерека»</h1><p>Ви навчаєте детектор атак на записах Wi-Fi лікарні, ставите його на чергування і захищаєте від порушника, який вивчає вашу модель. На даху чекають дрони, глушіння GNSS і невідомі сигнали. Усе рахується у браузері.</p><div class="acts"><a class="btn main" href="#${nx ? 'post-' + nx : 'shift'}">${nx ? (begun ? 'Продовжити з поста ' + nx : 'Почати з поста 1') : 'Провести нічну зміну'}</a><a class="btn" href="#shift">Нічна зміна</a></div><p class="hint">Варіант ${v}. ${did ? `Виконано постів: ${did} із ${ALL}.` : 'Номер варіанта вкажіть угорі, його дає викладач.'}</p></div>
+    app.innerHTML = `<section class="hero"><div class="wrap"><div><p class="by">Львівська політехніка · Ольга Партика</p><h1>Кіберполігон «Смерека»</h1><p>Керуйте захистом Wi-Fi у вигаданій лікарні. Навчіть детектор атак, перевірте його на нових даних і вирішіть, які тривоги потребують уваги. Усі 17 модулів працюють у браузері на синтетичних даних.</p><div class="acts"><a class="btn demo-link" href="#demo">Спробувати демо</a><a class="btn" href="#${nx ? 'post-' + nx : 'shift'}">${nx ? (begun ? 'Продовжити з поста ' + nx : 'Почати з поста 1') : 'Провести нічну зміну'}</a></div><p class="hint">Демо триває хвилину. Реєстрація й номер варіанта не потрібні.</p>${begun ? `<p class="hint">Варіант ${v}. Виконано постів ${did} із ${ALL}.</p>` : ''}</div>
       ${Plan.draw(n => ({ name: byN(n).name, done: result(n) !== null, next: n === nx }))}</div></section>
       <section class="band"><div class="wrap"><h2>Десять постів за темами курсу</h2><ol class="posts">${POSTS.filter(p => p.n <= 10).map(row).join('')}</ol><h2 style="margin-top:44px">Радіопост на даху: дрони, GNSS і невідомі сигнали</h2><p>Сім постів за кейсами лекцій, новими лабораторними роботами й темами курсового проєкту.</p><ol class="posts">${POSTS.filter(p => p.n > 10).map(row).join('')}</ol></div></section>
       <section class="band night"><div class="wrap"><div><h2>Нічна зміна</h2><p>Година на чергуванні проти порушника, який змінює тактику. У стрічку потрапляє лише те, що помітила ваша модель з постів 3 і 7. Решту доведеться з’ясовувати зі скарг персоналу та власних перевірок.</p><p><a class="btn main" href="#shift">Заступити на зміну</a></p></div><dl><dt>Аналітик моделі</dt><dd>стежить за порогом, пояснює тривоги, перенавчає модель</dd><dt>Оператор ефіру</dt><dd>перевіряє кадри й радіовідбитки</dd><dt>Радіопост</dt><dd>шукає передавач порушника</dd><dt>Керівник зміни</dt><dd>дозволяє обмеження й повідомляє про інцидент</dd></dl></div></section>
+      <section class="faculty"><div class="wrap">
+        <div><h2>Про авторку</h2><p>Ольга Партика викладає на кафедрі захисту інформації Національного університету «Львівська політехніка». Вона розробила «Смереку» для курсу «Штучний інтелект у безпеці бездротових мереж».</p></div>
+        <div><h2>Як використати на занятті</h2><p>Запропонуйте групі порівняти п’ять моделей за однакового ліміту хибних тривог. Потім змініть умови й обговоріть, чи варто залишати той самий поріг. Викладачі інших університетів можуть вільно використовувати полігон на заняттях із посиланням на сайт.</p><p><a href="#post-3">До вправи з п’ятьма моделями</a></p></div>
+      </div></section>
       <section class="band"><div class="wrap"><h2>Полігон і лабораторні роботи</h2><div class="cols" style="margin-top:20px">${[1, 2, 3].map(l => `<div><h3>ЛР ${l}</h3><p>${{ 1: 'Дані, модель і чесна оцінка', 2: 'Аналіз сигналів і невідомі загрози', 3: 'Стійкість і пояснюваність моделі' }[l]}</p><ul>${POSTS.filter(p => p.lab === l).map(p => `<li><a href="#${p.slug}">Пост ${p.n}. ${p.name}</a></li>`).join('')}</ul></div>`).join('')}</div><p>Пости 11, 13 і 14 беруть ті самі вікна, що й файл <code>uav_windows_v${String(v).padStart(2, '0')}.csv</code> з лабораторних робіт. У пості 12 запис приймача змодельовано, а справжній <code>GNSS_08_real.csv</code> ви розбираєте в лабораторній роботі\u00a02. Скриптів на Python полігон не замінює: він показує ті самі явища наживо. «Нічну зміну» призначено для підсумкового заняття командою.</p>
       <h2 style="margin-top:44px">Лекції й пости</h2>${U.table(['Лекція', 'Пости', 'Для чого'], PLACE.map(([l, n]) => [l, n.map(k => `<a href="#post-${k}">${k}. ${byN(k).name}</a>`).join('<br>'), [...new Set(n.map(k => work(byN(k))))].join('<br>')]))}</div></section>`;
   }
@@ -96,11 +100,57 @@
     app.innerHTML = `<div class="wrap"><section class="head"><h1>Інструкції</h1><p>Оберіть номер варіанта, пройдіть пост, зафіксуйте рішення й прочитайте розбір. Наприкінці кожного поста є кнопка «Зберегти JSON для звіту».</p></section>${POSTS.filter(p => GUIDE[p.n]?.length).map(p => `<h2 style="margin-top:34px"><a href="#${p.slug}">Пост ${p.n}. ${p.name}</a></h2><ol class="steps" tabindex="0" aria-label="Кроки поста ${p.n}">${steps(GUIDE[p.n])}</ol>`).join('')}${GUIDE.shift?.length ? `<h2 style="margin-top:34px"><a href="#shift">Нічна зміна</a></h2><ol class="steps" tabindex="0" aria-label="Кроки нічної зміни">${steps(GUIDE.shift)}</ol>` : ''}<div style="height:50px"></div></div>`;
   }
 
+  /* Public exercise. No calls to state(), save() or the student's assessment. */
+  function demo() {
+    // A fixed synthetic test set, grouped by detector score. Columns: score in %, attack windows, normal windows.
+    const groups = [[15, 0, 910], [30, 1, 45], [45, 1, 17], [60, 3, 5], [75, 5, 2], [90, 10, 1]];
+    const rows = groups.slice(1).map(([cut]) => ({
+      cut, hits: groups.reduce((n, [s,a]) => n + (s >= cut ? a : 0), 0),
+      falseAlarms: groups.reduce((n, [s,,b]) => n + (s >= cut ? b : 0), 0)
+    }));
+    const limit = 10, best = Math.max(...rows.filter(r => r.falseAlarms <= limit).map(r => r.hits));
+    app.innerHTML = `<div class="wrap demo"><div class="crumbs"><a href="#start">← На мапу</a><span>Демо · 1 хв</span></div>
+      <h1>Скільки тривог витримає зміна?</h1>
+      <p class="intro">За зміну детектор оцінив 1 000 інтервалів роботи Wi-Fi. У 20 була атака, решта 980 були безпечні. Знайдіть поріг, за якого вдасться виявити якнайбільше атак і отримати не більш як 10 хибних тривог.</p>
+      <div class="demo-grid"><section class="controls"><h2>Поріг спрацювання</h2>
+      <p>Детектор подає сигнал, якщо оцінка ризику досягає порога або перевищує його.</p>
+      <div class="cuts" role="group" aria-label="Оберіть поріг у відсотках">${rows.map(({cut}, i) => `<button type="button" data-cut="${i}" aria-pressed="false">${cut}%</button>`).join('')}</div>
+      <div class="meters" aria-live="polite" aria-atomic="true">
+        <div><span>Виявлено інтервалів з атакою</span><b id="hits"></b></div>
+        <div><span>Пропущено інтервалів з атакою</span><b id="missed"></b></div>
+        <div><span>Хибних тривог</span><b id="false"></b></div>
+      </div></section>
+      <section class="dview"><h2>Що бачить чергова команда</h2>
+        <p>Один квадрат — одна тривога.</p>
+        <div class="dots" aria-hidden="true"></div>
+        <div class="dlegend"><span>Підтверджені</span><span>Хибні</span></div>
+        <p class="dresult" role="status"></p>
+      </section></div>
+      <div class="dend"><p>Дані синтетичні. Демо не змінює ваш прогрес.</p><a class="btn" href="#post-3">Порівняти п’ять моделей →</a></div></div>`;
+    const buttons = U.$$('.cuts button', app);
+    function show(index) {
+      const {hits,falseAlarms} = rows[index];
+      buttons.forEach((b,i) => b.setAttribute('aria-pressed', String(i === index)));
+      U.$('#hits',app).textContent = hits + ' / 20';
+      U.$('#missed',app).textContent = 20 - hits;
+      U.$('#false',app).textContent = falseAlarms;
+      U.$('.dots',app).innerHTML = '<i></i>'.repeat(hits) + '<i class="fp"></i>'.repeat(falseAlarms);
+      U.$('.dresult',app).textContent = falseAlarms > limit
+        ? 'Команда отримає понад 10 хибних тривог. Підвищте поріг і перевірте, скільки атак детектор пропустить.'
+        : hits < best ? 'Ліміт дотримано. Спробуйте нижчий поріг, щоб виявити більше атак.'
+        : 'Вдалося! Серед цих порогів 60% дає найкращий результат за заданого ліміту. Детектор помітив 18 із 20 атак, а 8 тривог були хибними.';
+    }
+    buttons.forEach((button,i) => { button.onclick = () => show(i); });
+    show(1);
+  }
+
   /* ---------- Routing ---------- */
   function route() {
     const h = location.hash.slice(1), m = /^post-(\d+)$/.exec(h); cur = null;
     U.$$('.top nav a').forEach(a => { a.getAttribute('href') === '#' + (h || 'start') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-    if (m && byN(+m[1])) { post(+m[1]); document.title = `Пост ${m[1]}. ${byN(+m[1]).name}`; } else if (h === 'shift') { Shift.page(app); document.title = 'Нічна зміна'; } else if (h === 'guide') { guide(); document.title = 'Інструкції'; } else if (h === 'about') { about(); document.title = 'Про полігон'; } else if (h === 'teacher') { Teacher.page(app); document.title = 'Перевірка робіт'; } else { start(); document.title = 'Кіберполігон «Смерека»'; }
+    document.querySelector('.variant').hidden = h === 'demo';
+    if (h === 'demo') { demo(); document.title = 'Демо · Кіберполігон «Смерека»'; }
+    else if (m && byN(+m[1])) { post(+m[1]); document.title = `Пост ${m[1]}. ${byN(+m[1]).name}`; } else if (h === 'shift') { Shift.page(app); document.title = 'Нічна зміна'; } else if (h === 'guide') { guide(); document.title = 'Інструкції'; } else if (h === 'about') { about(); document.title = 'Про полігон'; } else if (h === 'teacher') { Teacher.page(app); document.title = 'Перевірка робіт'; } else { start(); document.title = 'Кіберполігон «Смерека» · ШІ та безпека бездротових мереж'; }
     scrollTo(0, 0);
   }
   const q = Number(new URLSearchParams(location.search).get('v')), last = Number(box.get('last')); open(good(q) ? q : good(last) ? last : 1);

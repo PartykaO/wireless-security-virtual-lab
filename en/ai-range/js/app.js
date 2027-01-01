@@ -30,12 +30,16 @@
   function start() {
     const nx = nextPost(), did = POSTS.filter(p => result(p.n) !== null).length, begun = did > 0 || Object.keys(data.posts).length > 0;
     const row = p => { const r = result(p.n), s = data.posts[p.n]; return `<li><a href="#${p.slug}" class="${r !== null ? 'got' : s ? 'open' : ''}"><b>${p.n}</b><strong>${p.name}</strong><em>${r !== null ? U.num(r, r % 1 ? 1 : 0)+' of 10' : s ? 'started' : p.time+' min'}</em><span>${p.goal} ${p.project ? 'Course project, topic '+p.project+'.' : p.lab ? 'Lab '+p.lab+'.' : 'Independent work.'}</span></a></li>`; };
-    app.innerHTML = `<section class="hero"><div class="wrap"><div><h1>“Smereka” cyber range</h1><p>You train an attack detector on recordings of the hospital Wi-Fi, put it on watch and defend it against an intruder who studies your model. Drones, GNSS jamming and unknown signals are waiting on the roof. Everything is calculated in the browser.</p><div class="acts"><a class="btn main" href="#${nx ? 'post-' + nx : 'shift'}">${nx ? (begun ? 'Continue from post '+nx : 'Start from post 1') : 'Run the night shift'}</a><a class="btn" href="#shift">Night shift</a></div><p class="hint">Variant ${v}. ${did ? `Posts completed: ${did} of ${ALL}.` : 'Enter the variant number at the top; your instructor gives it to you.'}</p></div>
+    app.innerHTML = `<section class="hero"><div class="wrap"><div><p class="by">Lviv Polytechnic · Olha Partyka</p><h1>Smereka Cyber Range</h1><p>Protect a fictional hospital’s Wi-Fi network. Train an attack detector, test it on new data and decide which alerts need attention. All 17 modules run in your browser using synthetic data.</p><div class="acts"><a class="btn demo-link" href="#demo">Try a demo</a><a class="btn" href="#${nx ? 'post-' + nx : 'shift'}">${nx ? (begun ? 'Resume module '+nx : 'Start module 1') : 'Run the night shift'}</a></div><p class="hint">The demo takes one minute. No registration or assigned variant required.</p>${begun ? `<p class="hint">Variant ${v}. You have completed ${did} of ${ALL} modules.</p>` : ''}</div>
       ${Plan.draw(n => ({ name: byN(n).name, done: result(n) !== null, next: n === nx }))}</div></section>
-      <section class="band"><div class="wrap"><h2>Ten posts on the topics of the course</h2><ol class="posts">${POSTS.filter(p => p.n <= 10).map(row).join('')}</ol><h2 style="margin-top:44px">Radio post on the roof: drones, GNSS and unknown signals</h2><p>Seven posts based on the lecture cases, the new labs and the topics of the course project.</p><ol class="posts">${POSTS.filter(p => p.n > 10).map(row).join('')}</ol></div></section>
-      <section class="band night"><div class="wrap"><div><h2>Night shift</h2><p>An hour on watch against an intruder who changes tactics. The feed shows only what your model from posts 3 and 7 has noticed. The rest has to be found out from staff complaints and your own checks.</p><p><a class="btn main" href="#shift">Start the shift</a></p></div><dl><dt>Model analyst</dt><dd>watches the threshold, explains the alarms, retrains the model</dd><dt>Radio operator</dt><dd>checks the frames and radio fingerprints</dd><dt>Radio post</dt><dd>looks for the intruder’s transmitter</dd><dt>Shift leader</dt><dd>approves restrictions and reports the incident</dd></dl></div></section>
-      <section class="band"><div class="wrap"><h2>The range and the labs</h2><div class="cols" style="margin-top:20px">${[1, 2, 3].map(l => `<div><h3>Lab ${l}</h3><p>${{ 1: 'Data, model and honest evaluation', 2: 'Signal analysis and unknown threats', 3: 'Robustness and explainability of the model' }[l]}</p><ul>${POSTS.filter(p => p.lab === l).map(p => `<li><a href="#${p.slug}">Post ${p.n}. ${p.name}</a></li>`).join('')}</ul></div>`).join('')}</div><p>Posts 11, 13 and 14 use the same windows as the file <code>uav_windows_v${String(v).padStart(2, '0')}.csv</code> from the labs. In post 12 the receiver recording is simulated, while you examine the real <code>GNSS_08_real.csv</code> in Lab 2. The range does not replace Python scripts: it shows the same phenomena live. The “Night shift” is meant for the final class as a team.</p>
-      <h2 style="margin-top:44px">Lectures and posts</h2>${U.table(['Lecture', 'Posts', 'Purpose'], PLACE.map(([l, n]) => [l, n.map(k => `<a href="#post-${k}">${k}. ${byN(k).name}</a>`).join('<br>'), [...new Set(n.map(k => work(byN(k))))].join('<br>')]))}</div></section>`;
+      <section class="band"><div class="wrap"><h2>Ten core training modules</h2><ol class="posts">${POSTS.filter(p => p.n <= 10).map(row).join('')}</ol><h2 style="margin-top:44px">Rooftop monitoring: drones, GNSS and unknown signals</h2><p>Seven modules based on the lecture cases, the new labs and the topics of the course project.</p><ol class="posts">${POSTS.filter(p => p.n > 10).map(row).join('')}</ol></div></section>
+      <section class="band night"><div class="wrap"><div><h2>Night shift</h2><p>An hour on watch against an intruder who changes tactics. The feed shows only what your model from modules 3 and 7 has noticed. The rest has to be found out from staff complaints and your own checks.</p><p><a class="btn main" href="#shift">Start the shift</a></p></div><dl><dt>Model analyst</dt><dd>watches the threshold, explains the alarms, retrains the model</dd><dt>Radio operator</dt><dd>checks the frames and radio fingerprints</dd><dt>Radio post</dt><dd>looks for the intruder’s transmitter</dd><dt>Shift leader</dt><dd>approves restrictions and reports the incident</dd></dl></div></section>
+      <section class="faculty"><div class="wrap">
+        <div><h2>About the author</h2><p>Olha Partyka teaches in the Department of Information Protection at Lviv Polytechnic National University. She developed Smereka for her course on Artificial Intelligence in Wireless Network Security.</p></div>
+        <div><h2>Using Smereka in class</h2><p>Ask students to compare five models under the same false alarm limit. Then change the operating conditions and discuss whether to keep the same threshold. Educators at other universities are free to use Smereka in class with a link to this site.</p><p><a href="#post-3">Compare five models</a></p></div>
+      </div></section>
+      <section class="band"><div class="wrap"><h2>The range and the labs</h2><div class="cols" style="margin-top:20px">${[1, 2, 3].map(l => `<div><h3>Lab ${l}</h3><p>${{ 1: 'Data, model and honest evaluation', 2: 'Signal analysis and unknown threats', 3: 'Robustness and explainability of the model' }[l]}</p><ul>${POSTS.filter(p => p.lab === l).map(p => `<li><a href="#${p.slug}">Module ${p.n}. ${p.name}</a></li>`).join('')}</ul></div>`).join('')}</div><p>Modules 11, 13 and 14 use the same windows as the file <code>uav_windows_v${String(v).padStart(2, '0')}.csv</code> from the labs. In module 12 the receiver recording is simulated, while you examine the real <code>GNSS_08_real.csv</code> in Lab 2. The range does not replace Python scripts: it shows the same phenomena live. The “Night shift” is meant for the final class as a team.</p>
+      <h2 style="margin-top:44px">Lectures and modules</h2>${U.table(['Lecture', 'Modules', 'Purpose'], PLACE.map(([l, n]) => [l, n.map(k => `<a href="#post-${k}">${k}. ${byN(k).name}</a>`).join('<br>'), [...new Set(n.map(k => work(byN(k))))].join('<br>')]))}</div></section>`;
   }
 
   /* Steps of an instruction: the words come first, the picture may be tall. */
@@ -50,11 +54,11 @@
   function post(n) {
     const p = byN(n), s = state(n), c = CASES[n], g = GUIDE[n] ?? [], prev = byN(n - 1), next = byN(n + 1);
     save();
-    app.innerHTML = `<div class="wrap"><section class="head"><div class="crumbs"><a href="#start">Map of the range</a><span>Post ${n} of ${ALL}, variant ${v}</span></div><h1>${p.name}</h1><p>${p.lead ?? 'Topic '+n}. ${p.topic}. Theory: ${p.read}. ${work(p)}, about ${p.time} minutes.</p></section>
+    app.innerHTML = `<div class="wrap"><section class="head"><div class="crumbs"><a href="#start">Map of the range</a><span>Module ${n} of ${ALL}, variant ${v}</span></div><h1>${p.name}</h1><p>${p.lead ?? 'Topic '+n}. ${p.topic}. Theory: ${p.read}. ${work(p)}, about ${p.time} minutes.</p></section>
       ${g.length ? `<details class="how"><summary>How to do it: ${g.length} ${U.plural(g.length, 'step', 'steps', 'steps')} with screenshots</summary><ol class="steps" tabindex="0" aria-label="Steps">${steps(g)}</ol></details>` : ''}
       <div class="work"><h2 class="sr" id="hb">Situation</h2><section class="brief" aria-labelledby="hb"></section><h2 class="sr" id="ht">Instrument</h2><section class="tool" aria-labelledby="ht"></section><h2 class="sr" id="hf">Your decisions</h2><section class="form" aria-labelledby="hf"><div class="ask"></div><div class="fix"></div></section></div><div id="after"></div>
       <section class="case" aria-label="A real case"><div><h2>${c.t}</h2><p><b>${c.q}</b></p></div><div><p>${c.p}</p><p>Source: ${c.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('; ')}.</p></div></section>
-      <div class="next">${prev ? `<a class="btn" href="#${prev.slug}">Post ${prev.n}. ${prev.name}</a>` : '<span></span>'}${next ? `<a class="btn" href="#${next.slug}">Post ${next.n}. ${next.name}</a>` : '<a class="btn" href="#shift">Night shift</a>'}</div></div>`;
+      <div class="next">${prev ? `<a class="btn" href="#${prev.slug}">Module ${prev.n}. ${prev.name}</a>` : '<span></span>'}${next ? `<a class="btn" href="#${next.slug}">Module ${next.n}. ${next.name}</a>` : '<a class="btn" href="#shift">Night shift</a>'}</div></div>`;
     const x = cur = { v, a: s.a, get done() { return s.done; }, tool: U.$('.tool', app), form: U.$('.ask', app), save, redraw() { if (cur !== x) return; const y = scrollY; p.tool(x); p.form(x); foot(); scrollTo(0, y); } };
     const brief = () => { U.$('.brief', app).innerHTML = p.brief(v); }; if (!p.late) brief();
     /* The explanations are kept in the language of the page; after a switch they are written again. */
@@ -89,18 +93,64 @@
   function about() {
     app.innerHTML = `<div class="wrap"><section class="head"><h1>About the range</h1></section><h2 class="sr">What is real and what is fictional</h2><section class="cols" style="margin-block:18px 30px"><div><h3>What is real here</h3><p>The models are trained in your browser: logistic regression, nearest neighbors, a forest, boosting, Isolation Forest, DBSCAN, a neural network, an autoencoder, a convolutional network, FedAvg. The <span class="nb">Wi-Fi</span> features are calculated from individual 802.11 frames by the rules of lecture 2. The windows of the radio post on the roof are created by the same generator as the script <code>ai_lab_data.py</code>.</p></div><div><h3>What is simulated</h3><p>The “Smereka” hospital, the radio environment, the devices, the intruder and the GNSS receiver recording are fictional. The frames and signals are created by a generator, so the error rates cannot be transferred to real networks. The numbers differ from the examples in the lectures: compare the conclusions, not the percentages. The recurrent networks and transformers of lecture 4 are not on the range.</p></div><div><h3>What the range does not do</h3><p>It transmits nothing into the air, controls no equipment and contains no attack tools. Your answers and files stay in your browser until you save them yourself.</p></div></section>
       <h2>Data</h2><p>The variant number from 1 to 99 fully determines the recordings, so the same variant gives the same data on any computer. On a shared computer press “Erase the answers” after your work.</p><p><button type="button" id="wipe">Erase the answers of variant ${v}</button></p>
-      <h2 style="margin-top:30px">Sources</h2><ul>${Object.entries(CASES).map(([n, c]) => `<li>Post ${n}: ${c.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('; ')}</li>`).join('')}</ul><p>The fonts Golos Text, Sofia Sans and JetBrains Mono are distributed under the SIL Open Font License 1.1.</p><p>For the instructor: <a href="#teacher">check submissions</a>.</p><p style="margin-bottom:50px">Rules: study only your own or a laboratory network with the owner’s permission.</p></div>`;
+      <h2 style="margin-top:30px">Sources</h2><ul>${Object.entries(CASES).map(([n, c]) => `<li>Module ${n}: ${c.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('; ')}</li>`).join('')}</ul><p>The fonts Golos Text, Sofia Sans and JetBrains Mono are distributed under the SIL Open Font License 1.1.</p><p>For the instructor: <a href="#teacher">check submissions</a>.</p><p style="margin-bottom:50px">Rules: study only your own or a laboratory network with the owner’s permission.</p></div>`;
     U.$('#wipe', app).onclick = e => { if (e.target.dataset.sure) { data = { posts: {} }; save(); Kit.forget(); U.say(`The answers of variant ${v} are erased.`); location.hash = 'start'; } else { e.target.dataset.sure = 1; e.target.textContent = 'Press once more to erase'; } };
   }
   function guide() {
-    app.innerHTML = `<div class="wrap"><section class="head"><h1>Instructions</h1><p>Choose a variant number, go through a post, commit your decision and read the review. Each post ends with the button “Save the JSON for the report”.</p></section>${POSTS.filter(p => GUIDE[p.n]?.length).map(p => `<h2 style="margin-top:34px"><a href="#${p.slug}">Post ${p.n}. ${p.name}</a></h2><ol class="steps" tabindex="0" aria-label="Steps of post ${p.n}">${steps(GUIDE[p.n])}</ol>`).join('')}${GUIDE.shift?.length ? `<h2 style="margin-top:34px"><a href="#shift">Night shift</a></h2><ol class="steps" tabindex="0" aria-label="Steps of the night shift">${steps(GUIDE.shift)}</ol>` : ''}<div style="height:50px"></div></div>`;
+    app.innerHTML = `<div class="wrap"><section class="head"><h1>Instructions</h1><p>Choose a variant number, go through a module, commit your decision and read the review. Each module ends with the button “Save the JSON for the report”.</p></section>${POSTS.filter(p => GUIDE[p.n]?.length).map(p => `<h2 style="margin-top:34px"><a href="#${p.slug}">Module ${p.n}. ${p.name}</a></h2><ol class="steps" tabindex="0" aria-label="Steps of module ${p.n}">${steps(GUIDE[p.n])}</ol>`).join('')}${GUIDE.shift?.length ? `<h2 style="margin-top:34px"><a href="#shift">Night shift</a></h2><ol class="steps" tabindex="0" aria-label="Steps of the night shift">${steps(GUIDE.shift)}</ol>` : ''}<div style="height:50px"></div></div>`;
+  }
+
+  /* Public exercise. No calls to state(), save() or the student's assessment. */
+  function demo() {
+    // A fixed synthetic test set, grouped by detector score. Columns: score in %, attack windows, normal windows.
+    const groups = [[15, 0, 910], [30, 1, 45], [45, 1, 17], [60, 3, 5], [75, 5, 2], [90, 10, 1]];
+    const rows = groups.slice(1).map(([cut]) => ({
+      cut, hits: groups.reduce((n, [s,a]) => n + (s >= cut ? a : 0), 0),
+      falseAlarms: groups.reduce((n, [s,,b]) => n + (s >= cut ? b : 0), 0)
+    }));
+    const limit = 10, best = Math.max(...rows.filter(r => r.falseAlarms <= limit).map(r => r.hits));
+    app.innerHTML = `<div class="wrap demo"><div class="crumbs"><a href="#start">← Back to the map</a><span>Demo · 1 min</span></div>
+      <h1>How many alerts can your team handle?</h1>
+      <p class="intro">The detector scored 1,000 Wi-Fi observation windows during one shift. Of these, 20 contained an attack and 980 were benign. Choose the threshold that catches the most attacks while keeping false alarms at or below 10.</p>
+      <div class="demo-grid"><section class="controls"><h2>Alert threshold</h2>
+      <p>The detector raises an alert when the risk score meets or exceeds this threshold.</p>
+      <div class="cuts" role="group" aria-label="Choose a threshold as a percentage">${rows.map(({cut}, i) => `<button type="button" data-cut="${i}" aria-pressed="false">${cut}%</button>`).join('')}</div>
+      <div class="meters" aria-live="polite" aria-atomic="true">
+        <div><span>Attack windows detected</span><b id="hits"></b></div>
+        <div><span>Attack windows missed</span><b id="missed"></b></div>
+        <div><span>False alarms</span><b id="false"></b></div>
+      </div></section>
+      <section class="dview"><h2>What the team sees</h2>
+        <p>Each square represents one alert.</p>
+        <div class="dots" aria-hidden="true"></div>
+        <div class="dlegend"><span>Confirmed</span><span>False alarms</span></div>
+        <p class="dresult" role="status"></p>
+      </section></div>
+      <div class="dend"><p>This demo uses synthetic data and leaves your course progress unchanged.</p><a class="btn" href="#post-3">Compare five models →</a></div></div>`;
+    const buttons = U.$$('.cuts button', app);
+    function show(index) {
+      const {hits,falseAlarms} = rows[index];
+      buttons.forEach((b,i) => b.setAttribute('aria-pressed', String(i === index)));
+      U.$('#hits',app).textContent = hits + ' / 20';
+      U.$('#missed',app).textContent = 20 - hits;
+      U.$('#false',app).textContent = falseAlarms;
+      U.$('.dots',app).innerHTML = '<i></i>'.repeat(hits) + '<i class="fp"></i>'.repeat(falseAlarms);
+      U.$('.dresult',app).textContent = falseAlarms > limit
+        ? 'The team would receive more than 10 false alarms. Raise the threshold and check how many attacks the detector misses.'
+        : hits < best ? 'You are within the limit. Try a lower threshold to catch more attacks.'
+        : 'You found the best of the five settings. At 60%, the detector caught 18 of 20 attacks and raised 8 false alarms.';
+    }
+    buttons.forEach((button,i) => { button.onclick = () => show(i); });
+    show(1);
   }
 
   /* ---------- Routing ---------- */
   function route() {
     const h = location.hash.slice(1), m = /^post-(\d+)$/.exec(h); cur = null;
     U.$$('.top nav a').forEach(a => { a.getAttribute('href') === '#' + (h || 'start') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-    if (m && byN(+m[1])) { post(+m[1]); document.title = `Post ${m[1]}. ${byN(+m[1]).name}`; } else if (h === 'shift') { Shift.page(app); document.title = 'Night shift'; } else if (h === 'guide') { guide(); document.title = 'Instructions'; } else if (h === 'about') { about(); document.title = 'About the range'; } else if (h === 'teacher') { Teacher.page(app); document.title = 'Check submissions'; } else { start(); document.title = '“Smereka” cyber range'; }
+    document.querySelector('.variant').hidden = h === 'demo';
+    if (h === 'demo') { demo(); document.title = 'Demo · Smereka Cyber Range'; }
+    else if (m && byN(+m[1])) { post(+m[1]); document.title = `Module ${m[1]}. ${byN(+m[1]).name}`; } else if (h === 'shift') { Shift.page(app); document.title = 'Night shift'; } else if (h === 'guide') { guide(); document.title = 'Instructions'; } else if (h === 'about') { about(); document.title = 'About the range'; } else if (h === 'teacher') { Teacher.page(app); document.title = 'Check submissions'; } else { start(); document.title = 'Smereka Cyber Range · AI for Wireless Network Security'; }
     scrollTo(0, 0);
   }
   const q = Number(new URLSearchParams(location.search).get('v')), last = Number(box.get('last')); open(good(q) ? q : good(last) ? last : 1);

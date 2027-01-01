@@ -29,7 +29,7 @@ const Teacher = (() => {
       const a = { ...p.blank(), ...d.answers }, m = p.miss(v, a); if (m) throw Error('the answers are incomplete');
       for (const f of p.steps?.(v, a) ?? []) { f(); await U.pause(2); }
       const c = p.judge(v, a), s = Site.score(c);
-      return { v, text, tries, task: `Post ${p.n}. ${p.name}`, key: 'p' + p.n, lab: p.lab, was: d.score, now: s, max: 10, bad: c.filter(q => !q.ok).map(q => q.t) };
+      return { v, text, tries, task: `Module ${p.n}. ${p.name}`, key: 'p' + p.n, lab: p.lab, was: d.score, now: s, max: 10, bad: c.filter(q => !q.ok).map(q => q.t) };
     }
     if (d.type === 'AIWS_shift') {
       const z = ShiftModel.decode(ShiftModel.encode(v, d.cfg ?? {}, d.log ?? [])); if (!z || z.log.length !== ShiftModel.TURNS) throw Error('the shift is not completed or the file was changed');

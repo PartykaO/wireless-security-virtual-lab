@@ -26,7 +26,7 @@ const Plan = (() => {
   const poly = (p, dx = 0, dy = 0) => p.map(([x, y]) => `${x + dx},${y + dy}`).join(' ');
   function draw(state) {
     const lines = [-34, -40, -45, -49, -52.5, -55.5, -58, -60.5, -63].map(z => `<path class="iso" d="${contour(z)}"/>`).join('');
-    return `<svg class="map" viewBox="0 0 ${W} ${H}" role="group" aria-label="Plan of the “Smereka” hospital with the posts of the range">
+    return `<svg class="map" viewBox="0 0 ${W} ${H}" role="group" aria-label="Plan of the “Smereka” hospital with the modules of the range">
       ${lines}<path class="road" stroke-width="26" d="M-20 560H790M345 560V215M345 250H550M95 560V60M740 -20V560"/><path class="road" stroke-width="16" d="M95 60H345M550 250V480"/>
       ${TREES.map(([x, y]) => `<circle class="tree" cx="${x}" cy="${y}" r="13"/>`).join('')}
       <g>${[0, 1, 2, 3, 4, 5].map(i => `<path class="bay" d="M${130 + i * 32} 470v44"/>`).join('')}</g>
@@ -34,7 +34,7 @@ const Plan = (() => {
       ${HOUSES.map(h => `<text class="bl" x="${h.x}" y="${h.y}" text-anchor="middle">${h.t}</text>`).join('')}
       <text class="lab" x="130" y="456">Parking lot</text><path class="wire" d="M128 40H476M274 40V90"/><text class="lab" x="514" y="48">on the roof</text><text class="lab" x="672" y="124" text-anchor="end">other hospitals</text><path class="bay" style="opacity:1" d="M700 160l-14 34M700 160l14 34M691 180h18"/>
       <circle class="ping" cx="250" cy="500" r="20"/><path class="foe" d="M250 480l20 20l-20 20l-20 -20z"/><text class="lab" x="250" y="543" text-anchor="middle">intruder</text>
-      ${Object.entries(PIN).map(([n, [x, y]]) => { const s = state(+n); return `<a href="#post-${n}" aria-label="Post ${n}: ${UI.esc(s.name)}${s.done ? ', completed' : ''}"><g class="pin ${s.done ? 'done' : ''} ${s.next ? 'next' : ''}" style="transform-origin:${x}px ${y}px" data-tip="${UI.esc(s.name)}"><rect x="${x - 19}" y="${y - 19}" width="38" height="38" rx="2"/><text x="${x}" y="${y + 8}">${n}</text></g></a>`; }).join('')}</svg>`;
+      ${Object.entries(PIN).map(([n, [x, y]]) => { const s = state(+n); return `<a href="#post-${n}" aria-label="Module ${n}: ${UI.esc(s.name)}${s.done ? ', completed' : ''}"><g class="pin ${s.done ? 'done' : ''} ${s.next ? 'next' : ''}" style="transform-origin:${x}px ${y}px" data-tip="${UI.esc(s.name)}"><rect x="${x - 19}" y="${y - 19}" width="38" height="38" rx="2"/><text x="${x}" y="${y + 8}">${n}</text></g></a>`; }).join('')}</svg>`;
   }
   /* The same campus after dark, with the place where the direction finder heard a foreign transmitter. */
   const SPOT = { 'in the parking lot': [250, 500], 'at the entrance to Admissions': [240, 414], 'in the garden behind the laboratory': [702, 372], 'in the first-floor corridor of Surgery': [176, 128] };

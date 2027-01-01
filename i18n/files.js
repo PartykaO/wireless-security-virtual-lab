@@ -7,12 +7,18 @@ const files=()=>walk().sort();
 /* файли без перекладу: однакові в обох версіях */
 const SAME=/^stand\/lang\.js$/;
 /* зображення й PDF з написами: англійські знімають окремо, збирач їх не чіпає, якщо вони вже є */
-const SHOTS=/^(guide|ai-range\/guide)\/.*\.webp$|^illustrated-guide\.pdf$/;
+const SHOTS=/^(guide|ai-range\/guide)\/.*\.webp$|^illustrated-guide\.pdf$|^ai-range\/smereka-share\.png$/;
 /* рядки, які лишаються українськими: секрет контрольного коду, клавіші української розкладки */
 const KEEP={'stand/core.js':[/^Явір[\ue000-\uf8ff]/,/^(дбгц|дбм|дб|ггц|мгц|кгц|гц|мс|м\/с|хв|год|с|м)$/],'stand/rig.js':[/^[кК]$/]};
 const skip=f=>s=>(KEEP[f]||[]).some(r=>r.test(s));
 /* правки готового англійського коду: [що, чим, скільки разів]; без третього числа – рівно раз */
 const FIX={
+ 'ai-range/index.html':[
+   ['rel="canonical" href="https://partykao.github.io/wireless-security-virtual-lab/ai-range/"','rel="canonical" href="https://partykao.github.io/wireless-security-virtual-lab/en/ai-range/"'],
+   ['property="og:url" content="https://partykao.github.io/wireless-security-virtual-lab/ai-range/"','property="og:url" content="https://partykao.github.io/wireless-security-virtual-lab/en/ai-range/"'],
+   ['content="https://partykao.github.io/wireless-security-virtual-lab/ai-range/smereka-share.png"','content="https://partykao.github.io/wireless-security-virtual-lab/en/ai-range/smereka-share.png"'],
+   ['content="uk_UA"','content="en_US"']
+ ],
  'stand/kit.js':[["const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k===1?a:k>1&&k<5?b:c","return Math.abs(n)===1?a:c"]],
  'stand/core.js':[["return /[\";\\n]/.test(x)","return /[\",\\n]/.test(x)"],[".map(r=>r.map(q).join(';'))",".map(r=>r.map(q).join(','))"]],
  'stand/lab10.js':[["+K.pad(day,2)+'.11'","+day+' Nov'",2]],
