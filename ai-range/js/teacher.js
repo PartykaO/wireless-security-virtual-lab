@@ -23,7 +23,7 @@ const Teacher = (() => {
   const who = n => { const a = n.split('/'); return a.length > 1 ? a.at(-2).replace(/_\d+_assignsubmission_file.*$/, '') + ', ' + a.at(-1) : n; };
   async function check(d) {
     const v = d?.variant; if (!Number.isInteger(v) || v < 1 || v > 99) throw Error('немає номера варіанта');
-    const text = typeof d['Висновок'] === 'string' ? d['Висновок'].slice(0, 6000).replace(/\s+/g, ' ').trim() : '', tries = Number.isInteger(d.tries) ? d.tries : 1;
+    const note = d[Object.keys(d).find(k => /^(Висновок|Conclusion)$/.test(k))], text = typeof note === 'string' ? note.slice(0, 6000).replace(/\s+/g, ' ').trim() : '', tries = Number.isInteger(d.tries) ? d.tries : 1;
     if (d.type === 'AIWS_post') {
       const p = POSTS.find(q => q.n === d.post); if (!p || typeof d.answers !== 'object' || !d.answers) throw Error('немає відповідей');
       const a = { ...p.blank(), ...d.answers }, m = p.miss(v, a); if (m) throw Error('відповіді неповні');

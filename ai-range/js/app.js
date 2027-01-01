@@ -11,7 +11,7 @@
   let v = 1, data = { posts: {} };
   const good = n => Number.isInteger(n) && n >= 1 && n <= 99;
   function open(n) { v = n; Kit.forget(); try { data = JSON.parse(box.get('v' + n)) || {}; } catch { data = {}; } data.posts ||= {}; box.set('last', String(n)); }
-  const save = () => box.set('v' + v, JSON.stringify(data));
+  const save = () => box.set('v' + v, JSON.stringify(data)), LN = document.documentElement.lang;
   const state = n => { const p = byN(n), s = data.posts[n] ||= { a: p.blank(), done: false, note: '', tries: 0 }; s.a = { ...p.blank(), ...s.a }; return s; };
   const result = n => { const s = data.posts[n]; return s?.done ? s.score : null; };
   const score = list => { const W = list.reduce((s, c) => s + c.w, 0), G = list.reduce((s, c) => s + c.w * (c.ok ? 1 : Math.max(0, Math.min(1, c.part ?? 0))), 0); return Math.round(100 * G / W) / 10; };
@@ -57,10 +57,12 @@
       <div class="next">${prev ? `<a class="btn" href="#${prev.slug}">Пост ${prev.n}. ${prev.name}</a>` : '<span></span>'}${next ? `<a class="btn" href="#${next.slug}">Пост ${next.n}. ${next.name}</a>` : '<a class="btn" href="#shift">Нічна зміна</a>'}</div></div>`;
     const x = cur = { v, a: s.a, get done() { return s.done; }, tool: U.$('.tool', app), form: U.$('.ask', app), save, redraw() { if (cur !== x) return; const y = scrollY; p.tool(x); p.form(x); foot(); scrollTo(0, y); } };
     const brief = () => { U.$('.brief', app).innerHTML = p.brief(v); }; if (!p.late) brief();
+    /* The explanations are kept in the language of the page; after a switch they are written again. */
+    const check = () => { s.checks = p.judge(v, s.a).map(q => ({ t: q.t, ok: !!q.ok, w: q.w, part: q.part, right: q.right })); s.l = LN; };
     const foot = () => {
       const f = U.$('.fix', app);
       f.innerHTML = s.done ? '<p style="color:inherit">Рішення зафіксовано. Розбір нижче.</p>' : '<button type="button" class="go">Зафіксувати рішення і побачити розбір</button><p role="status"></p>';
-      const b = U.$('button', f); if (b) b.onclick = async () => { const m = p.miss(v, s.a); if (m) { U.$('p', f).textContent = m; return; } await U.busy(U.$('.tool', app), 'Перевіряю ваше рішення…', async say => { await portions(p.steps?.(v, s.a) ?? [], say); s.checks = p.judge(v, s.a).map(q => ({ t: q.t, ok: !!q.ok, w: q.w, part: q.part, right: q.right })); }); s.score = score(s.checks); s.tries = (s.tries || 0) + 1; s.done = true; s.at = new Date().toISOString(); save(); x.redraw(); after(); U.$('.review', app)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      const b = U.$('button', f); if (b) b.onclick = async () => { const m = p.miss(v, s.a); if (m) { U.$('p', f).textContent = m; return; } await U.busy(U.$('.tool', app), 'Перевіряю ваше рішення…', async say => { await portions(p.steps?.(v, s.a) ?? [], say); check(); }); s.score = score(s.checks); s.tries = (s.tries || 0) + 1; s.done = true; s.at = new Date().toISOString(); save(); x.redraw(); after(); U.$('.review', app)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     };
     const after = async () => {
       const h = U.$('#after', app); if (!s.done) { h.innerHTML = ''; return; }
@@ -75,6 +77,7 @@
     (async () => {
       const on = Kit.mem(v, 'on' + n, () => ({ y: 0 })), list = on.y ? [] : p.warm?.(v, s.a, s.done) ?? [];
       if (list.length) { x.tool.innerHTML = '<div class="blank"></div>'; await U.busy(x.tool, p.wait ?? 'Відновлюю ваші розрахунки…', say => portions(list, say)); if (cur !== x) return; }
+      if (s.done && (s.l ?? 'uk') !== LN) { x.tool.innerHTML = '<div class="blank"></div>'; await U.busy(x.tool, p.wait ?? 'Відновлюю ваші розрахунки…', async say => { await portions(p.steps?.(v, s.a) ?? [], say); check(); }); save(); if (cur !== x) return; }
       on.y = 1; if (p.late) brief(); x.redraw(); after();
     })();
   }

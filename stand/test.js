@@ -26,6 +26,6 @@ for(const n of labs.length?labs:CAT.L.map(x=>x.n)){
   C.csv(n,v,s)}
  console.log('ЛР '+n+': пунктів '+items+', зіпсованих відповідей відхилено '+spoiled+', чужа робота набирає щонайбільше '+Math.round(100*best)+' %')}
 /* номер версії внизу кабінету має збігатися з каталогом */
-{const f=require('path').join(__dirname,'..','labs.html'),m=/<span>Версія ([\d.]+)<\/span>/.exec(require('fs').readFileSync(f,'utf8'));
+{const f=require('path').join(__dirname,'..','labs.html'),m=/<span>(?:Версія|Version) ([\d.]+)<\/span>/.exec(require('fs').readFileSync(f,'utf8'));
  if(!m||m[1]!==CAT.ver)say('у labs.html версія',m&&m[1],'а в каталозі',CAT.ver)}
 console.log(fail?'Помилок: '+fail:'Усе гаразд');process.exitCode=fail?1:0;

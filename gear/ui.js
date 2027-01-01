@@ -3,7 +3,7 @@
 'use strict';
 const K=root.K,M=root.M3,G=root.G,U={};
 /* число та його одиниця не розриваються між рядками */
-const NB=/(\d) (?=(?:МГц|ГГц|кГц|дБм?|мкс|мс|с|хв|год|Вт·год|В|А|мА|ГБ|МБ|млн|тис\.|%|°C|Ом|м|діб|біти?|розрядів|годин|хвилин)(?![А-Яа-яіїєґІЇЄҐ’]))/g,nb=U.nb=t=>typeof t==='string'?t.replace(NB,'$1\u00a0').replace(/№ (?=\d)/g,'№\u00a0'):Array.isArray(t)?t.map(nb):t;
+const NB=/(\d) (?=(?:МГц|ГГц|кГц|дБм?|мкс|мс|с|хв|год|Вт·год|В|А|мА|ГБ|МБ|млн|тис\.|%|°C|Ом|м|діб|біти?|розрядів|годин|хвилин|MHz|GHz|kHz|dBm?|µs|ms|s|min|h|Wh|V|A|mA|GB|MB|KB|ohms|m|days?|bits?|hours?|minutes?)(?![A-Za-zА-Яа-яіїєґІЇЄҐ’]))/g,nb=U.nb=t=>typeof t==='string'?t.replace(NB,'$1\u00a0').replace(/№ (?=\d)/g,'№\u00a0'):Array.isArray(t)?t.map(nb):t;
 const h0=K.h,h=K.h=(s,p,...k)=>{if(p&&typeof p==='object'&&!p.nodeType&&!Array.isArray(p))return h0(s,typeof p.html==='string'?{...p,html:nb(p.html)}:p,...nb(k));return h0(s,nb(p),...nb(k))};
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 U.I={ok:'<path d="M5 12.5l4.6 4.6L19.5 7"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>',l:'<path d="M9 5a8 8 0 1 0 9 3"/><path d="M4 4.5l5 .5-.8 5"/>',r:'<path d="M15 5a8 8 0 1 1-9 3"/><path d="M20 4.5l-5 .5.8 5"/>',top:'<rect x="5" y="5" width="14" height="14" rx="1.5"/><circle cx="12" cy="12" r="1.6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>',moon:'<path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/>',next:'<path d="M5 12h14M13 6l6 6-6 6"/>',file:'<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>',left:'<path d="M14 6l-6 6 6 6"/>',right:'<path d="M10 6l6 6-6 6"/>',up:'<path d="M6 14l6-6 6 6"/>',down:'<path d="M6 10l6 6 6-6"/>'};
@@ -22,7 +22,7 @@ U.Model=class{
   const up=e=>{if(d&&d.m<6&&e.type==='pointerup'&&this.o.pick){const r=this.canvas.getBoundingClientRect(),id=this.at(e.clientX-r.left,e.clientY-r.top);if(id)this.o.pick(id)}d=null};this.canvas.addEventListener('pointerup',up);this.canvas.addEventListener('pointercancel',()=>{d=null});
   this.canvas.addEventListener('keydown',e=>{const k={ArrowLeft:[15,0],ArrowRight:[-15,0],ArrowUp:[0,12],ArrowDown:[0,-12]}[e.key];if(k){e.preventDefault();this.go(this.yaw+k[0],K.clamp(this.pitch+k[1],-50,88))}})}
  set(at){this.model=M.models[this.o.dev](at);this.box&&this.box.redraw()}
- buildHots(){this.hots.replaceChildren();this.hb={};this.o.hot.forEach((p,i)=>{const b=h('button.hot',{type:'button','aria-label':this.o.quiz?'Деталь '+(i+1):p.n,onclick:()=>this.o.pick(p.id)},this.o.quiz?'?':String(i+1));this.hb[p.id]=b;this.hots.append(b)});this.box.redraw()}
+ buildHots(){this.hots.replaceChildren();this.hb={};this.o.hot.forEach((p,i)=>{const b=h('button.hot',{type:'button','aria-label':this.o.quiz?'Деталь '+(i+1)+' ?':(i+1)+'. '+p.n,onclick:()=>this.o.pick(p.id)},this.o.quiz?'?':String(i+1));this.hb[p.id]=b;this.hots.append(b)});this.box.redraw()}
  select(id,turn){this.sel=id;if(this.hb)for(const k in this.hb)this.hb[k].classList.toggle('on',k===id);const p=id&&this.model.parts[id];if(p&&turn)this.go(...p.v);else this.box.redraw()}
  go(yaw,pitch){let d=(yaw-this.yaw)%360;if(d>180)d-=360;if(d<-180)d+=360;if(K.calm()){this.yaw+=d;this.pitch=pitch;return this.box.redraw()}this.tw={a:this.yaw,b:this.pitch,d,e:pitch-this.pitch,t:performance.now()};this.box.redraw()}
  at(x,y){const c=document.createElement('canvas').getContext('2d');if(!this.hit)return null;for(let i=this.hit.length-1;i>=0;i--){const[id,p]=this.hit[i];c.beginPath();p.forEach(([a,b],k)=>k?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.lineWidth=10;if(c.isPointInPath(x,y)||c.isPointInStroke(x,y))return id}return null}
@@ -40,7 +40,7 @@ U.thumb=(dev,cv)=>{const d=2,w=cv.width/d,hh=cv.height/d,c=cv.getContext('2d'),m
 
 /* ---------- фото з номерами ---------- */
 U.photo=(P,num,o)=>{const f=h('figure.ph'),w=h('div.ph-w',h('img',{src:o.src(P.src),alt:P.alt,width:P.w,height:P.h,loading:'lazy',decoding:'async'}));f.append(w);const sv=K.svg('0 0 100 100','');sv.setAttribute('preserveAspectRatio','none');w.append(sv);
- for(const[id,x,y,lx,ly]of P.m){if(lx!==undefined){const l=document.createElementNS('http://www.w3.org/2000/svg','path');l.setAttribute('d','M'+x+' '+y+'L'+lx+' '+ly);sv.append(l)}const b=h('button.hot',{type:'button','data-id':id,'aria-label':o.quiz?'Позначка на фото':o.name(id),onclick:()=>o.pick(id)},o.quiz?'?':String(num(id)));b.style.left=(lx??x)+'%';b.style.top=(ly??y)+'%';w.append(b)}
+ for(const[id,x,y,lx,ly]of P.m){if(lx!==undefined){const l=document.createElementNS('http://www.w3.org/2000/svg','path');l.setAttribute('d','M'+x+' '+y+'L'+lx+' '+ly);sv.append(l)}const b=h('button.hot',{type:'button','data-id':id,'aria-label':o.quiz?'Позначка на фото ?':num(id)+'. '+o.name(id),onclick:()=>o.pick(id)},o.quiz?'?':String(num(id)));b.style.left=(lx??x)+'%';b.style.top=(ly??y)+'%';w.append(b)}
  f.append(h('figcaption',{html:P.cap}));f.select=id=>K.$$('.hot',f).forEach(b=>b.classList.toggle('on',b.dataset.id===id));return f};
 
 /* ---------- елементи керування ---------- */

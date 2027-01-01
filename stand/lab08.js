@@ -19,6 +19,7 @@ function make(v){
 const LB={state:'Стан',req:'Запит',ack:'Запит прийнято'};
 const lab={n:8,make,
  cols:[[r=>r.k==='v'?'швидкість':'повідомлення '+r.no,'Запис'],[r=>r.k==='v'?r.t:'','Час польоту, с'],[r=>r.k==='v'?r.v:'','Швидкість, м/с'],[r=>r.kind?LB[r.kind]:'','Вид'],[r=>r.m||'','Режим'],[r=>r.tc??'','Створено, мс'],[r=>r.tr??'','Отримано, мс'],[r=>r.q??'','Номер']],
+ local(r,d){const q=r.k==='m'&&d.M[r.no-1];return q&&q.tc===r.tc&&q.tr===r.tr?{...r,m:MD[q.m]}:r},
  row:r=>r.k==='v'?{t:'Політ, '+K.fmt(r.t,0)+'-та секунда',d:'швидкість '+K.fmt(r.v)+' м/с',h:K.fmt(r.v)+' <em>м/с</em>'}:{t:'Повідомлення '+r.no+': '+LB[r.kind]+' «'+r.m+'»'+(r.q!=null?', номер '+r.q:''),d:'створено '+r.tc+' мс, отримано '+r.tr+' мс',h:r.tc+' <em>мс створено</em>'+r.tr+' <em>мс отримано</em>'},
  check(v,s,d=make(v)){
   const R=s.rows.filter(r=>r.k==='v'?d.V[r.t]===r.v:(z=>z&&z.tc===r.tc&&z.tr===r.tr)(d.M[r.no-1])),a=s.ans,x=k=>K.num(a[k]),has=q=>R.some(r=>r.k==='m'&&r.no===q.no),mode=d.age<=1000?d.last.m:4;

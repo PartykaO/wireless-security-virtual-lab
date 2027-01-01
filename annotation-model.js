@@ -1,6 +1,8 @@
 /* Reproducible synthetic observations. Neither CSV nor student reports carry reference marks. */
 const GNSSLab=(()=>{
  const labels=['глушіння','підміна','природне погіршення','впливу немає','невизначено'];
+ /* розмітку могли зробити в іншій мовній версії: назви типів зводимо до поточної */
+ const alias=[/^(глушіння|jamming)$/,/^(підміна|spoofing)$/,/^(природне погіршення|natural degradation)$/,/^(впливу немає|no effect)$/,/^(невизначено|undetermined)$/],native=t=>labels[alias.findIndex(r=>r.test(t))]??t;
  const columns=['t_s','cn0_median_dbhz','agc_rel','n_used','hacc_m','diff_m'];
  const numberV=n=>Number.isInteger(n)&&n>=1&&n<=99;
  function create(v){
@@ -37,7 +39,7 @@ const GNSSLab=(()=>{
  function validate(d,v){
   if(!d||d.type!=='TBZZ_GNSS_annotation'||d.version!==1||d.lab!==9||d.variant!==v||!Array.isArray(d.segments)||d.segments.length!==6||!/^P[0-9]{2,4}$/.test(d.annotator))throw Error('Потрібен JSON розмітки для ЛР 9 і того самого варіанта.');
   const ids=create(v).map(s=>s.id);
-  return ids.map(id=>{const a=d.segments.find(s=>s&&s.segment_id===id);
+  return ids.map(id=>{const z=d.segments.find(s=>s&&s.segment_id===id),a=z&&{...z,type:native(z.type)};
    if(!complete(a))throw Error('Не вистачає коректної розмітки для '+id+'.');return a});
  }
  function compare(d,e){
@@ -50,6 +52,6 @@ const GNSSLab=(()=>{
   return {hits,differences,kappa:expected===36?null:(6*hits-expected)/(36-expected),median:tt.length?(tt[Math.floor(tt.length/2)]+tt[Math.floor((tt.length-1)/2)])/2:null,pairs:tt.length};
  }
  function csv(rows){return '\ufeff'+rows.map(row=>row.map(x=>{let s=String(x??'');if(typeof x==='string'&&/^\s*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}).join(',')).join('\r\n')+'\r\n'}
- return {labels,columns,create,validate,complete,compare,csv,numberV};
+ return {labels,native,columns,create,validate,complete,compare,csv,numberV};
 })();
 if(typeof module!=='undefined')module.exports=GNSSLab;

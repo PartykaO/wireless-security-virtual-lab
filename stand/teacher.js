@@ -21,7 +21,7 @@ async function one(path,t){
  try{
   if(/\.json$/i.test(f)){const j=await root.JUDGE(JSON.parse(t.replace(/^\uFEFF/,'')),f);Object.assign(r,j,{kind:'json',n:j.lab,ok:j.T.filter(x=>x[1]).length,all:j.T.length})}
   else{if(/\.html?$/i.test(f))t=new DOMParser().parseFromString(t.replace(/<\/p>|<br\s*\/?>/gi,'$&\n'),'text/html').body.textContent;
-   const p=CORE.parse(t);if(!p)throw Error(/Протокол віртуальної лабораторної/.test(t)?'протокол попередньої версії, прочитайте його вручну':/ТБЗЗ/.test(t)?'блоку даних немає або його пошкоджено, попросіть новий файл':'це не протокол стенда');
+   const p=CORE.parse(t);if(!p)throw Error(/Протокол віртуальної лабораторної/.test(t)?'протокол попередньої версії, прочитайте його вручну':/ТБЗЗ|TBZZ/.test(t)?'блоку даних немає або його пошкоджено, попросіть новий файл':'це не протокол стенда');
    const it=CORE.items(p.n,p.v,p.s),c=CORE.total(it);Object.assign(r,{kind:'txt',n:p.n,v:p.v,s:p.s,it,ok:c.ok,all:c.all,sure:p.sure,task:CAT.L[p.n-1].t,min:Math.round((p.s.spent||0)/60),text:String(p.s.ans.text||'').replace(/\s+/g,' ').trim()});
    const sh=Object.values(p.s.shown||{}).filter(Boolean).length,hi=Object.values(p.s.hints||{}).reduce((a,x)=>a+x,0);
    if(!p.sure)r.flags.push(['дані змінено після збереження',1]);if(c.ok===c.all&&r.min<5)r.flags.push(['усе виконано за '+Math.max(1,r.min)+' хв',1]);if(sh)r.flags.push(['відкрито розв’язання: '+sh]);if(hi)r.flags.push(['підказок: '+hi]);r.sh=p.s.shown||{}}

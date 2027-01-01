@@ -23,6 +23,8 @@ K.pad=(n,w=2)=>String(n).padStart(w,'0');
 K.hex=(n,w=2)=>(n>>>0).toString(16).toUpperCase().padStart(w,'0');
 K.lin=db=>10**(db/10);
 K.dB=p=>10*Math.log10(Math.max(p,1e-30));
+/* лише цифри тексту: за ними запис однієї мови впізнають у версії іншою */
+K.sig=s=>String(s??'').replace(/[^0-9]+/g,' ').trim();
 K.plural=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k===1?a:k>1&&k<5?b:c};
 /* метод найменших квадратів: y = a + b·x */
 K.fit=(x,y)=>{const n=x.length,mx=K.mean(x),my=K.mean(y);let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2}const b=sxx?sxy/sxx:NaN;return{a:my-b*mx,b}};

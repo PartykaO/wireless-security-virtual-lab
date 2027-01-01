@@ -1,0 +1,59 @@
+/* Post 9. Acceptance of a contractor's model: explanations, calibration, decision. */
+(() => {
+  const node = typeof module !== 'undefined', { Kit: K, POSTS: P } = node ? require('../kit.js') : { Kit, POSTS }, C = node ? require('../core.js') : Core, M = node ? require('../ml.js') : ML;
+  const KINDS = ['leak', 'level', 'calib', 'ok'], LEAN = ['n_frames', 'n_beacon', 'rssi_std', 'open_net', 'n_dst', 'rssi_missing'], SEEDS = node ? require('../seeds.js')[9] : Seeds[9];
+  const CAUSE = [['leak', 'The model recognizes the recording: it relies on the window number or the manufacturer code'], ['level', 'The model is tied to the place: it relies on the mean signal level'], ['calib', 'The model separates the windows well but overstates the probability of an attack'], ['ok', 'No substantial flaws are visible']];
+  const ACT = [['back', 'Return it: remove the feature and test in another building'], ['fix', 'Accept it after calibration on the hospital’s recordings'], ['take', 'Accept'], ['mute', 'Accept it and raise the threshold to 0.99']];
+  const RIGHT = { leak: 'back', level: 'back', calib: 'fix', ok: 'take' };
+  const make = v => K.mem(v, 'p9', () => {
+    const kind = KINDS[v % 4], s0 = SEEDS[v] ?? 0, r = C.rng(v, 901, s0), all = C.rowsOf(C.campaign(v, 3 + s0)), pos = all.filter(K.isA), neg = all.filter(q => !K.isA(q)), rows = kind === 'calib' ? [...pos, ...r.mix(neg).slice(0, pos.length)] : all;
+    const feats = kind === 'leak' ? [...LEAN, 'win', 'vendor'] : kind === 'level' ? [...LEAN, 'rssi_mean'] : C.BASE, sc = M.scaler(rows, feats), X = sc.all(rows), y = rows.map(K.isA);
+    const m = kind === 'calib' ? M.logreg(X, y, { l2: 3 }) : kind !== 'leak' ? M.boost(X, y) : M.mlp(X, y, { seed: [v, 7], epochs: 30 }), f = q => m.one(sc.one(q));
+    const ours = C.rowsOf(C.fresh(v, 60 + s0, 4)), own = { ...K.quality(rows, X.map(m.one), .5), auc: M.auc(X.map(m.one), y) }, s = ours.map(f), here = K.quality(ours, s, .5), odd = ours.map((q, i) => i).filter(i => (ours[i].session + Math.floor(ours[i].win / 5)) % 2), even = ours.map((q, i) => i).filter(i => !odd.includes(i));
+    const iso = M.isotonic(odd.map(i => s[i]), odd.map(i => K.isA(ours[i]))), sE = even.map(i => s[i]), yE = even.map(i => K.isA(ours[i]));
+    return { kind, feats, sc, m, f, X, rows, ours, s, own, here, rel: M.reliability(sE, yE), rel2: M.reliability(sE.map(iso), yE), iso, perHour: ours.filter(q => q.y === 'normal').length / 4 * 12 };
+  });
+  const bg = v => K.mem(v, 'p9b', () => make(v).X.filter((_, i) => i % 23 === 0));
+  /* Mean absolute Shapley values over the two attacks that matter most. */
+  const global = v => K.mem(v, 'p9g', () => { const d = make(v), r = C.rng(v, 903), S = r.mix(d.rows.filter(q => q.y === 'deauth' || q.y === 'evil_twin')).slice(0, 40), imp = Array(d.feats.length).fill(0); S.forEach(q => M.shapley(d.m.one, d.sc.one(q), bg(v), r, 40).phi.forEach((p, j) => { imp[j] += Math.abs(p) / S.length; })); return d.feats.map((f, j) => [f, imp[j]]).sort((a, b) => b[1] - a[1]); });
+  const cases = v => K.mem(v, 'p9c', () => { const d = make(v), r = C.rng(v, 904), I = d.ours.map((_, i) => i), by = p => r.mix(I.filter(p)); return [by(i => d.ours[i].y === 'deauth' && d.s[i] >= .5)[0], by(i => d.ours[i].y === 'deauth' && d.s[i] < .5)[0], by(i => d.ours[i].y === 'evil_twin' && d.s[i] < .5)[0], by(i => d.ours[i].y === 'normal' && d.s[i] >= .5)[0], by(i => d.ours[i].y === 'evil_twin' && d.s[i] >= .5)[0]].filter(i => i !== undefined).slice(0, 4); });
+  const local = (v, i) => K.mem(v, 'p9l' + i, () => { const d = make(v), z = M.shapley(d.m.one, d.sc.one(d.ours[i]), bg(v), C.rng(v, 905, i), 240); return { base: z.base, phi: d.feats.map((f, j) => [f, z.phi[j]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])) }; });
+  const TOOLS = [['rec', 'Our recordings'], ['shap', 'What the model relies on'], ['one', 'One decision'], ['rel', 'Can the probabilities be trusted']];
+  const post = {
+    n: 9, slug: 'post-9', read: 'sections 9.1, 9.3 and 9.4', lab: 3, time: 15, name: 'Accepting someone else’s model', topic: 'Explainability, trust and quality assessment of AI models for cybersecurity',
+    goal: 'Decide whether to accept the contractor’s model and prove it.',
+    blank: () => ({ tab: 'rec', used: [], one: 0, cal: false, cause: '', act: '' }), make, global, SEEDS, late: true, wait: 'Opening the contractor’s model…',
+    warm: (v, a, done) => [() => make(v), ...(a.tab === 'shap' || done ? [() => global(v)] : []), ...(a.tab === 'one' ? [0, 1, 2, 3].map(k => () => { const i = cases(v)[k]; if (i !== undefined) local(v, i); }) : [])], compare: v => [() => global(v)],
+    miss: (v, a) => a.used.length < 3 ? 'Use at least three checks.' : !a.cause ? 'Say what the check revealed.' : !a.act ? 'Choose a decision.' : '',
+    judge(v, a) {
+      const U = node ? require('../ui.js') : UI, d = make(v), g = global(v);
+      return [
+        { t: 'Conclusion of the check', ok: a.cause === d.kind, w: 6, right: CAUSE.find(c => c[0] === d.kind)[1] + (d.kind === 'calib' ? `. Calibration error ${U.num(d.rel.ece, 3)}, after correction ${U.num(d.rel2.ece, 3)}` : d.kind === 'ok' ? `. Recall ${U.pct(d.here.avg)}, calibration error ${U.num(d.rel.ece, 3)}` : `. Recall for deauthentication: ${U.pct(d.own.rec.deauth)} for the contractor, ${U.pct(d.here.rec.deauth)} for us`) },
+        { t: 'Decision', ok: a.act === RIGHT[d.kind], w: 4, right: ACT.find(c => c[0] === RIGHT[d.kind])[1] }];
+    },
+    brief: v => { const d = make(v); return `<p>A contractor delivers a detector and shows a report: “Recall ${UI.pct(d.own.avg)}, ROC-AUC ${UI.num(d.own.auc, 3)} on our recordings”. You are the one who signs the acceptance certificate.</p><p>You have your own recordings with attacks the contractor has not seen. Check what the model’s decisions rest on and whether the probability it shows the duty officer can be trusted.</p>`; },
+    tool(x) {
+      const U = UI, a = x.a, v = x.v; if (!a.used.includes(a.tab)) { a.used = [...a.used, a.tab]; x.save(); }
+      x.tool.innerHTML = `<div class="tabs" role="group" aria-label="Check">${TOOLS.map(([k, n]) => `<button type="button" data-t="${k}" aria-pressed="${a.tab === k}">${n}</button>`).join('')}</div><div id="p9b"></div>`;
+      const box = U.$('#p9b', x.tool), d = make(v);
+      const draw = {
+        rec: () => { box.innerHTML = U.table(['Attack', 'The contractor’s report', 'Our recordings'], C.ATTACKS.map(k => [C.LABEL[k], U.pct(d.own.rec[k]), U.pct(d.here.rec[k])]).concat([['false alarms per hour', U.num(d.own.fpr * d.perHour), U.num(d.here.fpr * d.perHour)]]), { cap: 'Threshold 0.5, as the contractor advises' })+'<p class="hint">The model uses these features: '+(d.feats.map(f => `<code>${f}</code>`).join(' '))+'</p>'; },
+        shap: () => { const g = global(v), top = g[0][1]; box.innerHTML = '<p>Mean contribution of a feature to the decision (Shapley values). 40 windows with deauthentication and evil twins were taken, the ones on which the contractor demonstrated the model.</p>'+U.bars(g.slice(0, 8).map(([f, z]) => ({ n: C.FNAME[f], v: z, t: U.num(z, 3), cls: 'own' })), top); },
+        one: () => { const L = cases(v), i = L[Math.min(a.one, L.length - 1)], z = local(v, i), r = d.ours[i], mx = Math.max(...z.phi.map(q => Math.abs(q[1]))); box.innerHTML = '<div class="tabs" role="group" aria-label="Window">'+(L.map((q, k) => `<button type="button" data-c="${k}" aria-pressed="${q === i}">${C.LABEL[d.ours[q].y][0].toUpperCase() + C.LABEL[d.ours[q].y].slice(1)}, score ${U.num(d.s[q], 2)}</button>`).join(''))+'</div><p>In reality this is '+(C.LABEL[r.y])+'. The mean model score is '+(U.num(z.base, 2))+', for this window it is '+(U.num(d.s[i], 2))+'. Red bars pushed toward an alarm, blue ones led away from it.</p>'+U.bars(z.phi.slice(0, 7).map(([f, p]) => ({ n: `${C.FNAME[f]}: ${f === 'vendor' ? r[f] : U.num(r[f], f.includes('rssi') ? 1 : 0)}`, v: Math.abs(p), t: (p > 0 ? '+' : '−') + U.num(Math.abs(p), 3), cls: p > 0 ? 'foe' : 'own' })), mx); U.$$('[data-c]', box).forEach(b => b.onclick = () => { a.one = +b.dataset.c; x.save(); draw.one(); }); },
+        rel: () => { const q = a.cal ? d.rel2 : d.rel; box.innerHTML = `<p>If the model says “0.7”, there must be an attack in about 70% of such windows. Then the points lie on the line.</p><div id="p9r" class="plot"></div><p>Calibration error ECE: <b>${U.num(q.ece, 3)}</b>. Up to 0.015 it is insignificant. <button type="button" id="p9k" aria-pressed="${a.cal}">${a.cal ? 'Show without calibration' : 'Calibrate on half of our recordings'}</button></p>`; U.plot(U.$('#p9r', box), U.line({ label: 'Reliability diagram', x: [0, 1], y: [0, 1], h: 260, xl: 'what the model says', xt: [0, .25, .5, .75, 1].map(t => [t, U.num(t, 2)]), yt: [0, .5, 1].map(t => [t, U.num(t, 1)]), series: [{ cls: 'dim', dash: true, pts: [[0, 0], [1, 1]] }, { cls: 'own', pts: q.bins.filter(b => b.n).map(b => [b.conf, b.acc]) }], marks: q.bins.filter(b => b.n).map(b => ({ x: b.conf, y: b.acc, r: 3 + Math.min(6, Math.sqrt(b.n) / 5), cls: 'own', shape: 'dot', tip: `The model says ${U.num(b.conf, 2)}, in reality ${U.num(b.acc, 2)} attacks, ${b.n} windows` })) })); U.$('#p9k', box).onclick = () => { a.cal = !a.cal; x.save(); draw.rel(); }; }
+      };
+      draw[a.tab]();
+      U.$$('[data-t]', x.tool).forEach(b => b.onclick = async () => { a.tab = b.dataset.t; x.save(); if (a.tab === 'shap' || a.tab === 'one') await U.busy(box, 'Calculating the contributions of the features…', async () => { a.tab === 'shap' ? global(v) : cases(v).forEach(i => local(v, i)); }); x.redraw(); });
+    },
+    form(x) {
+      const U = UI, a = x.a;
+      x.form.innerHTML = U.list({ id: 'p9q', label: 'What did the check show?', options: CAUSE, value: a.cause, off: x.done }) + U.list({ id: 'p9w', label: 'Your decision', options: ACT, value: a.act, off: x.done });
+      U.$$('input', x.form).forEach(e => e.onchange = () => { a.cause = U.radio(x.form, 'p9q') ?? ''; a.act = U.radio(x.form, 'p9w') ?? ''; x.save(); });
+    },
+    review(x) {
+      const U = UI, d = make(x.v), text = { leak: 'The most important features include information about the recording. At the contractor’s bench the attacks ran on a schedule and from one adapter, so the model answered by the window number and the manufacturer code. Your schedule and adapter are different, and the recall fell. Calibration will not fix this: the model is looking for the wrong thing.', level: 'The model takes the mean signal level into account, because at the bench the intruder always stood in the same place. Your distances are different, and it takes some of the attacks for normal. A model without this feature, tested in another building, is needed.', calib: 'The model orders the windows correctly and notices most of the attacks. But it was trained on a set in which attacks made up half, so it overstates the probability: it says “0.6” where an attack happens in one window out of many. Calibration on your recordings corrects the numbers without changing the order of the windows.', ok: `The model relies on the features of the attack itself, and its probabilities can be trusted. ${d.here.avg < d.own.avg - .01 ? 'On your recordings the recall is lower than in the report, because this is a new place, but there is no attack the model has stopped seeing.' : 'On your recordings it works no worse than in the report.'} Refusing without a reason is a mistake too. After acceptance watch for drift, as in post 6.` }[d.kind];
+      return U.table(['Indicator', 'The contractor’s report', 'Our recordings', 'After calibration'], [['Mean recall', U.pct(d.own.avg), U.pct(d.here.avg), 'depends on the new threshold'], ['Calibration error', 'not given', U.num(d.rel.ece, 3), U.num(d.rel2.ece, 3)], ['The most important feature', 'not given', C.FNAME[global(x.v)[0][0]], 'the same']]) + `<p>${text}</p>`;
+    }
+  };
+  P.push(post);
+})();

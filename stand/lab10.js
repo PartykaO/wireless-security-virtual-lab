@@ -11,7 +11,7 @@ const RQ=[null,
  {w:2,c:6,s:'Живлення резерву',t:'Резервний канал має окреме живлення',m:'Оглянути щитову та схему живлення',x:.245,y:.83},
  {w:2,c:6,s:'Захист кадрів Wi-Fi',t:'Захист службових кадрів Wi-Fi (PMF) обов’язковий',m:'Прочитати елемент RSN у маяку точки доступу',x:.77,y:.83}];
 const FX=[null,['Опитувати датчик щосекунди й показувати вік даних',3],['Перенести антену й змінити канал радіолінії',5],['Заборонити трафік із гостьової мережі до вузла',2],['Увімкнути на сервері перевірку відкликаних посвідчень',4],['Підвести до резервного каналу окреме живлення',8],['Зробити PMF обов’язковим на точці доступу',1],['Приховати назву мережі Wi-Fi',1]];
-const low=s=>s.charAt(0).toLowerCase()+s.slice(1),NB='\u00a0';
+const low=s=>/^([A-ZА-ЯІЇЄҐ]{2}|Wi-|[A-Z]\d)/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1),NB='\u00a0';
 const tm=s=>K.pad(Math.floor(s/3600),2)+':'+K.pad(Math.floor(s/60)%60,2)+':'+K.pad(s%60,2);
 function make(v){
  const r=K.rng(v*1777+61),kind=v%4,n=2+(Math.floor(v/4)&1),pool=kind===2||kind===3?[1,2,3,4]:[1,2,3,4,6];let bad;do{bad=K.shuffle(r,pool).slice(0,kind===2?n-1:n)}while(!bad.some(q=>RQ[q].w===3));
@@ -29,6 +29,7 @@ function make(v){
 const used=(R,d)=>R.filter(r=>r.k==='q').reduce((a,r)=>a+d.c[r.q],0),has=(R,q)=>R.some(r=>r.k==='q'&&r.q===q),found=(R,d)=>[1,2,3,4,5,6].filter(q=>has(R,q)&&d.out[q]==='bad');
 const lab={n:10,make,
  cols:[[r=>r.k==='q'?'перевірка':'повторна перевірка','Запис'],[r=>r.k==='q'?r.q:'','Вимога'],[r=>r.k==='q'?RQ[r.q].t:'','Зміст вимоги'],[r=>r.e||'','Доказ'],[r=>r.c||'','Час, хв'],[r=>r.k==='re'?r.set.join(', '):'','Заходи'],[r=>r.h||'','Роботи, год'],[r=>r.k==='re'?r.cl+' з '+r.n:'','Закрито порушень']],
+ local(r,d){const E=r.k==='q'&&d.E[r.q];return E&&r.e!==E.s&&r.o===d.out[r.q]&&K.sig(r.e)===K.sig(E.s)?{...r,e:E.s}:r},
  row:(r,d)=>r.k==='q'?{t:'Вимога '+r.q+': '+low(RQ[r.q].s),d:r.e+' ('+r.c+' хв)',h:d.E[r.q].h}:{t:'Повторна перевірка, заходи '+(r.set.join(', ')||'не вибрано'),d:'закрито '+r.cl+' з '+r.n+' порушень, роботи '+r.h+' год',h:r.cl+' з '+r.n+' <em>закрито</em>'+r.h+' <em>год робіт</em>'},
  check(v,s,d=make(v)){
   const R=s.rows.filter(r=>r.k!=='q'||d.E[r.q]&&d.E[r.q].s===r.e),a=s.ans,x=k=>K.num(a[k]),n=R.filter(r=>r.k==='q').length,F=found(R,d),re=R.filter(r=>r.k==='re'),good=F.length&&re.some(r=>r.h<=d.budget&&F.every(q=>r.set.includes(q))),w3=[1,3,4].filter(q=>!has(R,q));
@@ -41,7 +42,7 @@ const lab={n:10,make,
    {id:'fix',s:'defend',k:'d',name:'Повторна перевірка: усі знайдені порушення закрито в межах бюджету',ok:good||null,note:!good&&re.length?(re[re.length-1].h>d.budget?'План дорожчий за бюджет '+d.budget+' год.':'Закрито '+re[re.length-1].cl+' з '+F.length+'. Змініть план і перевірте знову.'):null},
    {id:'none',s:'defend',k:'e',name:'Вимога, за якою бракує доказів',ok:a.none?a.none==='ask':null,say:'Без доказу не можна стверджувати ні «виконано», ні «порушено».',want:'призначити, хто, коли й який доказ подасть'},
    {id:'done',s:'defend',k:'e',name:'Коли порушення закрито',ok:a.done?a.done==='re':null,say:'Налаштування могли змінити не там або не так. Що це покаже?',want:'коли повторна перевірка дала новий доказ'}]},
- solve(v){const d=make(v),Q=[1,3,4,2,6,5],R=[],ans={guess:'none',age:String(d.age),loss:String(d.loss),none:'ask',done:'re'};let t=0;for(const q of Q)if(t+d.c[q]<=LIM){t+=d.c[q];R.push({i:R.length+1,k:'q',q,c:d.c[q],e:d.E[q].s})}for(let q=1;q<7;q++)ans['s'+q]=has(R,q)?d.out[q]:'none';const F=found(R,d);R.push({i:R.length+1,k:'re',set:F,h:F.reduce((a,q)=>a+FX[q][1],0),cl:F.length,n:F.length});ans.text='Дані на пульті мають вік '+d.age+' с, втрати в радіоканалі '+d.loss+' %. За однією з вимог доказів бракує, тому її не можна вважати виконаною.';return{rows:R,ans}},
+ solve(v){const d=make(v),Q=[1,3,4,2,6,5],R=[],ans={guess:'none',age:String(d.age),loss:String(d.loss),none:'ask',done:'re'};let t=0;for(const q of Q)if(t+d.c[q]<=LIM){t+=d.c[q];R.push({i:R.length+1,k:'q',q,c:d.c[q],o:d.out[q],e:d.E[q].s})}for(let q=1;q<7;q++)ans['s'+q]=has(R,q)?d.out[q]:'none';const F=found(R,d);R.push({i:R.length+1,k:'re',set:F,h:F.reduce((a,q)=>a+FX[q][1],0),cl:F.length,n:F.length});ans.text='Дані на пульті мають вік '+d.age+' с, втрати в радіоканалі '+d.loss+' %. За однією з вимог доказів бракує, тому її не можна вважати виконаною.';return{rows:R,ans}},
  evidence:(v,s,d)=>{const R=s.rows;return[s.ans.age&&s.ans.age+' с',s.ans.loss&&s.ans.loss+' %',has(R,3)&&(d.out[3]==='bad'?'200 OK':'Connection timed out'),has(R,4)&&d.out[4]==='ok'&&'certificate revoked',has(R,1)&&d.E[1].s,has(R,2)&&d.E[2].s,R.length&&used(R,d)+' хв']},
  know:['Висновок аудиту спирається на доказ: журнал, вимір або повторну перевірку. Слова адміністратора доказом не є.','Вимога без доказу має статус «бракує доказів». Це ні «виконано», ні «порушено».','Часу може не вистачити на всі перевірки, тому починають із вимог із найбільшою вагою.'],
  about:'Схема вузла: числа на лініях – це вимоги. Виберіть вимогу, проведіть перевірку, і термінал нижче покаже доказ. Кожна перевірка забирає час.',
@@ -88,7 +89,7 @@ const lab={n:10,make,
     {id:'tog',label:'У плані',val:()=>def()?st.plan.has(st.f)?'так':'ні':'–',on:()=>def()&&st.plan.has(st.f),off:()=>!def(),press:()=>{st.plan.has(st.f)?st.plan.delete(st.f):st.plan.add(st.f);st.re=null}},
     {id:'clr',label:'Очистити план',off:()=>!def()||!st.plan.size,press:()=>{st.plan.clear();st.re=null}}],
    record:{label:'Перевірити',small:'R',fn:()=>{const R=ctx.rows;if(def()){const F=found(R,d),set=[...st.plan].sort(),H=hrs();if(!F.length)return rig.toast('Спершу знайдіть порушення: крок «Вимір».');if(!set.length)return rig.toast('План порожній. Додайте хоча б один захід.');if(H>d.budget)return rig.toast('План дорожчий за бюджет: '+H+' з '+d.budget+' год.');st.re={set,cl:F.filter(q=>st.plan.has(q)).length,n:F.length};if(R.some(r=>r.k==='re'&&r.set.join()===set.join())){paint();return rig.toast('Цей план уже перевірено.')}return ctx.add({k:'re',set,h:H,cl:st.re.cl,n:st.re.n})}
-     const u=used(R,d);if(has(R,st.q))return rig.toast('Цю вимогу вже перевірено.');if(u+d.c[st.q]>LIM)return rig.toast('Бракує часу: потрібно '+d.c[st.q]+' хв, лишилося '+(LIM-u)+' хв.');return ctx.add({k:'q',q:st.q,c:d.c[st.q],e:d.E[st.q].s})}},
+     const u=used(R,d);if(has(R,st.q))return rig.toast('Цю вимогу вже перевірено.');if(u+d.c[st.q]>LIM)return rig.toast('Бракує часу: потрібно '+d.c[st.q]+' хв, лишилося '+(LIM-u)+' хв.');return ctx.add({k:'q',q:st.q,c:d.c[st.q],o:d.out[st.q],e:d.E[st.q].s})}},
    state:q=>{rig=q;if(q.rec)q.rec.lastChild.textContent=def()?'план повторно · R':'вимогу '+st.q+', '+d.c[st.q]+' хв · R';if(q.over)paint()}});
   rig.over.append(h('div.au',hd,mp,tx));rig.over.style.overflow='hidden';new ResizeObserver(()=>map()).observe(mp);paint();ctx.show=paint;return rig}
 };

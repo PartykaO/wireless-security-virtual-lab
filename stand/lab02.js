@@ -41,7 +41,8 @@ const mfp=p=>p==='Open'?'no':MF[p].join('/'),okp=p=>(p==='WPA3-Personal'||p==='E
 const capS=r=>r.cap==null?'поля RSN немає':'0x'+K.hex(r.cap,4);
 const lab={n:2,make,
  cols:[['b','BSSID'],['ssid','SSID'],[r=>r.akm||'немає','AKM'],[r=>capS(r),'RSN Capabilities'],['s','Рівень, дБм']],
- row:(r,d)=>({t:'Маяк '+r.b+(r.b===d.A.b?', точка A':r.b===d.B.b?', точка B':''),d:(r.akm?'AKM '+r.akm+', ':'')+capS(r),h:(r.akm?r.akm.replace(/ і /g,', ')+' <em>AKM</em>':'')+capS(r)}),
+ local(r,d){const B=d.L.find(b=>b.b===r.b);return B&&r.akm&&B.r&&r.cap===B.r.cap?{...r,akm:B.r.akm.map(k=>'00-0F-AC:'+k).join(' і ')}:r},
+ row:(r,d)=>({t:'Маяк '+r.b+(r.b===d.A.b?', точка A':r.b===d.B.b?', точка B':''),d:(r.akm?'AKM '+r.akm+', ':'')+capS(r),h:(r.akm?r.akm.replace(/ (і|and) /g,', ')+' <em>AKM</em>':'')+capS(r)}),
  check(v,s,d=make(v)){
   const a=s.ans,R=s.rows,has=B=>R.some(r=>r.b===B.b),lan=d.L.filter(b=>b.ssid===SSID),q=(id,B,n)=>({id,s:'analyse',k:'a',name:n,ok:a[id]?a[id]===(id[0]==='m'?mfp(B.p):B.p):null,say:id[0]==='m'?(B.r?'Розкладіть 0x'+K.hex(B.r.cap,4)+' на біти. Біт 7 – MFPC, біт 6 – MFPR, лік від нуля справа.':'У маяку цієї точки немає елемента RSN узагалі.'):'Звірте код AKM із переліком: 2 – PSK, 5 – 802.1X, 8 – SAE, 18 – OWE.',want:id[0]==='m'?(B.r?'MFPC / MFPR = '+mfp(B.p).replace('/',' / '):'елемента RSN немає'):NAME[B.p]});
   const pol=[d.A,d.B].filter(B=>okp(B.p)).map(B=>B.id).join('')||'0',de=[d.A,d.B].filter(B=>B.r&&MF[B.p][1]).map(B=>B.id).join('')||'0',nm={A:'лише A',B:'лише B',AB:'обидві','0':'жодна'};

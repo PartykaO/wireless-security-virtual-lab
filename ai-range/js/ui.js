@@ -6,7 +6,7 @@ const UI = (() => {
   const num = (x, d = 0) => x === null || x === undefined || Number.isNaN(x) ? 'немає' : Number(x).toFixed(d).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, (m, p, o, s) => s.slice(0, o).includes(',') ? '' : '\u202f').replace('-', '−');
   const pct = (x, d = 0) => Number.isNaN(x) || x === undefined ? 'немає' : num(100 * x, d) + '\u00a0%';
   const plural = (n, a, b, c) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; };
-  const low = s => s[0].toLowerCase() + s.slice(1), cap = s => s[0].toUpperCase() + s.slice(1);
+  const low = s => /^([A-ZА-ЯІЇЄҐ]{2}|Wi-|[A-Z]\d)/.test(s) ? s : s[0].toLowerCase() + s.slice(1), cap = s => s[0].toUpperCase() + s.slice(1);
   const read = s => { const t = String(s ?? '').trim().replace(/[\s\u202f\u00a0]/g, '').replace(',', '.').replace('−', '-').replace('%', ''); return t === '' || Number.isNaN(Number(t)) ? null : Number(t); };
 
   /* ---------- Controls ---------- */

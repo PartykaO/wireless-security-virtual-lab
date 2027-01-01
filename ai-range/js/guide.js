@@ -91,7 +91,7 @@ const GUIDE = (() => {
       ['Прочитайте розбір', 'Таблиця показує, що робив порушник і що помітила модель (1). Нижче та сама ніч очима інших моделей (2). Збережіть файл для звіту.']]
   };
   const out = {};
-  for (const [k, l] of Object.entries(G)) out[k] = l.map(([t, p], i) => { const img = `${k === 'shift' ? 'shift' : 'p' + String(k).padStart(2, '0')}-${i + 1}.webp`; return { t, p, img, h: (typeof GSIZE === 'undefined' ? {} : GSIZE)[img] ?? 700, alt: 'Знімок екрана: ' + t[0].toLowerCase() + t.slice(1) }; });
+  for (const [k, l] of Object.entries(G)) out[k] = l.map(([t, p], i) => { const img = `${k === 'shift' ? 'shift' : 'p' + String(k).padStart(2, '0')}-${i + 1}.webp`; return { t, p, img, h: (typeof GSIZE === 'undefined' ? {} : GSIZE)[img] ?? 700, alt: 'Знімок екрана: ' + (/^([A-ZА-ЯІЇЄҐ]{2}|Wi-|[A-Z]\d)/.test(t) ? t : t[0].toLowerCase() + t.slice(1)) }; });
   return out;
 })();
 if (typeof module !== 'undefined') module.exports = GUIDE;

@@ -77,7 +77,7 @@ $('#variant').onclick=()=>variantDialog();
 const th=$('#theme'),icon=()=>th.replaceChildren(K.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon'));icon();th.onclick=()=>{CAT.setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');icon()};
 
 /* ---------- перенесення роботи між комп’ютерами ---------- */
-const mine=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('tbzz.')&&k!=='tbzz.theme')o[k]=localStorage.getItem(k)}return o};
+const mine=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('tbzz.')&&k!=='tbzz.theme'&&k!=='tbzz.lang')o[k]=localStorage.getItem(k)}return o};
 const note=(t,bad)=>{const e=$('#note');e.textContent=t;e.style.color=bad?'var(--bad)':''};
 $('#save').onclick=()=>{let o;try{o=mine()}catch{return note('Браузер не дає доступу до сховища.',true)}const d=new Date(),name='TBZZ-robota'+(v?'-V'+v:'')+'-'+d.getFullYear()+K.pad(d.getMonth()+1)+K.pad(d.getDate())+'.json',a=h('a',{download:name,href:URL.createObjectURL(new Blob([JSON.stringify({type:'tbzz-work',version:1,saved:d.toISOString(),data:o},null,1)],{type:'application/json'}))});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);note('Файл '+name+' збережено.')};
 $('#open').onclick=()=>$('#file').click();

@@ -14,7 +14,7 @@ function make(v){
  const h=h1;/* незвичний відрізок не перетинає перший перехід */const a0=Math.abs(t0-h)<18||h>t0&&h<t0+L?K.int(r,h+16,h+20):t0;
  for(let t=a0;t<a0+L&&t<=T;t++){const o=R[t],w=Math.sin(t*1.7)*1.2;if(type===0)Object.assign(o,{rat:'GSM',id:fake.ci,z:fake.lac,pci:null,p:Math.round((R[a0-1].p+22+w)*2)/2,q:null,n:0,enc:'A5/0',cell:-1});else if(type===1)Object.assign(o,{id:cow.id,pci:cow.pci,z:cow.tac,p:Math.round((R[a0-1].p+6+w)*2)/2,cell:-2,n:3});else Object.assign(o,{rat:'GSM',id:gsm.ci,z:gsm.lac,pci:null,p:Math.round((-93+w)*2)/2,q:Math.round((-99+w)*2)/2,n:3,enc:'A5/3',cell:-3,lv:o.lv.map(x=>x-26)})}
  return{v,C,R,h,same,type,a0,a1:Math.min(T,a0+L-1),gsm,fake,cow,seed:v}}
-const cell=o=>o.rat==='LTE'?hx(o.id,7):hx(o.id,4),IND=[['rat','Покоління знизилося до GSM'],['reg','Стільника або зони немає в реєстрі'],['nb','Сусідніх стільників не видно'],['enc','Шифрування вимкнено'],['lvl','Рівень різко зріс, на 15 дБ або більше']];
+const cell=o=>o.rat==='LTE'?hx(o.id,7):hx(o.id,4),IND=[['rat','Покоління знизилося до GSM'],['reg','Стільника або зони немає в реєстрі'],['nb','Сусідніх стільників не видно'],['enc','Шифрування вимкнено'],['lvl','Рівень різко зріс, на 20 дБ або більше']];
 const want=d=>[['rat','reg','nb','enc','lvl'],['reg'],['rat']][d.type],CON=['sus','ask','norm'];
 const lab={n:4,make,
  cols:[['t','Час, с'],['rat','Мережа'],[r=>cell(r),'Стільник, hex'],[r=>hx(r.z,4),'Зона, hex'],['p','Рівень, дБм'],[r=>r.q??'','Найсильніший сусід, дБм'],['n','Сусідів'],['enc','Шифрування']],

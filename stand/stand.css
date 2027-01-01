@@ -241,6 +241,7 @@ dialog::backdrop{background:#0009}
 .spot{position:fixed;z-index:59;border-radius:8px;box-shadow:0 0 0 4px var(--lit),0 0 0 200vmax #000a;pointer-events:none;transition:all .25s}
 
 /* ---------- розміри ---------- */
+@media(max-width:1330px) and (min-width:1051px){.which{min-width:0}.which>button{max-width:100%}.which b{min-width:0;overflow:hidden;text-overflow:ellipsis}.phases,.side{flex:none}}
 @media(max-width:1330px){.bar{gap:8px 12px}.phases button{padding-inline:8px}.app{grid-template-columns:minmax(310px,360px) minmax(0,1fr) 236px}.task{padding-inline:20px}}
 /* відсоток і протокол лишаються на видноті, хоч би яким довгим був журнал */
 @media(min-width:1181px){.meter{position:sticky;bottom:-24px;background:var(--paper);padding-bottom:24px;margin-bottom:-24px}}

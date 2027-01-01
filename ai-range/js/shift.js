@@ -70,7 +70,7 @@ const Shift = (() => {
     $('#end', app).onclick = () => { s.log = [...s.log, s.pick]; s.pick = []; Site.save(); draw(app); scrollTo(0, 0); };
     wireCode(app); scrollTo(0, y);
   }
-  const spotOf = n => n.spot ?? (n.res ?? []).filter(z => z.x === 'find' && z.text.startsWith('Джерело')).map(z => z.text.replace(/^Джерело /, '').split('.')[0])[0];
+  const spotOf = n => n.spot ?? (n.res ?? []).filter(z => z.x === 'find' && z.text.startsWith('Джерело')).map(z => z.text.replace(/^(Джерело|Source) /, '').split('.')[0])[0];
 
   /* ---------- After the shift ---------- */
   const ASK = [{ k: 'first', t: 'З чого порушник почав?', o: Object.entries(SM.GOAL) }, { k: 'got', t: 'Скількох цілей він досяг?', o: [['0', 'жодної'], ['1', 'однієї'], ['2', 'двох'], ['3', 'усіх трьох']] }, { k: 'blind', t: 'Чого ваша модель не помітила б за жодного порога?', o: [['cut', 'підроблених кадрів деавтентифікації'], ['twin', 'двійника точки доступу'], ['clone', 'приладу з адресою насоса'], ['mimic', 'двійника, схожого на справжню точку']] }];

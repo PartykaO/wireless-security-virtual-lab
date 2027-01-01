@@ -147,7 +147,7 @@ function coach(){
 
 /* ---------- запуск ---------- */
 function start(){
- demo=!v;if(demo)v=99;d=L.make(v);const old=demo?null:CAT.read(n,v);S=old&&Array.isArray(old.rows)?{...fresh(),...old}:fresh();calc();
+ demo=!v;if(demo)v=99;d=L.make(v);const old=demo?null:CAT.read(n,v);S=old&&Array.isArray(old.rows)?CORE.loc(L,d,{...fresh(),...old}):fresh();calc();
  document.title='ЛР '+n+'. '+C.t+' · ТБЗЗ';
  el.brief=h('div.brief');el.work=h('div.work');el.task=h('section.task',{'aria-label':'Завдання'},el.brief,el.work);
  el.rows=h('div.rows');el.cnt=h('span');el.empty=h('p.empty',n===10?'Поки порожньо. Натисніть «Перевірити», і доказ з’явиться тут.':'Поки порожньо. Натисніть «Записати», і показ з’явиться тут разом із налаштуваннями приладу.');

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="uk"><head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="./stand/lang.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101e31">
 <title>Віртуальний комп’ютер · ТБЗЗ</title>
@@ -467,7 +467,7 @@ const CaseLab=(()=>{
       'profile.txt':'Навчальний профіль сигналу П-'+v+'\nШирина смуги: '+u(s.bw)+' ± 0,4 МГц\nТривалість імпульсу: '+u(s.dur)+' ± 0,3 мс\nПерестроювання: центральна частота змінюється від імпульсу до імпульсу.\nСерія: імпульси є в кожній секунді щонайменше 5 секунд поспіль.\nПрофіль умовний і не описує реальний виріб.'};
   }
   function rfSolve(f){
-    const [bw,dur]=[...f['profile.txt'].matchAll(/: ([\d,]+) ±/g)].map(m=>+m[1].replace(',','.'));
+    const [bw,dur]=[...f['profile.txt'].matchAll(/: ([\d.,]+) ±/g)].map(m=>+m[1].replace(',','.'));
     const hit=objects(f['rf_events.csv']).filter(r=>Math.abs(r.width_MHz-bw)<=.4&&Math.abs(r.duration_ms-dur)<=.3);
     const run=runs(hit.map(r=>Math.floor(r.time_s)),5)[0],inside=hit.filter(r=>r.time_s>=run.start&&r.time_s<run.start+run.duration);
     const mean=a=>a.reduce((s,r)=>s+r.rssi_dBm,0)/a.length,q=Math.floor(inside.length/4);

@@ -20,7 +20,7 @@
   v=n;code=c;key='tbzz.annotation.1.'+n+'.'+c;idx=0;samples=M.create(n);
   const blank=()=>({type:'',onset_s:null,end_s:null,confidence:0,evidence:''});
   let saved=[];if(c)try{saved=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
-  ans=samples.map((z,i)=>({...blank(),...saved?.[i],segment_id:z.id}));
+  ans=samples.map((z,i)=>{const a={...blank(),...saved?.[i],segment_id:z.id};a.type=M.native(a.type);return a});
   $('v').value=n;$('code').value=c;
   $('guide').href='./guide.html?lab=9&v='+v+'#transfer';$('report').href='./report-studio.html?lab=9&v='+v;
   $('stored').textContent='';resetComparison();show(0);

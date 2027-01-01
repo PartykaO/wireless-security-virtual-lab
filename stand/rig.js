@@ -51,7 +51,7 @@ K.Rig=class{
  txt(x){const p=this.p;return(p.fmt||(z=>K.fmt(z,p.d||0)))(x??p.get())}
  show(){if(!this.p||this.dirty)return;const s=this.txt();if(this.inp.value!==s){this.inp.value=s;if(document.activeElement===this.inp)this.inp.select()}}
  commit(){if(!this.dirty)return;this.dirty=false;const p=this.p,s=this.inp.value.trim();if(!p)return;let x=K.num(s);if(p.max<=0&&x>0)x=-x;
-  if(Number.isFinite(x)){this.put(x);if(x<p.min-p.step||x>p.max+p.step)this.toast('Можливі значення: від '+this.txt(p.min)+' до '+this.txt(p.max)+(p.unit&&!/^з /.test(p.unit)?' '+p.unit:'')+'.')}else if(s)this.toast('Тут потрібне число.');this.show()}
+  if(Number.isFinite(x)){this.put(x);if(x<p.min-p.step||x>p.max+p.step)this.toast('Можливі значення: від '+this.txt(p.min)+' до '+this.txt(p.max)+(p.unit&&!/^(з|of) /.test(p.unit)?' '+p.unit:'')+'.')}else if(s)this.toast('Тут потрібне число.');this.show()}
  step(n){this.commit();const p=this.p;if(p){this.turn+=n*9;this.put(p.get()+n*p.step)}}
  put(x){const p=this.p;x=K.clamp(Math.round((x-p.min)/p.step)*p.step+p.min,p.min,p.max);p.set(+x.toFixed(6));this.refresh();this.s&&this.s.redraw()}
  /* зробити параметр активним: з клавіші або програмно */
