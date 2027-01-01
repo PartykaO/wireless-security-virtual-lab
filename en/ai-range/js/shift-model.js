@@ -15,7 +15,7 @@ const ShiftModel = (() => {
     learn: { r: 'model', c: 2, t: 'Retrain the model on checked windows', n: 'at least one confirmed attack is needed' },
     'rf-iot': { r: 'air', c: 1, t: 'Check the radio fingerprint of the SMEREKA-IOT access point' }, 'rf-med': { r: 'air', c: 1, t: 'Check the radio fingerprints of the SMEREKA-MED access points' }, 'rf-pump': { r: 'air', c: 1, t: 'Check the radio fingerprints of the pumps' },
     find: { r: 'radio', c: 1, t: 'Take a bearing on the foreign source' }, patrol: { r: 'radio', c: 2, t: 'Send the guards to the place found' },
-    pmf: { r: 'chief', c: 1, once: 1, proof: 'cut', t: 'Make PMF mandatory in SMEREKA-IOT', n: 'two old pumps will lose their connection' }, block: { r: 'chief', c: 1, proof: 'twin', t: 'Forbid the tablets the unknown SMEREKA-MED access point' },
+    pmf: { r: 'chief', c: 1, once: 1, proof: 'cut', t: 'Make PMF mandatory in SMEREKA-IOT', n: 'two old pumps will lose their connection' }, block: { r: 'chief', c: 1, proof: 'twin', t: 'Keep the tablets off the unknown SMEREKA-MED access point' },
     pwd: { r: 'chief', c: 1, proof: 'twin', t: 'Reset the passwords entered in the last hour' }, swap: { r: 'chief', c: 1, proof: 'clone', t: 'Disconnect the suspicious pump from the network' }, notify: { r: 'chief', c: 1, once: 1, t: 'Report the incident according to the procedure' }
   };
   const SPOT = ['in the parking lot', 'at the entrance to Admissions', 'in the garden behind the laboratory', 'in the first-floor corridor of Surgery'];
@@ -86,7 +86,7 @@ const ShiftModel = (() => {
       }
       if (act?.tech === 'cut') st.service -= { loud: 4, quiet: 3, mimic: 2 }[act.mode];
       if (st.pmf) st.service -= 1;
-      hist.push({ t, act, note: note || (st.dev <= 0 ? 'the intruder is detained' : st.left ? 'left' : 'looking around') });
+      hist.push({ t, act, note: note || (st.dev <= 0 ? 'the intruder is detained' : st.left ? 'left' : 'watching') });
       /* the detector looks at the same five minutes */
       const q = C.rng(v, 1103, t), D = st.det ?? (st.det = { d: brought(v, cfg), id: 'a' }), rows = air(v, t, act && act.tech !== 'login' && act.tech !== 'clone' ? act : null), sc = K.mem(v, 'ssc' + [t, act?.tech, act?.mode, act?.no, D.id, JSON.stringify(cfg)].join(), () => D.d.rows(rows)), base = sc.filter((_, i) => rows[i].y === 'normal'), thr = st.factor === 1 && !D.cut ? D.d.t : D.cut ?? D.d.t, T = st.factor === 1 ? thr : K.mem(v, 'sth' + [D.id, st.factor, JSON.stringify(cfg)].join(), () => { const z = K.mem(v, 'scal' + D.id + JSON.stringify(cfg), () => D.d.rows(air(v, 0, null))); return M.threshold(z, Math.min(.05, cfg.alpha * st.factor)); });
       const by = new Map(); rows.forEach((r, i) => { if (sc[i] >= T) { if (!by.has(r.ta)) by.set(r.ta, []); by.get(r.ta).push({ r, s: sc[i] }); } });

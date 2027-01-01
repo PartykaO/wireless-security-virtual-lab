@@ -384,7 +384,7 @@ $('Limits').innerHTML=limits.map(t=>'<article><b>Поріг '+t+' м</b><label>�
 $('Result').onsubmit=e=>{e.preventDefault();if(!$('End').hidden)return;
 let out=[];
 for(let [i,t] of limits.entries()){let first=series.map(a=>a.findIndex((v,j)=>v!==null&&Math.abs(v-j)>t)),ids=first.map((n,k)=>n<0?'':names[k]).join(''),when=first[drift]<0?'-':String(first[drift]);
-if(+list('Result','input')[2*i].value!==ids.length||list('Result','input')[2*i+1].value.trim()!==when){$('Msg').textContent='Перевірте поріг '+t+' м. Рівність не є перевищенням. Кожен сеанс рахуйте один раз.';return}
+if(+list('Result','input')[2*i].value!==ids.length||list('Result','input')[2*i+1].value.trim().replace(/^[–—−]$/,'-')!==when){$('Msg').textContent='Перевірте поріг '+t+' м. Рівність не є перевищенням. Кожен сеанс рахуйте один раз.';return}
 out.push('Поріг '+t+' м: '+ids.length+' ('+[...ids].join(', ')+'); перше перевищення в '+names[drift]+': '+when+' с.')}
 lines.push(...out);$('Msg').textContent=out.join(' ');list('Result','input,button').forEach(n=>n.disabled=true);$('End').hidden=false;list('End','textarea')[0].focus()};
 $('End').onsubmit=e=>{e.preventDefault();if(!valid('End'))return;
@@ -474,7 +474,7 @@ inputs.forEach((el,k)=>el.value=answers[k]||'');
 node.querySelector('select').onchange=e=>{v=+e.target.value;render()};
 form.oninput=()=>{state[v]=inputs.map(el=>el.value);msg.textContent='';form.querySelectorAll('small').forEach(el=>el.textContent='')};
 function check(){
-let ok=fields.map(([s,n],k)=>{let el=inputs[k],u=el.value.trim().replace(',','.'),good=/^[+-]?\d+(\.\d+)?$/.test(u)&&Math.abs(Number(u)-n)<=0.00500001;el.nextElementSibling.textContent=good?'✓ Правильно':'Перевірте розрахунок';return good}).every(Boolean);
+let ok=fields.map(([s,n],k)=>{let el=inputs[k],u=el.value.trim().replace(',','.').replace('−','-'),good=/^[+-]?\d+(\.\d+)?$/.test(u)&&Math.abs(Number(u)-n)<=0.00500001;el.nextElementSibling.textContent=good?'✓ Правильно':'Перевірте розрахунок';return good}).every(Boolean);
 msg.textContent=ok?'Числа правильні. Обґрунтування оцінює викладач.':hint;return ok}
 form.onsubmit=e=>{e.preventDefault();check()};
 form.querySelector('button[type=button]').onclick=()=>{if(!check())return;let summary=inputs.at(-1).value.trim();if(!summary){msg.textContent='Додайте обґрунтування.';inputs.at(-1).focus();return}

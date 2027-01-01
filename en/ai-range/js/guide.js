@@ -86,7 +86,7 @@ const GUIDE = (() => {
     shift: [
       ['Start the shift', 'Check which detector goes with you (1) and press the button (2). A team plays on one variant.'],
       ['Check the alarms and complaints', 'A yellow circle means that the event has not been checked yet. Open the frames (1) or check the complaint (2). There are four points per turn (3).'],
-      ['Act when there is evidence', 'Under each measure it says whether there are grounds for it (1). The result appears at once. When you have finished, press “Complete the turn” at the top.'],
+      ['Act when there is evidence', 'Under each measure it says whether there are grounds for it (1). The result appears at once. When you have finished, press “End the turn” at the top.'],
       ['Reconstruct the events', 'After the twelfth turn answer three questions from the log (1) and open the review (2).'],
       ['Read the review', 'The table shows what the intruder did and what the model noticed (1). Below is the same night through the eyes of other models (2). Save the file for the report.']]
   };

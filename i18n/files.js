@@ -24,6 +24,9 @@ const FIX={
  'ai-range/js/posts/p10.js':[["'0,91'","'0.91'"]],
  'ai-range/js/posts/p14.js':[["['0–0,2', '0,2–0,4', '0,4–0,6', '0,6–0,8', '0,8–1']","['0–0.2', '0.2–0.4', '0.4–0.6', '0.6–0.8', '0.8–1']"]],
  'stand/lab03.js':[["['868,1','868,3','868,5']","['868.1','868.3','868.5']"]],
+ 'ai-range/js/ui.js':[["const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c;","return Math.abs(n) === 1 ? a : c;"],["num(100 * x, d) + '\\u00a0%'","num(100 * x, d) + '%'"],["s.slice(0, o).includes(',')","s.slice(0, o).includes('.')"]],
+ 'ai-range/js/posts/p01.js':[["3) + '\\u00a0%'","3) + '%'",2]],
+ 'ai-range/js/posts/p13.js':[["+ '\\u00a0%'","+ '%'",2]],
  'sw.js':[["'tbzz-13'","'tbzz-en-13'"],["x.startsWith('tbzz-')&&!x.startsWith('tbzz-en-')","x.startsWith('tbzz-en-')"]]
 };
 /* десяткова крапка замість коми, англійські дати й числа */
