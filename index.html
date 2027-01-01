@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script src="./shared/lang.js?v=2"></script>
 <title>Полігони з бездротової безпеки · Львівська політехніка</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Три навчальні курси в браузері: лабораторні ТБЗЗ, кіберполігон «Смерека» й вправа «Польовий шпиталь». Реєстрація не потрібна.">
+<meta name="description" content="Десять лабораторних і три кіберполігони в браузері: Wi-Fi, IoT, БпЛА, ГНСС, штучний інтелект. Реєстрація не потрібна.">
 <meta name="author" content="Olha Partyka">
 <link rel="canonical" href="https://partykao.github.io/cyber-range/">
 <link rel="alternate" hreflang="uk" href="https://partykao.github.io/cyber-range/">
@@ -13,53 +13,88 @@
 <meta property="og:locale" content="uk_UA">
 <meta property="og:url" content="https://partykao.github.io/cyber-range/">
 <meta property="og:title" content="Полігони з бездротової безпеки · Львівська політехніка">
-<meta property="og:description" content="Три навчальні курси в браузері: лабораторні ТБЗЗ, кіберполігон «Смерека» й вправа «Польовий шпиталь». Реєстрація не потрібна.">
+<meta property="og:description" content="Десять лабораторних і три кіберполігони в браузері: Wi-Fi, IoT, БпЛА, ГНСС, штучний інтелект. Реєстрація не потрібна.">
 <meta property="og:image" content="https://partykao.github.io/cyber-range/share.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
-<link rel="icon" type="image/svg+xml" href="./smereka/smereka.svg">
+<meta property="og:image:alt" content="Емблеми трьох кіберполігонів і сигнали Wi-Fi та LoRa, накреслені на спектрі радіоприймача">
+<meta name="theme-color" content="#0a1238">
+<link rel="icon" type="image/svg+xml" href="./shared/signal.svg">
 <style>
 @font-face{font-family:"Golos";src:url(./shared/fonts/golos-text-cyrillic-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0400-052F,U+2116}
 @font-face{font-family:"Golos";src:url(./shared/fonts/golos-text-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-024F,U+2000-2115,U+2117-2BFF}
-@font-face{font-family:"Sofia";src:url(./shared/fonts/sofia-sans-xc-uk.woff2) format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0400-052F}
-@font-face{font-family:"Sofia";src:url(./shared/fonts/sofia-sans-xc-latin.woff2) format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0000-024F,U+2000-2BFF}
+@font-face{font-family:"Unbounded";src:url(./shared/fonts/unbounded-uk.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:"Unbounded";src:url(./shared/fonts/unbounded-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-024F,U+2000-2115}
+:root{--deep:#0a1238;--ink:#f2f5ff;--dim:#bcc8ee;--rule:#2b3a86;--side:max(clamp(18px,4vw,60px),env(safe-area-inset-left))}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#fff;color:#10141f;font:400 17px/1.5 Golos,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-header.top{padding:clamp(18px,3vw,30px) 0}
-header.top>.wrap{width:min(1320px,92%);margin:auto;display:flex;align-items:flex-start;gap:18px}
-header .tlang{margin-left:auto}
-h1,h2{font-family:Sofia,"Arial Narrow",sans-serif;margin:0;text-wrap:balance}
-h1{font-size:clamp(34px,4.4vw,56px);line-height:1.02;font-weight:800}
-header p{margin:8px 0 0;max-width:60ch}
-main{flex:1;display:grid;grid-template-columns:repeat(3,1fr)}
-.course{position:relative;display:flex;flex-direction:column;min-height:min(600px,calc(100vh - 210px));overflow:hidden;isolation:isolate}
-.art{height:clamp(150px,25vh,230px)}.art svg{display:block;width:100%;height:100%}
-.txt{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(20px,2.4vw,36px);padding-left:max(clamp(20px,2.4vw,36px),env(safe-area-inset-left))}
-h2{font-size:clamp(44px,5vw,72px);line-height:.95;font-weight:800}
-.txt p{margin:14px 0 24px;max-width:40ch}
-.go{display:inline-flex;align-items:center;min-height:48px;margin-top:auto;padding:10px 20px;border-radius:5px;font-weight:700;text-decoration:none}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:400 17px/1.5 Golos,system-ui,sans-serif}
+h1,h2{margin:0;font-family:Unbounded,Golos,sans-serif;text-wrap:balance;overflow-wrap:break-word}
+p{margin:0}a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid #ffd60a;outline-offset:3px}
+.top .wrap{display:flex;align-items:center;gap:6px 22px;padding:12px var(--side);font-size:15px}
+.top .wrap>a{margin-left:auto;padding:10px 0}.top i{font-style:normal}.top .tlang{font:600 15px/1 Golos,sans-serif}.txt span{white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:18px 5%;align-items:end;padding:clamp(8px,2.6vh,44px) var(--side) clamp(18px,3.4vh,44px)}
+h1{font-size:clamp(29px,3.55vw,66px);line-height:1.12;font-weight:600;letter-spacing:-.01em}
+.hero p{color:var(--dim);font-size:18px;max-width:38ch}
+.try{display:inline-flex;align-items:center;min-height:48px;margin-top:14px;padding:10px 22px;border:2px solid currentColor;border-radius:99px;font-weight:600;text-decoration:none}
+.try:hover{background:var(--ink);color:var(--deep)}
+.courses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.course{position:relative;display:flex;flex-direction:column}
+.course+.course{border-left:1px solid var(--rule)}
+.sky{position:relative;height:clamp(200px,30vh,360px);overflow:hidden}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%}
+.sky img{position:absolute;inset:42px 0 0;width:100%;height:calc(100% - 58px);object-fit:contain}
+.live .sky img{visibility:hidden}
+.course::after{content:"";order:1;height:5px;background:var(--c)}
+.txt{order:2;flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:22px clamp(16px,1.9vw,30px) 30px}
+.course:first-child .txt{padding-left:var(--side)}
+h2{font-size:clamp(23px,2.15vw,34px);line-height:1.15;font-weight:600}
+.level{margin-top:8px;color:var(--c);font-weight:600;font-size:15px}
+.txt p:not(.level){margin:10px 0 22px;color:var(--dim);font-size:16px;max-width:42ch}
+.go{display:inline-flex;align-items:center;min-height:48px;margin-top:auto;padding:10px 20px;border-radius:99px;background:var(--c);color:#0a1238;font-weight:700;text-decoration:none}
 .go::after{content:"";position:absolute;inset:0}
-.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.also{position:relative;z-index:1;margin-top:12px;padding:8px 0;color:inherit;text-underline-offset:4px}
-.tbzz{background:#10161b;color:#eef2f5}.tbzz .go{background:#ffd60a;color:#10161b}
-.smereka{background:#2340c8;color:#fff}.smereka .go{background:#fff;color:#1b2f9c}
-.tactical{color:#f6f2de;background:repeating-linear-gradient(90deg,#b2c4920d 0 1px,transparent 1px 44px),repeating-linear-gradient(#b2c4920d 0 1px,transparent 1px 44px),#202c24}.tactical .go{background:#f4d596;color:#18241c}
-.tactical .art{padding-top:24px}.tactical img{display:block;width:100%;height:100%;object-fit:contain}
-.tbzz .go,.tactical .go{margin-bottom:53.5px}
-.course:hover .go{text-decoration:underline;text-underline-offset:4px}
-.more{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;padding:16px 20px 0}.more a{color:#1b2f9c;font-weight:600;padding:10px 0;text-underline-offset:4px}
-.tft{margin-top:0!important;border-top:0!important;opacity:1!important;color:#4b5563}
-@media(max-width:860px){main{grid-template-columns:1fr}.course{min-height:0}.art{height:clamp(132px,35vw,300px)}.tactical .art{height:132px}.txt{padding:18px 20px 26px}.txt p{margin:10px 0 18px}.go{margin-top:0}.tbzz .go,.tactical .go{margin-bottom:0}.tactical .art{padding:22px 20px 0}.tactical img{object-position:left}}
+.course:hover .go{background:#fff}.course:hover canvas{filter:brightness(1.2)}
+.tbzz{--c:#ffd60a}.yavir{--c:#ff9d2e}.tactical{--c:#c9dc8f}.smereka{--c:#4fe0c0}
+.ai{background:#eef2ff;color:#141c46;padding:clamp(44px,7vw,92px) var(--side)}
+.ai>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:26px 7%}
+.ai h2{font-size:clamp(25px,2.7vw,40px);line-height:1.18}
+.ai .by{margin-top:16px;color:#434d7c;max-width:36ch}
+.ai a{color:#1c36b4;font-weight:600}
+dl{margin:0}dl>div{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:4px 22px;padding:15px 0;border-top:1px solid #bcc7ee}
+.print{min-height:44px;margin-top:20px;padding:8px 18px;border:2px solid #1c36b4;border-radius:99px;background:none;color:#1c36b4;font:600 15px/1.3 Golos,sans-serif;cursor:pointer}.print:hover{background:#1c36b4;color:#fff}
+dt{font-weight:700}dd{margin:0;max-width:62ch}
+.tft{margin:0!important;border:0!important;opacity:1!important;background:#eef2ff;color:#434d7c}
+@media(max-width:1080px){h1{font-size:clamp(38px,5.6vw,54px)}.ai>div{grid-template-columns:1fr}.ai .by{max-width:62ch}.courses{grid-template-columns:1fr 1fr}.course:nth-child(3){border-left:0}.course:nth-child(3) .txt{padding-left:var(--side)}.sky{height:230px}.hero{grid-template-columns:1fr;align-items:start}}
+@media(max-width:640px){h1{font-size:clamp(25px,8.2vw,44px)}.top i{display:none}.top .wrap{gap:6px 14px}.hero{padding-top:20px}.hero p{font-size:17px}.courses{grid-template-columns:1fr}.course+.course{border-left:0}.course .txt,.course:first-child .txt{padding:18px var(--side) 34px}.txt p:not(.level){margin-bottom:18px}h2{font-size:27px}.sky{height:186px}dl>div{grid-template-columns:1fr}}
+@page{size:A4;margin:20mm}
+@media print{.top,.hero,.courses,.print,.tft-r{display:none!important}body,.ai,.tft{background:#fff;color:#000;padding:0;font-size:11pt}.ai>div{display:block}.ai h2{font-size:20pt}.ai .by{color:#000;max-width:none}.ai dl{margin-top:14pt}.ai dd{max-width:none}.ai a{color:#000}.ai .by::after{content:" partykao.github.io/cyber-range"}.tft{margin-top:16pt!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><div><h1>Полігони з бездротової безпеки</h1><p>Три навчальні курси в браузері. Реєстрація не потрібна, усі вправи на синтетичних даних.</p></div></div></header>
+<header class="top"><div class="wrap"><span>Львівська політехніка<i>, кафедра захисту інформації</i></span><a href="#ai">Декларація<i> про ШІ</i></a></div></header>
 <main>
-<section class="course tbzz"><div class="art"><svg viewBox="0 0 600 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="none" stroke="#3a444d" stroke-width="2" stroke-dasharray="3 5"><path d="M3 194C20 192 21 22 30 22S40 192 57 194"/><path d="M63 194C80 192 81 22 90 22S100 192 117 194"/><path d="M123 194C140 192 141 22 150 22S160 192 177 194"/><path d="M183 194C200 192 201 22 210 22S220 192 237 194"/><path d="M243 194C260 192 261 22 270 22S280 192 297 194"/><path d="M303 194C320 192 321 22 330 22S340 192 357 194"/><path d="M363 194C380 192 381 22 390 22S400 192 417 194"/><path d="M423 194C440 192 441 22 450 22S460 192 477 194"/><path d="M483 194C500 192 501 22 510 22S520 192 537 194"/><path d="M543 194C560 192 561 22 570 22S580 192 597 194"/></g><path d="M0 198H600" stroke="#59646e" stroke-width="2"/><polyline points="0,193.8 3,193.4 6,193.1 9,192.0 12,191.0 15,185.5 18,178.0 21,158.3 24,133.4 27,113.7 30,104.4 33,115.6 36,135.0 39,159.1 42,176.2 45,186.7 48,193.5 51,194.6 54,194.9 57,192.8 60,193.3 63,195.4 66,193.0 69,194.4 72,189.8 75,183.5 78,166.3 81,133.4 84,97.2 87,62.9 90,46.4 93,60.6 96,96.9 99,133.0 102,164.5 105,181.5 108,191.2 111,191.6 114,193.3 117,192.6 120,192.9 123,194.9 126,194.6 129,194.9 132,193.6 135,190.2 138,181.2 141,166.2 144,150.4 147,132.1 150,126.8 153,133.4 156,147.5 159,166.6 162,181.1 165,188.7 168,191.7 171,195.3 174,192.5 177,195.9 180,193.4 183,193.0 186,195.7 189,192.3 192,191.3 195,183.9 198,171.1 201,145.9 204,113.2 207,81.9 210,72.9 213,82.6 216,110.6 219,142.8 222,170.0 225,184.6 228,190.8 231,192.4 234,195.4 237,193.3 240,193.2 243,192.9 246,195.6 249,191.5 252,191.2 255,181.5 258,161.1 261,127.0 264,86.4 267,46.6 270,32.6 273,48.7 276,86.5 279,129.6 282,163.0 285,182.1 288,189.1 291,191.3 294,195.2 297,195.8 300,192.5 303,194.1 306,194.4 309,194.4 312,191.2 315,185.0 318,174.4 321,154.3 324,129.6 327,103.6 330,97.3 333,105.0 336,126.9 339,155.4 342,173.4 345,184.5 348,191.1 351,192.5 354,195.5 357,194.4 360,195.5 363,193.0 366,194.7 369,193.4 372,188.7 375,181.8 378,165.0 381,139.0 384,103.0 387,70.4 390,58.3 393,71.9 396,103.3 399,140.1 402,167.1 405,181.3 408,188.9 411,192.8 414,194.0 417,194.8 420,195.7 423,195.0 426,193.1 429,192.4 432,192.6 435,186.8 438,177.4 441,161.7 444,141.2 447,122.6 450,116.5 453,122.8 456,142.5 459,162.4 462,177.4 465,187.1 468,192.8 471,192.1 474,193.6 477,193.9 480,196.0 483,194.0 486,194.9 489,192.5 492,190.2 495,180.5 498,162.7 501,130.8 504,92.1 507,55.3 510,40.4 513,54.6 516,92.1 519,130.7 522,161.9 525,180.9 528,188.4 531,191.5 534,193.9 537,194.1 540,195.4 543,193.0 546,192.5 549,193.5 552,190.7 555,184.8 558,172.1 561,152.4 564,122.5 567,98.6 570,88.3 573,99.1 576,123.1 579,150.3 582,172.4 585,184.8 588,193.0 591,194.6 594,194.3 597,193.7 600,195.2" fill="none" stroke="#ffd60a" stroke-width="4" stroke-linejoin="round"/></svg></div><div class="txt"><h2>ТБЗЗ</h2><p>Технології бездротового зв’язку та їх захист. Десять лабораторних по 30 хвилин: Wi-Fi, IoT, стільникові мережі, SDR, БпЛА й ГНСС.</p><a class="go" href="./tbzz/labs.html">Відкрити лабораторні</a></div></section>
-<section class="course smereka"><div class="art"><svg viewBox="0 0 600 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M300-10V220M300 150H620" stroke="#3f5fe6" stroke-width="18" fill="none"/><g fill="none" stroke="#93a6f5" stroke-opacity=".55" stroke-width="1.6"><ellipse cx="150" cy="70" rx="42" ry="34"/><ellipse cx="150" cy="70" rx="75" ry="60"/><ellipse cx="150" cy="70" rx="108" ry="86"/><ellipse cx="150" cy="70" rx="140" ry="112"/><ellipse cx="150" cy="70" rx="172" ry="138"/><ellipse cx="452" cy="120" rx="42" ry="34"/><ellipse cx="452" cy="120" rx="75" ry="60"/><ellipse cx="452" cy="120" rx="108" ry="86"/><ellipse cx="452" cy="120" rx="140" ry="112"/><ellipse cx="452" cy="120" rx="172" ry="138"/><ellipse cx="452" cy="120" rx="205" ry="164"/></g><path fill="#1a2f96" d="M104 50h118v58h-118z"/><path fill="#fff" d="M96 42h118v58h-118z"/><path fill="#1a2f96" d="M406 94h112v66h-112z"/><path fill="#fff" d="M398 86h112v66h-112z"/><path fill="#1a2f96" d="M368 34h70v34h-70z"/><path fill="#fff" d="M360 26h70v34h-70z"/><path fill="#ffd02e" stroke="#10141f" stroke-width="3" d="M410 98h30v30h-30z"/><path fill="#2340c8" d="M108 54h26v26h-26zM470 108h26v26h-26z"/><path fill="#ff4d4f" stroke="#fff" stroke-width="4" d="M196 150l20 20-20 20-20-20z"/></svg></div><div class="txt"><h2>Смерека</h2><p>Штучний інтелект у безпеці бездротових мереж. 17 модулів і командна нічна зміна у вигаданій лікарні.</p><a class="go" href="./smereka/">Відкрити полігон</a><a class="also" href="./smereka/#demo">Спробувати демо за хвилину</a></div></section>
-<section class="course tactical"><div class="art"><img src="./tactical/badge.png" alt="" width="560" height="560"></div><div class="txt"><h2>Tactical</h2><p>Польовий шпиталь. Сім рішень чергового зв’язківця, з поясненням після кожного.</p><a class="go" href="./tactical/">Почати зміну</a></div></section>
+<section class="hero"><h1>Полігони з бездротової безпеки</h1><div><p>Десять лабораторних і три кіберполігони в браузері. Реєстрація не потрібна, усі дані синтетичні.</p><a class="try" href="./smereka/#demo">Спробувати демо на хвилину</a></div></section>
+<section class="courses" aria-label="Курси й вправи">
+<article class="course tbzz" data-sign="signals"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="txt"><h2>ТБЗЗ</h2><p class="level">Курс, десять робіт по 30 хвилин</p><p>Технології бездротового зв’язку та їх захист: <span>Wi-Fi</span>, IoT, стільникові мережі, SDR, БпЛА й ГНСС.</p><a class="go" href="./tbzz/labs.html">Відкрити лабораторні</a></div></article>
+<article class="course yavir" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./tbzz/yavir.svg" alt=""><canvas></canvas></div><div class="txt"><h2>Явір</h2><p class="level">Початковий рівень, 12 ходів</p><p>Чергова зміна на вузлі зв’язку. Перевіряйте події й вирішуйте, коли втрутитися. Самостійно або вчотирьох.</p><a class="go" href="./tbzz/range.html">Відкрити «Явір»</a></div></article>
+<article class="course tactical" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./tactical/badge.png" alt="" data-cut="90"><canvas></canvas></div><div class="txt"><h2>Tactical</h2><p class="level">Середній рівень, сім рішень</p><p>Зв’язок у польовому шпиталі: завади, сенсори, супутникові координати. Пояснення після кожної відповіді.</p><a class="go" href="./tactical/">Відкрити Tactical</a></div></article>
+<article class="course smereka" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./smereka/smereka.svg" alt=""><canvas></canvas></div><div class="txt"><h2>Смерека</h2><p class="level">Поглиблений рівень, 17 модулів</p><p>Штучний інтелект у безпеці <span>Wi-Fi</span>: навчіть детектор атак і проведіть нічну зміну у вигаданій лікарні.</p><a class="go" href="./smereka/">Відкрити «Смереку»</a></div></article>
+</section>
+<section class="ai" id="ai"><div>
+<div><h2>Декларація про використання ШІ</h2><p class="by">Стосується всіх курсів на цьому сайті. Складено за п. 3.8 <a href="https://lpnu.ua/polozhennia-pro-vykorystannia-shtuchnoho-intelektu">Положення Львівської політехніки</a> (наказ № 493-1-10 від 03.07.2026). Оновлено 1 січня 2027 року.</p><button type="button" class="print" onclick="print()">Надрукувати</button></div>
+<dl>
+<div><dt>Мета</dt><dd>Підготовка навчальних вправ: код, переклад англійською, графіка.</dd></div>
+<div><dt>Claude, Anthropic</dt><dd>Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.</dd></div>
+<div><dt>ChatGPT, OpenAI</dt><dd>Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.</dd></div>
+<div><dt>Codex, OpenAI</dt><dd>Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.</dd></div>
+<div><dt>Запити</dt><dd>Ольга Партика задавала навчальну мету, умови вправ і вимоги до інтерфейсу. Грудень 2026 – січень 2027 року.</dd></div>
+<div><dt>Доопрацювання</dt><dd>Правки за зауваженнями авторки, автоматичні тести, перевірка обома мовами. Зміни видно в <a href="https://github.com/PartykaO/cyber-range/commits/main">історії проєкту</a>.</dd></div>
+<div><dt>Відповідальність</dt><dd>За зміст відповідає Ольга Партика. Оцінку ставить викладач, а не програма.</dd></div>
+</dl>
+</div></section>
 </main>
-<nav class="more" aria-label="Про полігони"><a href="./ranges/">Кіберполігони за рівнем підготовки</a><a href="./ranges/#ai">Декларація про використання ШІ</a></nav>
+<script src="./shared/waterfall.js?v=1"></script>
 </body>
 </html>

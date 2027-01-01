@@ -1,10 +1,10 @@
 /* Лабораторія працює й без інтернету. Спершу мережа, тож оновлення видно одразу;
    якщо мережі немає або вона мовчить 6 секунд, відкривається остання збережена копія. */
-const NAME='ranges-1',CORE=['index.html','shared/lang.js',...['labs.html','stand.html','guide.html','teacher.html','tasks.html','lab-guides.js','tasks/tasks.css','tasks/urh.webp'].map(x=>'tbzz/'+x),
+const NAME='ranges-1',CORE=['index.html','shared/lang.js','shared/waterfall.js','tbzz/yavir.svg','tactical/badge.png','smereka/smereka.svg',...['labs.html','stand.html','guide.html','teacher.html','tasks.html','lab-guides.js','tasks/tasks.css','tasks/urh.webp'].map(x=>'tbzz/'+x),
  ...['data','live','app','sets'].map(x=>'tbzz/tasks/'+x+'.js'),
  ...['catalog','kit','core','rig','shell','home','guide','guide-data','how-data','teacher','judge-json',...Array.from({length:10},(_,i)=>'lab'+String(i+1).padStart(2,'0'))].map(x=>'tbzz/stand/'+x+'.js'),
  ...['stand','home','guide','teacher','skin'].map(x=>'tbzz/stand/'+x+'.css'),
- ...['golos-text-cyrillic-wght-normal','golos-text-latin-wght-normal','sofia-sans-xc-uk','sofia-sans-xc-latin','jetbrains-mono-cyrillic-400-normal','jetbrains-mono-latin-400-normal'].map(x=>'shared/fonts/'+x+'.woff2')].map(x=>'./'+x);
+ ...['golos-text-cyrillic-wght-normal','golos-text-latin-wght-normal','sofia-sans-xc-uk','sofia-sans-xc-latin','jetbrains-mono-cyrillic-400-normal','jetbrains-mono-latin-400-normal','unbounded-uk','unbounded-latin'].map(x=>'shared/fonts/'+x+'.woff2')].map(x=>'./'+x);
 const NOEN='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TBZZ</title><body style="font:18px/1.55 system-ui,sans-serif;max-width:34rem;margin:15vh auto;padding:0 24px"><p>The English version is not stored on this device yet. Open it once while online.</p><p>Англійську версію ще не збережено на цьому пристрої. Відкрийте її один раз з інтернетом.</p><p><a href="'+new URL('./tbzz/labs.html',self.location)+'" onclick="try{localStorage.setItem(&quot;tbzz.lang&quot;,&quot;uk&quot;)}catch(e){}">До лабораторних робіт українською</a></p>';
 self.addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ranges-')&&!x.startsWith('ranges-en-')&&x!==NAME).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

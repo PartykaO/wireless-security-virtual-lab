@@ -73,4 +73,5 @@ html body.ws-legacy .ws-draft-status{background:#fff!important;color:#495560!imp
 html body #pair23 button{flex-direction:column;gap:2px}
 html body.ws-legacy .lab-help{background:#10161b!important}
 }
-@media screen and (max-width:865px){html body .ws-top .ws-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding-inline:8px}html body .ws-top .ws-links a{padding:8px 10px 7px;font-size:15px}html body .ws-top-inner{display:block;padding-top:9px;padding-bottom:0}}
+@media screen and (max-width:865px){html body .ws-top .ws-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding-inline:8px}html body .ws-top .ws-links a{padding:8px 10px 7px;font-size:15px}html body .ws-top-inner{display:block;position:relative;padding-top:9px;padding-bottom:0}html body .ws-top-inner>.tlang{position:absolute;top:3px;right:8px}}
+@media screen and (max-width:350px){html body .ws-brand span{font-size:20px}}

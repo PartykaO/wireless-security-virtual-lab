@@ -1,25 +1,29 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0a1238">
 <title>Сторінки немає · Page not found</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%2310161b%27/%3E%3Cpath d=%27M8 45h9l4-7 4 7h5l6-30 7 30h4l3-9 4 9h2%27 fill=%27none%27 stroke=%27%23ffd60a%27 stroke-width=%275%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="/cyber-range/shared/signal.svg">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#dde2e6;color:#10161b;font:18px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:34rem;padding:32px 24px}h1{margin:0 0 12px;font-size:2rem;line-height:1.2}p{margin:0 0 24px}
-a{display:inline-block;margin:0 12px 12px 0;padding:12px 20px;border-radius:4px;background:#10161b;color:#fff;font-weight:600;text-decoration:none}a+a{background:none;color:inherit;box-shadow:inset 0 0 0 2px}
-html:not([data-l]) section+section{margin-top:36px;padding-top:30px;border-top:1px solid #8a97a1}html[data-l=uk] [lang=en],html[data-l=en] [lang=uk]{display:none}
-a:focus-visible{outline:3px solid #1d5fd1;outline-offset:3px}
-@media(prefers-color-scheme:dark){body{background:#10161b;color:#eef2f5}a{background:#ffd60a;color:#10161b}}
+@font-face{font-family:Golos;src:url(/cyber-range/shared/fonts/golos-text-cyrillic-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Golos;src:url(/cyber-range/shared/fonts/golos-text-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-024F,U+2000-2115,U+2117-2BFF}
+@font-face{font-family:Unbounded;src:url(/cyber-range/shared/fonts/unbounded-uk.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:Unbounded;src:url(/cyber-range/shared/fonts/unbounded-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-024F,U+2000-2115}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#0a1238;color:#f2f5ff;font:18px/1.55 Golos,system-ui,sans-serif}
+main{flex:1;display:grid;align-content:center;gap:40px;max-width:44rem;margin:auto;padding:32px 24px}h1{margin:0 0 14px;font:600 clamp(25px,5vw,40px)/1.18 Unbounded,Golos,sans-serif}p{margin:0 0 24px;color:#bcc8ee;max-width:34rem}
+a{display:inline-block;margin:0 12px 12px 0;padding:10px 22px;border:2px solid #ffd60a;border-radius:99px;background:#ffd60a;color:#0a1238;font-weight:700;text-decoration:none}a+a{background:none;color:#fff;border-color:currentColor}
+html[data-l=uk] [lang=en],html[data-l=en] [lang=uk]{display:none}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+footer{padding:16px 24px;font-size:13px;color:#bcc8ee;text-align:center}
 </style>
 <script>/* мову беремо з адреси або з вибору на сайті; без сценарію видно обидві */(function(){var l=/\/en\//.test(location.pathname)?"en":null;try{l=l||localStorage.getItem("tbzz.lang")}catch(e){}l=l==="en"?"en":"uk";var d=document.documentElement;d.lang=l;d.dataset.l=l})()</script></head><body><main>
 <section lang="uk"><h1>Такої сторінки немає</h1>
 <p>Можливо, в адресі помилка або сторінку перенесли. Ваші роботи збережено в браузері, вони нікуди не зникли.</p>
-<a href="/cyber-range/tbzz/labs.html">До лабораторних робіт</a><a href="/cyber-range/smereka/">Полігон «Смерека»</a></section>
+<a href="/cyber-range/">Усі курси</a><a href="/cyber-range/tbzz/labs.html">Лабораторні роботи</a></section>
 <section lang="en"><h1>This page does not exist</h1>
 <p>There may be a mistake in the address, or the page has moved. Your work is stored in this browser and has not been lost.</p>
-<a href="/cyber-range/en/tbzz/labs.html">To the labs</a><a href="/cyber-range/en/smereka/">“Smereka” cyber range</a></section>
+<a href="/cyber-range/en/">All courses</a><a href="/cyber-range/en/tbzz/labs.html">Lab work</a></section>
 </main>
-<footer style="position:fixed;inset:auto 0 0 0;padding:10px 16px;font:12px/1.5 system-ui,sans-serif;opacity:.66;text-align:center;pointer-events:none">
-<span lang="uk">© Ольга Партика, 2026–2027 · Кафедра захисту інформації, Львівська політехніка</span>
-<span lang="en">© Olha Partyka, 2026–2027 · Department of Information Protection, Lviv Polytechnic National University</span>
+<footer>
+<span lang="uk">© Ольга Партика, 2026–2027. Кафедра захисту інформації, Львівська політехніка</span>
+<span lang="en">© Olha Partyka, 2026–2027. Department of Information Protection, Lviv Polytechnic National University</span>
 </footer>
 </body></html>

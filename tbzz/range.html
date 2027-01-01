@@ -34,15 +34,45 @@ ol.how{padding-left:20px;margin:8px 0;max-width:80ch}ol.how li{margin:5px 0}
 #app .bar div{border-color:#72cfc8}
 #app .bar .low{border-color:#ffb089}
 @media(max-width:600px){#app .strip{gap:3px}#app .strip span{font-size:11px}#app .row button{min-height:42px}#app .g{grid-template-columns:minmax(0,1fr)}#app .sc{overflow:auto}}
-</style><link rel="icon" type="image/svg+xml" href="../ranges/yavir.svg"><link rel="stylesheet" href="./stand/skin.css?v=420"><link rel="stylesheet" href="../ranges/path.css"><style>
-.shiftHead h1{display:flex;align-items:center;gap:12px}
-.shiftHead h1:before{content:"";width:42px;height:42px;background:url(../ranges/yavir.svg) no-repeat center/contain;flex:none}
-footer.range-foot{--note-rule:#ed9600;color:#c7d3dd;padding-block:24px 36px;font-size:14px;line-height:1.6}
-footer.range-foot h2{color:#fff}footer.range-foot a{color:#ffd34b}
+</style><link rel="icon" type="image/svg+xml" href="./yavir.svg"><link rel="stylesheet" href="./stand/skin.css?v=420"><link rel="stylesheet" href="../shared/path.css?v=2"><style>
+/* «Явір»: темно-синій і кленовий, як на головній сторінці сайту */
+@font-face{font-family:"Unbounded";src:url(../shared/fonts/unbounded-uk.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:"Unbounded";src:url(../shared/fonts/unbounded-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-024F,U+2000-2115}
+@media screen{
+html{background:#0a1238}
+html body.yavir:not(.ws-legacy){--bg:#0a1238;--panel:#121c50;--line:#2b3a86;--text:#f2f5ff;--muted:#bcc8ee;--accent:#ff9d2e;--surface:#1a2768;background:#0a1238;color:#f2f5ff}
+html body.yavir .ws-top{background:#0a1238!important;border-bottom:1px solid #2b3a86!important}
+html body.yavir .ws-top .ws-links a[aria-current]{border-bottom-color:#ff9d2e!important}
+html body.yavir main h1{font:600 clamp(23px,2.7vw,38px)/1.18 Unbounded,Golos,sans-serif!important}
+html body.yavir main h2{font:600 18px/1.3 Unbounded,Golos,sans-serif;margin-bottom:12px}
+html body.yavir:not(.ws-legacy) #app :is(.box,.bar,.guideR,.shiftHead){background:#121c50!important;border:1px solid #2b3a86;border-radius:14px}
+html body.yavir:not(.ws-legacy) #app .guideR{border-left:5px solid #ff9d2e}
+html body.yavir #app .bar div{border-left:3px solid #4fe0c0}html body.yavir #app .bar .low{border-color:#ff9d2e}
+html body.yavir:not(.ws-legacy) #app :is(button,select,textarea,input){background:#1f2f80;border:1px solid #5a6fd0;color:#fff}
+html body.yavir:not(.ws-legacy) #app button{border-radius:99px;padding-inline:16px}html body.yavir:not(.ws-legacy) #app button:hover:not(:disabled){background:#2f43a8}
+html body.yavir:not(.ws-legacy) #app :is(select,textarea,input){background:#0a1238;border-radius:8px}
+html body.yavir:not(.ws-legacy) #app :is(button.primary,.tabs button[aria-selected=true]){background:#ff9d2e!important;border-color:#ff9d2e!important;color:#0a1238!important}
+html body.yavir:not(.ws-legacy) #app button.primary:hover:not(:disabled){background:#ffb45c!important}
+html body.yavir:not(.ws-legacy) #app button:disabled{opacity:.5}
+html body.yavir #app .tabs{margin-top:14px}
+html body.yavir #app .strip span{background:#1a2768;color:#bcc8ee}html body.yavir #app .strip .passed{background:#0f7a5c;color:#fff}html body.yavir #app .strip .current{background:#ff9d2e;color:#0a1238;outline:0}
+html body.yavir #app .ev{border-color:#2b3a86}html body.yavir #app .ev:has(.more){background:#1a2768;border-left:4px solid #4fe0c0}html body.yavir #app .ev:has(.more:not(.ok)){border-left-color:#ff9d2e}
+html body.yavir #app .ev :is(.note,button){margin-right:10px}
+html body.yavir:not(.ws-legacy) #app th{background:#1f2f80;color:#dfe6ff}html body.yavir #app :is(td,th,.act,.log li){border-color:#2b3a86}
+html body.yavir #app .eyebrow{color:#ff9d2e;font:600 15px/1.4 Golos,sans-serif;letter-spacing:0;text-transform:none}
+html body.yavir #app code{background:#0a1238;border-color:#2b3a86}
+html body.yavir:not(.ws-legacy) a{color:#aebfff}html body.yavir:not(.ws-legacy) .range-path a{color:inherit}html body.yavir .tlang a{color:#fff}
+html body.yavir :focus-visible{outline-color:#ffd60a}
+html body.yavir:not(.ws-legacy) #app #vf{margin-bottom:16px!important}
+html body.yavir:not(.ws-legacy) #app .shiftHead{padding-right:min(34%,330px);background:#121c50 url(./yavir.svg) no-repeat right clamp(20px,4vw,56px) center/min(23%,210px)!important}
+}
+@media screen and (max-width:700px){html body.yavir:not(.ws-legacy) #app .shiftHead{padding:136px 20px 22px;background-position:20px 22px!important;background-size:98px!important}html body.yavir #app .tabs{margin-top:20px}}
+footer.range-foot{--note-rule:#ff9d2e;color:#bcc8ee;padding-block:24px 36px;font-size:14px;line-height:1.6;border-color:#2b3a86}
+footer.range-foot h2{color:#fff}html body.yavir:not(.ws-legacy) footer.range-foot a{color:#ffd60a}
 footer.range-foot .tft-r{display:block;margin-top:4px}
-</style></head><body><div class="range-path"><div><a href="../ranges/">Усі кіберполігони</a><a href="../ranges/#ai" target="_blank" rel="noopener">Декларація про ШІ</a></div></div><div class="ws-top"><div class="ws-top-inner"><a class="ws-brand" href="./labs.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Лабораторія бездротової безпеки<small>Львівська політехніка · ТБЗЗ</small></span></a><div class="ws-links" role="navigation" aria-label="Основна навігація"><a href="./labs.html">Кабінет</a><a href="./desktop.html">Робочий стіл</a><a href="./cyber-defense.html">Кіберзахист</a><a href="./report-studio.html">Звіти</a><a href="./guide.html">Інструкція</a></div></div></div>
+</style></head><body class="yavir"><div class="range-path"><div><a href="../">Усі курси</a><a href="../#ai" target="_blank" rel="noopener">Декларація про ШІ</a></div></div><div class="ws-top"><div class="ws-top-inner"><a class="ws-brand" href="./labs.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Лабораторія бездротової безпеки<small>Львівська політехніка · ТБЗЗ</small></span></a><div class="ws-links" role="navigation" aria-label="Основна навігація"><a href="./labs.html">Кабінет</a><a href="./desktop.html">Робочий стіл</a><a href="./cyber-defense.html">Кіберзахист</a><a href="./report-studio.html">Звіти</a><a href="./guide.html">Інструкція</a></div></div></div>
 <main><div id="app"></div></main>
-<footer class="range-foot"><div class="wrap"><section class="ai-note"><h2>Використання ШІ</h2><p>Утілити цей задум допомогли інструменти генеративного ШІ Claude, ChatGPT і Codex. Їх використано для програмування, підготовки текстів і графіки, перекладу англійською й тестування.</p><a href="../ranges/#ai" target="_blank" rel="noopener">Повна декларація про використання ШІ →</a></section><p>Ольга Партика · Львівська політехніка</p></div></footer>
+<footer class="range-foot"><div class="wrap"><section class="ai-note"><h2>Використання ШІ</h2><p>Утілити цей задум допомогли інструменти генеративного ШІ Claude, ChatGPT і Codex. Їх використано для програмування, підготовки текстів і графіки, перекладу англійською й тестування.</p><a href="../#ai" target="_blank" rel="noopener">Декларація про використання ШІ</a></section><p>Ольга Партика · Львівська політехніка</p></div></footer>
 <script src="./range-model.js?v=1"></script>
 <script>
 (()=>{"use strict";

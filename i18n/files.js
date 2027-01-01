@@ -7,7 +7,7 @@ const files=()=>walk().sort();
 /* файли без перекладу: однакові в обох версіях */
 const SAME=/^(shared\/lang\.js|tactical\/(index\.html|tactical\.js))$/;
 /* зображення й PDF з написами: англійські знімають окремо, збирач їх не чіпає, якщо вони вже є */
-const SHOTS=/^(tbzz|smereka)\/guide\/.*\.webp$|^tbzz\/illustrated-guide\.pdf$|^(smereka\/smereka-|ranges\/)?share\.png$/;
+const SHOTS=/^(tbzz|smereka)\/guide\/.*\.webp$|^tbzz\/illustrated-guide\.pdf$|^(smereka\/smereka-)?share\.png$/;
 /* рядки, які лишаються українськими: секрет контрольного коду, клавіші української розкладки */
 const KEEP={'tbzz/stand/core.js':[/^Явір[\ue000-\uf8ff]/,/^(дбгц|дбм|дб|ггц|мгц|кгц|гц|мс|м\/с|хв|год|с|м)$/],'tbzz/stand/rig.js':[/^[кК]$/]};
 const skip=f=>s=>(KEEP[f]||[]).some(r=>r.test(s));
@@ -20,10 +20,8 @@ const FIX={
    ['content="uk_UA"','content="en_US"']
  ],
  'ranges/index.html':[
-   ['rel="canonical" href="https://partykao.github.io/cyber-range/ranges/"','rel="canonical" href="https://partykao.github.io/cyber-range/en/ranges/"'],
-   ['property="og:url" content="https://partykao.github.io/cyber-range/ranges/"','property="og:url" content="https://partykao.github.io/cyber-range/en/ranges/"'],
-   ['content="https://partykao.github.io/cyber-range/ranges/share.png"','content="https://partykao.github.io/cyber-range/en/ranges/share.png"'],
-   ['content="uk_UA"','content="en_US"']
+   ['rel="canonical" href="https://partykao.github.io/cyber-range/"','rel="canonical" href="https://partykao.github.io/cyber-range/en/"'],
+   ['content="https://partykao.github.io/cyber-range/share.png"','content="https://partykao.github.io/cyber-range/en/share.png"']
  ],
  'smereka/index.html':[
    ['rel="canonical" href="https://partykao.github.io/cyber-range/smereka/"','rel="canonical" href="https://partykao.github.io/cyber-range/en/smereka/"'],
