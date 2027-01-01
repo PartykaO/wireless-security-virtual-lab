@@ -105,21 +105,13 @@ const UI = (() => {
   }
   function say(text, kind = '') { const m = $('#toast'); if (!m) return; m.textContent = text; m.className = kind; m.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { m.hidden = true; }, 5200); }
 
-  /* ---------- Files: page download on a site, the viewer's own save where downloads are closed ---------- */
-  let port = null, asked = null;
-  function capability() { if (!asked) asked = (async () => { try { if (window.claude?.use) port = await window.claude.use('downloads'); } catch { port = null; } return port; })(); return asked; }
   async function save(name, text, type = 'application/json') {
     try {
-      if (window.claude?.use) {
-        const d = port ?? await Promise.race([capability(), pause(1500).then(() => null)]);
-        if (!d) { await copy(text); say('Тут файл не зберігається, тому вміст скопійовано. Вставте його в текстовий файл ' + name + '.'); return; }
-        await d.save({ filename: name, data: new Blob([text], { type }) }); say('Файл ' + name + ' збережено.'); return;
-      }
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say('Файл ' + name + ' збережено в завантаженнях.');
     } catch { say('Файл не збережено. Скористайтеся кнопкою «Скопіювати».', 'bad'); }
   }
   async function copy(text) { try { await navigator.clipboard.writeText(text); say('Скопійовано.'); return true; } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } t.remove(); say(ok ? 'Скопійовано.' : 'Браузер не дозволив копіювання.', ok ? '' : 'bad'); return ok; } }
 
-  return { $, $$, low, cap, esc, num, pct, plural, read, range, seg, list, select, field, val, radio, many, plot, line, shape, bars, table, who, frames, choose, scrollers, tips, pause, busy, say, save, copy, ticks, capability, ink };
+  return { $, $$, low, cap, esc, num, pct, plural, read, range, seg, list, select, field, val, radio, many, plot, line, shape, bars, table, who, frames, choose, scrollers, tips, pause, busy, say, save, copy, ticks, ink };
 })();
 if (typeof module !== 'undefined') module.exports = UI;

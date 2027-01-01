@@ -68,10 +68,10 @@
       const h = U.$('#after', app); if (!s.done) { h.innerHTML = ''; return; }
       h.innerHTML = `<section class="review" tabindex="-1"><div class="score"><b>${U.num(s.score, s.score % 1 ? 1 : 0)}</b><span>out of 10 points${s.tries > 1 ? `, attempt ${s.tries}` : ''}</span></div><ul class="checks">${s.checks.map(q => `<li>${tick(q.ok)}<strong>${q.t}</strong><span>${pts(q.w * (q.ok ? 1 : Math.max(0, Math.min(1, q.part ?? 0))), s.checks)} of ${pts(q.w, s.checks)}</span><p>${q.right}.</p></li>`).join('')}</ul><h2>What really happened</h2><div id="rev" class="working"></div>
         <section class="done"><h2>Your conclusion</h2><label for="note">What decided the matter, where were you wrong, and what cannot be established from these data?</label><textarea id="note" maxlength="3000">${U.esc(s.note)}</textarea><div class="acts"><button type="button" class="go" id="dl">Save the JSON for the report</button><button type="button" id="cp">Copy the JSON</button><button type="button" id="re">Do it again</button></div><p class="hint">Add the file ${file(n)} to your report in the VNS. It contains your decisions, points and conclusion, without your name.</p></section></section>`;
-      const R = U.$('#rev', h); await U.busy(R, 'Comparing with other decisions…', async say => { await portions(p.compare?.(v, s.a) ?? [], say); const t = p.review(x); await U.pause(); R.innerHTML = t; });
       const note = U.$('#note', h); note.oninput = () => { s.note = note.value; save(); };
       U.$('#dl', h).onclick = () => U.save(file(n), JSON.stringify(pack(n), null, 1)); U.$('#cp', h).onclick = () => U.copy(JSON.stringify(pack(n), null, 1));
       U.$('#re', h).onclick = () => { const t = s.tries; data.posts[n] = { a: p.blank(), done: false, note: s.note, tries: t }; save(); post(n); scrollTo(0, 0); };
+      const R = U.$('#rev', h); await U.busy(R, 'Comparing with other decisions…', async say => { await portions(p.compare?.(v, s.a) ?? [], say); const t = p.review(x); await U.pause(); R.innerHTML = t; });
     };
     /* After a reload the models of this post are trained again before anything is drawn. */
     (async () => {
@@ -106,8 +106,6 @@
   const q = Number(new URLSearchParams(location.search).get('v')), last = Number(box.get('last')); open(good(q) ? q : good(last) ? last : 1);
   const field = U.$('#variant'); field.value = v;
   field.onchange = () => { const n = Number(field.value); if (!good(n)) { field.value = v; U.say('The variant is a whole number from 1 to 99.', 'bad'); return; } if (n === v) return; open(n); route(); U.say(`Variant ${n} is open.`); };
-  U.tips(); U.scrollers(app); addEventListener('hashchange', route); if (window.claude?.use) U.capability();
-  /* On claude.ai a new version of the page reloads it; the answers come back even where the browser keeps nothing. */
-  const hot = window.claude?.hot; hot?.snapshot?.(() => ({ v, data })); const boot = d => { if (d && good(d.v) && d.data?.posts && !box.get('v' + d.v)) { open(d.v); data = d.data; save(); field.value = v; } route(); };
-  hot?.ready ? hot.ready(boot) : boot(hot?.data);
+  U.tips(); U.scrollers(app); addEventListener('hashchange', route);
+  route();
 })();
