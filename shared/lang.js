@@ -43,7 +43,9 @@ function foot(){
  const hub=home===location.href.split(/[?#]/)[0].replace(/index\.html$/,''),way=()=>{const a=document.createElement('a');a.href=home;a.textContent=ALL;a.className='tft-h';return a};
  const mk=(t,c)=>{const s=document.createElement('span');if(c)s.className=c;s.textContent=t;return s};
  let f=document.querySelector('footer');
- if(!f){f=document.createElement('footer');f.className='tft';const w=document.createElement('div');w.className='wrap';w.append(mk(NAME,'tft-a'),mk(DEPT),mk(RIGHTS,'tft-r'));if(!hub)w.append(way());f.append(w);place(f);return}
+ /* сторінка лабораторної займає рівно один екран, тому підпис на ній – у довідці */
+ const lab=/\/stand\.html$/.test(location.pathname);if(lab&&window.tbzzCredits)return;
+ if(!f){f=document.createElement('footer');f.className='tft';const w=document.createElement('div');w.className='wrap';w.append(mk(NAME,'tft-a'),mk(DEPT),mk(RIGHTS,'tft-r'));if(!hub)w.append(way());f.append(w);if(lab){window.tbzzCredits=f;return}place(f);return}
  const box=f.querySelector('.wrap')||f,txt=f.textContent||'';
  if(!/Партика|Partyka/.test(txt))box.insertBefore(mk(NAME+' · ','tft-a'),box.firstChild);
  if(!hub&&!f.querySelector('.tft-h'))box.append(way());
