@@ -5,7 +5,7 @@ const OUT=/^(en|i18n|server|tools|\.git|node_modules)(\/|$)|^(README\.md|AI\.md|
 const walk=(d='',o=[])=>{for(const e of fs.readdirSync(path.join(root,d),{withFileTypes:true})){const f=d?d+'/'+e.name:e.name;if(OUT.test(f))continue;e.isDirectory()?walk(f,o):o.push(f)}return o};
 const files=()=>walk().sort();
 /* файли без перекладу: однакові в обох версіях */
-const SAME=/^(shared\/lang\.js|tactical\/(index\.html|tactical\.js))$/;
+const SAME=/^(shared\/lang\.js|tactical\/tactical\.js)$/;
 /* зображення й PDF з написами: англійські знімають окремо, збирач їх не чіпає, якщо вони вже є */
 const SHOTS=/^(wireless|smereka)\/guide\/.*\.webp$|^wireless\/illustrated-guide\.pdf$|^(smereka\/smereka-)?share\.png$/;
 /* рядки, які лишаються українськими: секрет контрольного коду, клавіші української розкладки */
