@@ -5,7 +5,7 @@ const OUT=/^(en|i18n|server|tools|\.git|node_modules)(\/|$)|^(README\.md|AI\.md|
 const walk=(d='',o=[])=>{for(const e of fs.readdirSync(path.join(root,d),{withFileTypes:true})){const f=d?d+'/'+e.name:e.name;if(OUT.test(f))continue;e.isDirectory()?walk(f,o):o.push(f)}return o};
 const files=()=>walk().sort();
 /* файли без перекладу: однакові в обох версіях */
-const SAME=/^(shared\/lang\.js|tactical\/(index\.html|tactical\.js))$/;
+const SAME=/^(shared\/lang\.js|tactical\/tactical\.js)$/;
 /* зображення й PDF з написами: англійські знімають окремо, збирач їх не чіпає, якщо вони вже є */
 const SHOTS=/^(wireless|smereka)\/guide\/.*\.webp$|^wireless\/illustrated-guide\.pdf$|^(smereka\/smereka-)?share\.png$/;
 /* рядки, які лишаються українськими: секрет контрольного коду, клавіші української розкладки */
@@ -16,9 +16,12 @@ const FIX={
  'index.html':[
    ['rel="canonical" href="https://partykao.github.io/wireless-security-virtual-lab/"','rel="canonical" href="https://partykao.github.io/wireless-security-virtual-lab/en/"'],
    ['property="og:url" content="https://partykao.github.io/wireless-security-virtual-lab/"','property="og:url" content="https://partykao.github.io/wireless-security-virtual-lab/en/"'],
-   ['content="https://partykao.github.io/wireless-security-virtual-lab/share.png"','content="https://partykao.github.io/wireless-security-virtual-lab/en/share.png"'],
+   ['content="https://partykao.github.io/wireless-security-virtual-lab/share.png?v=2"','content="https://partykao.github.io/wireless-security-virtual-lab/en/share.png?v=2"'],
    ['content="uk_UA"','content="en_US"']
  ],
+ 'wireless/labs.html':[['content="https://partykao.github.io/wireless-security-virtual-lab/share.png?v=2"','content="https://partykao.github.io/wireless-security-virtual-lab/en/share.png?v=2"']],
+ 'wireless/desktop.html':[['content="https://partykao.github.io/wireless-security-virtual-lab/share.png?v=2"','content="https://partykao.github.io/wireless-security-virtual-lab/en/share.png?v=2"']],
+ 'wireless/range.html':[['content="https://partykao.github.io/wireless-security-virtual-lab/share.png?v=2"','content="https://partykao.github.io/wireless-security-virtual-lab/en/share.png?v=2"']],
  'ranges/index.html':[
    ['rel="canonical" href="https://partykao.github.io/wireless-security-virtual-lab/"','rel="canonical" href="https://partykao.github.io/wireless-security-virtual-lab/en/"'],
    ['content="https://partykao.github.io/wireless-security-virtual-lab/share.png"','content="https://partykao.github.io/wireless-security-virtual-lab/en/share.png"']
@@ -43,7 +46,7 @@ const FIX={
  'smereka/js/ui.js':[["const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c;","return Math.abs(n) === 1 ? a : c;"],["num(100 * x, d) + '\\u00a0%'","num(100 * x, d) + '%'"],["s.slice(0, o).includes(',')","s.slice(0, o).includes('.')"]],
  'smereka/js/posts/p01.js':[["3) + '\\u00a0%'","3) + '%'",2]],
  'smereka/js/posts/p13.js':[["+ '\\u00a0%'","+ '%'",2]],
- 'sw.js':[["'tbzz-15'","'tbzz-en-15'"],["x.startsWith('tbzz-')&&!x.startsWith('tbzz-en-')","x.startsWith('tbzz-en-')"]]
+ 'sw.js':[["'tbzz-16'","'tbzz-en-16'"],["x.startsWith('tbzz-')&&!x.startsWith('tbzz-en-')","x.startsWith('tbzz-en-')"]]
 };
 /* назва курсу: англійському читачеві TBZZ, LR і robota нічого не кажуть, тож файли звуться Wireless_Lab06_… замість TBZZ_LR06_…
    Поле type усередині файлів JSON спільне для обох мов: за ним панель викладача й редактор звітів упізнають роботу. */

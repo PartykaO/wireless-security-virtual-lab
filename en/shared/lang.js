@@ -51,7 +51,9 @@ function foot(){
  if(!hub&&!f.querySelector('.tft-h'))box.append(way());
  if(!/посиланням на сайт|link to the site/.test(txt))box.append(mk(RIGHTS,'tft-r'));
 }
-const run=()=>{foot();if(put())return;const o=new MutationObserver(()=>{if(put())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true})};
+/* смужка переходів довша за екран телефона: прокручуємо її до поточного місця */
+function spot(){const c=document.querySelector('.range-path [aria-current]'),b=c&&c.parentElement;if(b&&b.scrollWidth>b.clientWidth+1){const r=c.getBoundingClientRect(),q=b.getBoundingClientRect();b.scrollLeft+=r.left-q.left-(b.clientWidth-r.width)/2}}
+const run=()=>{foot();spot();if(put())return;const o=new MutationObserver(()=>{if(put())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true})};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',run):run();
 /* деякі сторінки-застосунки перебудовують body після старту — повторюємо підпис після повного завантаження */
 addEventListener('load',()=>setTimeout(foot,400));

@@ -1,10 +1,15 @@
-/* Смуга над кожною вправою: дорога до всіх курсів. Кольори головної сторінки. */
-.range-path{background:#0a1238;color:#f2f5ff;border-bottom:1px solid #2b3a86}
-.range-path>div{width:var(--band,min(1240px,100% - 2*clamp(14px,3.2vw,40px)));margin-inline:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.range-path a,.range-path a:visited{display:inline-flex;align-items:center;gap:9px;min-height:44px;font:600 15px/1.3 Golos,system-ui,sans-serif;text-decoration:none;color:inherit}
+/* Смужка переходів: усі курси, лабораторні, робочий стіл і три полігони. Колір риски той самий, що в курсу на головній. */
+.range-path{background:#0a1238;color:#c3cdf0;border-bottom:1px solid #2b3a86;font:600 15px/1.3 Golos,system-ui,sans-serif}
+.range-path>div{width:var(--band,min(1240px,100% - 2*clamp(14px,3.2vw,40px)));margin-inline:auto;display:flex;align-items:stretch;gap:clamp(18px,2.1vw,28px);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.range-path>div::-webkit-scrollbar{display:none}
+.range-path a,.range-path a:visited{flex:none;display:inline-flex;align-items:center;gap:9px;min-height:44px;font:inherit;text-decoration:none;white-space:nowrap;color:inherit}
+.range-path a:first-child{margin-right:clamp(0px,1vw,14px)}
 .range-path a:first-child::before{content:"";flex:none;width:30px;height:5px;border-radius:3px;background:linear-gradient(90deg,#ffd60a 25%,#ff9d2e 0 50%,#c9dc8f 0 75%,#4fe0c0 0)}
-.range-path a:hover{text-decoration:underline;text-underline-offset:4px;color:#fff}
-.range-path a:focus-visible{outline:3px solid #ffd60a;outline-offset:1px}
+.range-path a:nth-child(2){--at:#ffd60a}.range-path a:nth-child(3){--at:#70eedb}.range-path a:nth-child(4){--at:#ff9d2e}.range-path a:nth-child(5){--at:#c9dc8f}.range-path a:nth-child(6){--at:#4fe0c0}
+.range-path a[aria-current]{color:#fff;box-shadow:inset 0 -3px var(--at)}
+@media(hover:hover){.range-path a:hover{color:#fff;box-shadow:inset 0 -3px var(--at,#8fa4ff)}}
+.range-path a:focus-visible{outline:3px solid #ffd60a;outline-offset:-3px}
+/* телефон: смужку гортають пальцем, край праворуч згасає, щоб було видно, що вона довша */
+@media(max-width:760px){.range-path>div{width:100%;padding-inline:14px 34px;gap:18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}.range-path a:first-child{margin-right:0}}
 footer .authorship{color:var(--ink,inherit);font:600 17px/1.4 Golos,system-ui,sans-serif;margin:0 0 6px}footer .authorship strong{font-weight:700}footer.range-foot .authorship{color:#fff}
-@media(max-width:430px){.range-path a,.range-path a:visited{font-size:14px}}
 @media print{.range-path{display:none}}

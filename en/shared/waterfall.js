@@ -17,7 +17,12 @@ const emblem=(im,n,cut)=>{
  const lum=i=>.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];
  for(let i=0;i<n*n;i++)if(d[i*4+3]>200&&lum(i)>=cut){lo=Math.min(lo,lum(i));hi=Math.max(hi,lum(i))}
  for(let i=0;i<n*n;i++){const l=lum(i);if(l>=cut)o[i]=d[i*4+3]/255*(.66+.28*(l-lo)/(hi-lo||1))}
- return o};
+ 
+ const P=(im.dataset.own||'').trim().split(/\s+/).map(rgb),own=im.dataset.own!==undefined&&new Uint8ClampedArray(n*n*4);
+ if(own)for(let i=0;i<n*n;i++){let c=[d[i*4],d[i*4+1],d[i*4+2]],s=[0,0,0],q=0;
+  for(let k=0;k+1<P.length;k+=2){const w=1/(1+(c[0]-P[k][0])**2+(c[1]-P[k][1])**2+(c[2]-P[k][2])**2)**2;for(let j=0;j<3;j++)s[j]+=w*(P[k+1][j]-P[k][j]);q+=w}
+  const near=Math.min(1,q*4e5);for(let j=0;j<3;j++)own[i*4+j]=c[j]+(q?s[j]/q*near:0);own[i*4+3]=d[i*4+3]}
+ return [o,own]};
 
 const signals=(w,h,put,r)=>{
  const wifi=[.17*w|0,.47*w|0],mid=(wifi[0]+wifi[1])/2;
@@ -34,9 +39,12 @@ function channel(sec,i){
  for(let y=0;y<h*2;y++){const row=.03*r();for(let x=0;x<w;x++)a[y*w+x]=bias[x]+row+.2*r()*r()+.03}
  const put=(x,y,v)=>{if(x>=0&&x<w&&y>=0&&y<h)a[y*w+x]=Math.max(a[y*w+x],v*(.86+.14*r()))};
  if(sec.dataset.sign==='signals')signals(w,h,put,r);
- else{const n=Math.round(Math.min(w*.84,h*.9)),m=emblem(im,n,+(im.dataset.cut||0)),x0=(w-n)/2|0,y0=(h-n)/2|0;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m[y*n+x]>.1)put(x0+x,y0+y,m[y*n+x])}
+ let mark=null;
+ if(sec.dataset.sign!=='signals'){const n=Math.round(Math.min(w*.84,h*.9)),[m,own]=emblem(im,n,+(im.dataset.cut||0)),x0=(w-n)/2|0,y0=(h-n)/2|0;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m[y*n+x]>.1)put(x0+x,y0+y,m[y*n+x]);if(own)mark={n,own,x0,y0}}
  const P=colours(getComputedStyle(sec).getPropertyValue('--c').trim()),strip=document.createElement('canvas');strip.width=w;strip.height=h*2;
- const g=strip.getContext('2d'),D=g.createImageData(w,h*2);for(let k=0;k<a.length;k++){const q=Math.min(255,a[k]*255|0)*4;D.data.set(P.subarray(q,q+4),k*4)}g.putImageData(D,0,0);
+ const g=strip.getContext('2d'),D=g.createImageData(w,h*2);for(let k=0;k<a.length;k++){const q=Math.min(255,a[k]*255|0)*4;D.data.set(P.subarray(q,q+4),k*4)}
+ if(mark)for(let y=0;y<mark.n;y++)for(let x=0;x<mark.n;x++){const i=(y*mark.n+x)*4,f=mark.own[i+3]/255;if(f<.06||mark.y0+y<0||mark.x0+x<0)continue;const k=((mark.y0+y)*w+mark.x0+x)*4,t=.84+.2*r();for(let j=0;j<3;j++)D.data[k+j]=D.data[k+j]*(1-f)+mark.own[i+j]*t*f}
+ g.putImageData(D,0,0);
  
  const S=new Float32Array((h*2+1)*w);for(let y=0;y<h*2;y++)for(let x=0;x<w;x++)S[(y+1)*w+x]=S[y*w+x]+a[y*w+x];
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const c=cv.getContext('2d');c.scale(dpr,dpr);c.imageSmoothingEnabled=false;

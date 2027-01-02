@@ -7,7 +7,7 @@
 |---|---|---|
 | ТБЗЗ: технології бездротового зв’язку та їх захист, десять лабораторних. Англійська назва – Wireless Labs | `wireless` | [https://partykao.github.io/wireless-security-virtual-lab/wireless/labs.html](https://partykao.github.io/wireless-security-virtual-lab/wireless/labs.html) |
 | «Смерека»: штучний інтелект у безпеці бездротових мереж, 17 модулів і нічна зміна | `smereka` | [https://partykao.github.io/wireless-security-virtual-lab/smereka/](https://partykao.github.io/wireless-security-virtual-lab/smereka/) |
-| Tactical: вправа «Польовий шпиталь», сім рішень | `tactical` | [https://partykao.github.io/wireless-security-virtual-lab/tactical/](https://partykao.github.io/wireless-security-virtual-lab/tactical/) |
+| «Дуб Tactical»: вправа «Польовий шпиталь», сім рішень | `tactical` | [https://partykao.github.io/wireless-security-virtual-lab/tactical/](https://partykao.github.io/wireless-security-virtual-lab/tactical/) |
 | «Явір»: чергова зміна на вузлі зв’язку, 12 ходів, 4 ролі | `wireless` | [https://partykao.github.io/wireless-security-virtual-lab/wireless/range.html](https://partykao.github.io/wireless-security-virtual-lab/wireless/range.html) |
 
 Головна сторінка `index.html` веде до всіх курсів і містить відомості про [авторство та використання ШІ](https://partykao.github.io/wireless-security-virtual-lab/#ai), подробиці – у файлі [AI.md](AI.md). Адреса `ranges/` переводить на неї.

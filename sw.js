@@ -1,6 +1,6 @@
 /* Лабораторія працює й без інтернету. Спершу мережа, тож оновлення видно одразу;
    якщо мережі немає або вона мовчить 6 секунд, відкривається остання збережена копія. */
-const NAME='tbzz-15',CORE=['labs.html','stand.html','guide.html','teacher.html','tasks.html','index.html','shared/lang.js','shared/waterfall.js','wireless/yavir.svg','tactical/badge.png','smereka/smereka.svg',...['labs.html','stand.html','guide.html','teacher.html','tasks.html','lab-guides.js','tasks/tasks.css','tasks/urh.webp'].map(x=>'wireless/'+x),
+const NAME='tbzz-16',CORE=['labs.html','stand.html','guide.html','teacher.html','tasks.html','index.html','shared/lang.js','shared/path.css','shared/waterfall.js','wireless/yavir.svg','tactical/badge.png','smereka/smereka.svg',...['labs.html','stand.html','guide.html','teacher.html','tasks.html','lab-guides.js','tasks/tasks.css','tasks/urh.webp'].map(x=>'wireless/'+x),
  ...['data','live','app','sets'].map(x=>'wireless/tasks/'+x+'.js'),
  ...['catalog','kit','core','rig','shell','home','guide','guide-data','how-data','teacher','judge-json',...Array.from({length:10},(_,i)=>'lab'+String(i+1).padStart(2,'0'))].map(x=>'wireless/stand/'+x+'.js'),
  ...['stand','home','guide','teacher','skin'].map(x=>'wireless/stand/'+x+'.css'),
