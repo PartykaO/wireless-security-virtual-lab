@@ -1,16 +1,16 @@
 # Полігони з бездротової безпеки
 Ольга Партика · Національний університет «Львівська політехніка» · 01.01.2027
 
-**Сайт:** [https://partykao.github.io/cyber-range/](https://partykao.github.io/cyber-range/) · [English](https://partykao.github.io/cyber-range/en/)
+**Сайт:** [https://partykao.github.io/wireless-security-virtual-lab/](https://partykao.github.io/wireless-security-virtual-lab/) · [English](https://partykao.github.io/wireless-security-virtual-lab/en/)
 
 | Курс | Тека | Адреса |
 |---|---|---|
-| ТБЗЗ: технології бездротового зв’язку та їх захист, десять лабораторних. Англійська назва – Wireless Labs | `wireless` | [https://partykao.github.io/cyber-range/wireless/labs.html](https://partykao.github.io/cyber-range/wireless/labs.html) |
-| «Смерека»: штучний інтелект у безпеці бездротових мереж, 17 модулів і нічна зміна | `smereka` | [https://partykao.github.io/cyber-range/smereka/](https://partykao.github.io/cyber-range/smereka/) |
-| Tactical: вправа «Польовий шпиталь», сім рішень | `tactical` | [https://partykao.github.io/cyber-range/tactical/](https://partykao.github.io/cyber-range/tactical/) |
-| «Явір»: чергова зміна на вузлі зв’язку, 12 ходів, 4 ролі | `wireless` | [https://partykao.github.io/cyber-range/wireless/range.html](https://partykao.github.io/cyber-range/wireless/range.html) |
+| ТБЗЗ: технології бездротового зв’язку та їх захист, десять лабораторних. Англійська назва – Wireless Labs | `wireless` | [https://partykao.github.io/wireless-security-virtual-lab/wireless/labs.html](https://partykao.github.io/wireless-security-virtual-lab/wireless/labs.html) |
+| «Смерека»: штучний інтелект у безпеці бездротових мереж, 17 модулів і нічна зміна | `smereka` | [https://partykao.github.io/wireless-security-virtual-lab/smereka/](https://partykao.github.io/wireless-security-virtual-lab/smereka/) |
+| Tactical: вправа «Польовий шпиталь», сім рішень | `tactical` | [https://partykao.github.io/wireless-security-virtual-lab/tactical/](https://partykao.github.io/wireless-security-virtual-lab/tactical/) |
+| «Явір»: чергова зміна на вузлі зв’язку, 12 ходів, 4 ролі | `wireless` | [https://partykao.github.io/wireless-security-virtual-lab/wireless/range.html](https://partykao.github.io/wireless-security-virtual-lab/wireless/range.html) |
 
-Головна сторінка `index.html` веде до всіх курсів і містить відомості про [авторство та використання ШІ](https://partykao.github.io/cyber-range/#ai), подробиці – у файлі [AI.md](AI.md). Адреса `ranges/` переводить на неї.
+Головна сторінка `index.html` веде до всіх курсів і містить відомості про [авторство та використання ШІ](https://partykao.github.io/wireless-security-virtual-lab/#ai), подробиці – у файлі [AI.md](AI.md). Адреса `ranges/` переводить на неї.
 
 Курси не залежать один від одного. Спільне лежить у теці `shared`: шрифти, `lang.js` (перемикач мов, підпис авторки, посилання «Усі курси»), `path.css` (смуга над вправами) і `waterfall.js` (малюнок спектра на головній). Англійську версію всіх трьох курсів складає програма в теку `en`. `tools` робить знімки й PDF для інструкцій, `server` потрібен лише для командних змін на власному сервері.
 
@@ -19,14 +19,14 @@
 # ТБЗЗ: лабораторні роботи
 Версія 4.2. Шляхи в цьому розділі подано від теки `wireless`.
 
-[Лабораторія](https://partykao.github.io/cyber-range/wireless/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/cyber-range/wireless/guide.html) · [Завдання до лекцій](https://partykao.github.io/cyber-range/wireless/tasks.html) · [Редактор звітів](https://partykao.github.io/cyber-range/wireless/report-studio.html)
+[Лабораторія](https://partykao.github.io/wireless-security-virtual-lab/wireless/labs.html) · [Теорія й розширені завдання](https://partykao.github.io/wireless-security-virtual-lab/wireless/guide.html) · [Завдання до лекцій](https://partykao.github.io/wireless-security-virtual-lab/wireless/tasks.html) · [Редактор звітів](https://partykao.github.io/wireless-security-virtual-lab/wireless/report-studio.html)
 
 ## Як виконати роботу
 1. На головній сторінці вкажіть варіант від 1 до 99, який дав викладач. Він однаковий для всіх десяти робіт.
 2. Відкрийте роботу. Запишіть прогноз, виміряйте приладом, порахуйте, доберіть захист і напишіть висновок. На роботу заплановано 30 хвилин.
 3. Завантажте один файл протоколу `TBZZ-LRn-Vv.txt` (в англійській версії `Wireless-Labn-Vv.txt`) і подайте його у ВНС. Панель викладача читає обидва.
 
-Покрокові інструкції зі знімками є на сторінці кожної роботи (`guide.html?lab=N#how`) і одним файлом: [illustrated-guide.pdf](https://partykao.github.io/cyber-range/wireless/illustrated-guide.pdf).
+Покрокові інструкції зі знімками є на сторінці кожної роботи (`guide.html?lab=N#how`) і одним файлом: [illustrated-guide.pdf](https://partykao.github.io/wireless-security-virtual-lab/wireless/illustrated-guide.pdf).
 
 Після першого відкриття головної сторінки всі десять робіт і теорія працюють без інтернету. Щоб продовжити на іншому комп’ютері, збережіть роботу одним файлом у розділі «Прогрес».
 

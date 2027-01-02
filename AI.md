@@ -1,6 +1,6 @@
 # Авторство та використання ШІ: історія розроблення
 
-Коротко про це сказано на [головній сторінці сайту](https://partykao.github.io/cyber-range/#ai). Тут подано подробиці за п. 3.8 [Положення Львівської політехніки про використання штучного інтелекту](https://lpnu.ua/polozhennia-pro-vykorystannia-shtuchnoho-intelektu) (наказ № 493-1-10 від 03.07.2026).
+Коротко про це сказано на [головній сторінці сайту](https://partykao.github.io/wireless-security-virtual-lab/#ai). Тут подано подробиці за п. 3.8 [Положення Львівської політехніки про використання штучного інтелекту](https://lpnu.ua/polozhennia-pro-vykorystannia-shtuchnoho-intelektu) (наказ № 493-1-10 від 03.07.2026).
 
 ## Внесок авторки
 **Ольга Партика — авторка ідей та навчальних вправ.** Їй належать:
@@ -33,11 +33,11 @@
 - **1–2 січня 2027:** англійська версія, демовправа «Смереки», «Дуб Tactical», окремий сайт, нова головна сторінка, робочий стіл і переходи між полігонами.
 - **Весняний семестр 2027:** апробація.
 
-Перебіг роботи видно в [історії комітів](https://github.com/PartykaO/cyber-range/commits/main).
+Перебіг роботи видно в [історії комітів](https://github.com/PartykaO/wireless-security-virtual-lab/commits/main).
 
 # Authorship and use of AI: development history
 
-A short statement is on the [home page](https://partykao.github.io/cyber-range/en/#ai). This page gives the details required by clause 3.8 of the Lviv Polytechnic AI policy (Order No. 493-1-10 of 3 July 2026).
+A short statement is on the [home page](https://partykao.github.io/wireless-security-virtual-lab/en/#ai). This page gives the details required by clause 3.8 of the Lviv Polytechnic AI policy (Order No. 493-1-10 of 3 July 2026).
 
 ## The author’s contribution
 **Olha Partyka developed the original concepts and authored the exercises.** Her contribution includes:

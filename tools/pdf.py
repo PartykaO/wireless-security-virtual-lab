@@ -19,7 +19,7 @@ def img(id,w=1330):
 marks=lambda m:'<ol>'+''.join(f'<li><b>{i+1}</b><span>{e(x)}</span></li>' for i,x in enumerate(m))+'</ol>'
 step=lambda x,id,num='':f'<section class="st"><h3>{num and f"<i>{num}</i>"}{e(x["t"])}</h3><p>{e(x["p"])}</p><div class="r">{img(id)}{marks(x["m"])}</div></section>'
 wide=lambda x,id:f'<section class="st w"><h2>{e(x["t"])}</h2><p>{e(x["p"])}</p>{img(id,1700)}{marks(x["m"])}'+(f'<p>{e(x["x"])}</p>' if x.get('x') else '')+'</section>'
-U='https://partykao.github.io/cyber-range/'+('en/wireless/' if EN else 'wireless/')
+U='https://partykao.github.io/wireless-security-virtual-lab/'+('en/wireless/' if EN else 'wireless/')
 low=lambda t:t if t[:1].isdigit() or t[1:2].isupper() or t[:3]=='Wi-' else t[0].lower()+t[1:]
 peaks='<svg viewBox="0 0 68 60" width="92"><path d="M3 48h11l5-9 5 9h6l9-41 10 41h5l4-13 5 13h3" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 57h62" stroke="#6c7882" stroke-width="3"/></svg>'
 B=[f'''<header><div class="lg">{peaks}</div><h1>{X['h']}</h1><p class="su">{X['s']}</p><p class="byl">{X['b']}</p></header>

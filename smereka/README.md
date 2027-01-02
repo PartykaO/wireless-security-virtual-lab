@@ -40,7 +40,7 @@
 
 ## Адреса
 
-https://partykao.github.io/cyber-range/smereka/
+https://partykao.github.io/wireless-security-virtual-lab/smereka/
 
 Сайт складається зі статичних файлів, збирання не потрібне. Локально достатньо `python3 -m http.server` у цій папці.
 

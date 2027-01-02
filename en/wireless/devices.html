@@ -55,7 +55,7 @@ const POST={
   facts:['AKM 2 is a WPA2 password, AKM 8 is SAE from WPA3, AKM 18 is OWE.','MFPR = 1: management frame protection is mandatory. MFPC = 1 without MFPR: it is only possible.','The same name and the same protection do not prove that the access point is ours. The BSSID is compared with the registry, and then the access point is found on site.'],lec:'Lecture 2, sections 4 and 6–7'},
  pi:{lab:6,n:4,name:'Raspberry Pi',what:'a sensor on watch',goal:'Set up a sensor so that it notices an event with your access point and does not disturb anyone for nothing.',file:'pi.csv',
   need:'A Raspberry Pi with built-in Wi-Fi and Raspberry Pi OS, a power supply, your own access point with a BSSID sticker, a clock.',
-  how:[['Download the sensor program to the Raspberry Pi. It records the level of your access point only, other networks do not get into the file.','sudo apt install iw\nwget https://partykao.github.io/cyber-range/wireless/sensor.py'],
+  how:[['Download the sensor program to the Raspberry Pi. It records the level of your access point only, other networks do not get into the file.','sudo apt install iw\nwget https://partykao.github.io/wireless-security-virtual-lab/wireless/sensor.py'],
    ['Start a 10-minute recording. Put in your BSSID and the channel frequency: 1 is 2412, 6 is 2437, 11 is 2462 MHz.','sudo python3 sensor.py --bssid 02:11:22:33:44:55 --freq 2437'],
    ['Change nothing during the first 4 minutes. Then move the access point to the next room or behind a metal cabinet for 3 minutes and put it back. Write down the start and end times of the event by the counter on the sensor screen.',''],
    ['Copy the file to the laptop. Put in your user name and the name of the Raspberry Pi.','scp student@raspberrypi.local:pi.csv .']],
