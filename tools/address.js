@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..')+'/',NEW=
 if(name!==NEW&&name!==OLD){console.error('Вкажіть адресу: '+NEW+' або '+OLD);process.exit(1)}
 const other=name===NEW?OLD:NEW,rd=f=>fs.readFileSync(R+f,'utf8'),wr=(f,s)=>{fs.mkdirSync(path.dirname(R+f),{recursive:true});fs.writeFileSync(R+f,s)};
 /* 1. Повні адреси. Рядок README з обома адресами не чіпаємо. */
-const files=['404.html','AI.md','README.md','i18n/files.js','index.html','ranges/index.html','smereka/README.md','smereka/index.html','tactical/index.html','tools/pdf.py','wireless/devices.html'];
+const files=['404.html','AI.md','README.md','i18n/files.js','index.html','ranges/index.html','smereka/README.md','smereka/index.html','tactical/index.html','tools/pdf.py','wireless/desktop.html','wireless/devices.html','wireless/labs.html','wireless/range.html'];
 let n=0;
 for(const f of files){const a=rd(f),b=a.split('\n').map(l=>/обидві адреси/.test(l)?l:l.replaceAll('partykao.github.io/'+other+'/','partykao.github.io/'+name+'/').replaceAll('PartykaO/'+other,'PartykaO/'+name).replaceAll('"/'+other+'/','"/'+name+'/').replaceAll('(/'+other+'/','(/'+name+'/').replaceAll("'/"+other+"/","'/"+name+'/').replaceAll('\\/'+other+'\\/','\\/'+name+'\\/')).join('\n');if(a!==b){wr(f,b);n++}}
 /* 2. Сховища різні: обидві адреси належать одному домену, інакше вони стирали б одне одного. */

@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://partykao.github.io/cyber-range/en/">
 <meta property="og:title" content="Wireless Security Ranges · Lviv Polytechnic">
 <meta property="og:description" content="Ten labs and three cyber ranges in your browser: Wi-Fi, IoT, UAVs, GNSS and artificial intelligence. No registration needed.">
-<meta property="og:image" content="https://partykao.github.io/cyber-range/en/share.png?v=dub">
+<meta property="og:image" content="https://partykao.github.io/cyber-range/en/share.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
@@ -52,6 +52,8 @@ h1{font-size:clamp(29px,3.55vw,66px);line-height:1.12;font-weight:600;letter-spa
 .course:first-child .txt{padding-left:var(--side)}
 h2{font-size:clamp(23px,2.15vw,34px);line-height:1.15;font-weight:600}
 .level{margin-top:8px;color:var(--c);font-weight:600;font-size:15px}
+.level[data-l]::before{content:"";display:inline-block;width:17px;height:13px;margin-right:9px;vertical-align:-1px;--n:color-mix(in srgb,currentColor 34%,transparent);background:linear-gradient(currentColor,currentColor) 0 100%/4px 5px,linear-gradient(var(--m,var(--n)),var(--m,var(--n))) 6.5px 100%/4px 9px,linear-gradient(var(--h,var(--n)),var(--h,var(--n))) 13px 100%/4px 13px;background-repeat:no-repeat}
+.level[data-l="2"],.level[data-l="3"]{--m:currentColor}.level[data-l="3"]{--h:currentColor}
 .txt p:not(.level){margin:10px 0 22px;color:var(--dim);font-size:16px;max-width:42ch}
 .go{display:inline-flex;align-items:center;min-height:48px;margin-top:auto;padding:10px 20px;border-radius:99px;background:var(--c);color:#0a1238;font-weight:700;text-decoration:none}
 .go::after{content:"";position:absolute;inset:0}
@@ -63,9 +65,9 @@ h2{font-size:clamp(23px,2.15vw,34px);line-height:1.15;font-weight:600}
 .tft{margin:0!important;border:0!important;opacity:1!important;background:#eef2ff;color:#434d7c}
 @media(max-width:1080px){h1{font-size:clamp(38px,5.6vw,54px)}.ai{grid-template-columns:minmax(0,1fr)}.courses{grid-template-columns:1fr 1fr}.course:nth-child(3){border-left:0}.course:nth-child(3) .txt{padding-left:var(--side)}.sky{height:230px}.hero{grid-template-columns:1fr;align-items:start}}
 @media(max-width:640px){h1{font-size:clamp(25px,8.2vw,44px)}.top i{display:none}.top .wrap{gap:6px 14px}.hero{padding-top:20px}.hero p{font-size:17px}.courses{grid-template-columns:1fr}.course+.course{border-left:0}.course .txt,.course:first-child .txt{padding:18px var(--side) 34px}.txt p:not(.level){margin-bottom:18px}h2{font-size:27px}.sky{height:186px}.ai p{font-size:17px}}
-.ai-jump{margin-left:auto;flex:none;font-weight:550;color:#fff;text-decoration-color:#8297df}
-.ai-jump:hover{color:#ffd60a}
-.top .ai-jump+.tlang{margin-left:0}
+.links{margin-left:auto;display:flex;flex-wrap:wrap;gap:0 22px}.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:550;color:#fff;text-decoration-color:#8297df}
+.links a:hover{color:#ffd60a}
+.top .links+.tlang{margin-left:0}
 .ai{scroll-margin-top:0;align-items:start}
 .ai .label{font-size:13px;line-height:1.4;letter-spacing:.09em;font-weight:650;text-transform:uppercase;margin-bottom:16px;color:#40518a}
 .ai h2{max-width:25ch;font-size:clamp(24px,2.2vw,34px)}
@@ -90,9 +92,9 @@ h2{font-size:clamp(23px,2.15vw,34px);line-height:1.15;font-weight:600}
 .ai .sources h3{font-size:16px}
 .ai .paper{display:none}
 @media(max-width:1080px){.ai h2{max-width:36ch}.ai .statement{max-width:unset}.ai .actions{margin:14px 0 5px}.ai .label{margin-bottom:8px}}
-@media(max-width:760px){.top i{display:none}.top .wrap{flex-wrap:wrap;gap:0 16px}}
-@media(max-width:580px){.ai dl>div{grid-template-columns:1fr;gap:7px}.ai dt small{display:inline;margin-left:4px}.ai .authorship{padding:12px 15px}.ai .sources{padding:16px}.top .wrap{font-size:14px;gap:2px 10px}}
-@media(max-width:410px){.top .wrap{font-size:13px}.top .wrap>span:first-child{flex:1;min-width:0}.ai-jump{font-size:13px}}
+@media(max-width:940px){.top i{display:none}}
+@media(max-width:760px){.top .wrap{flex-wrap:wrap;gap:0 16px}}
+@media(max-width:580px){.ai dl>div{grid-template-columns:1fr;gap:7px}.ai dt small{display:inline;margin-left:4px}.ai .authorship{padding:12px 15px}.ai .sources{padding:16px}.top .wrap{gap:0 10px;padding-block:8px 4px}.top .wrap>span:first-child{flex:1;min-width:0}.top .tlang{order:2}.links{order:3;flex:1 0 100%;margin:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @page{size:A4;margin:15mm 17mm}
 @media print{
@@ -121,14 +123,14 @@ h2{font-size:clamp(23px,2.15vw,34px);line-height:1.15;font-weight:600}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><span>Lviv Polytechnic<i> National University, Department of Information Protection</i></span><a class="ai-jump" href="#ai">AI disclosure</a></div></header>
+<header class="top"><div class="wrap"><span>Lviv Polytechnic<i> National University, Department of Information Protection</i></span><nav class="links" aria-label="Quick links"><a href="./wireless/desktop.html">Desktop</a><a href="#ai">AI disclosure</a></nav></div></header>
 <main>
 <section class="hero"><h1>Wireless security ranges</h1><div><p>Ten labs and three cyber ranges in your browser. No registration needed, and all data is synthetic.</p><a class="try" href="./smereka/#demo">Try the one-minute demo</a></div></section>
 <section class="courses" aria-label="Courses and exercises">
 <article class="course wireless" data-sign="signals"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="txt"><h2>Wireless Labs</h2><p class="level">Course, ten 30-minute labs</p><p>Wireless communication technologies and their security: <span>Wi-Fi</span>, IoT, cellular networks, SDR, UAVs and GNSS.</p><a class="go" href="./wireless/labs.html">Open the labs</a></div></article>
-<article class="course yavir" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./wireless/yavir.svg" alt=""><canvas></canvas></div><div class="txt"><h2>Yavir</h2><p class="level">Beginner level, 12 turns</p><p>A duty shift at a communications site. Check events and decide when to step in. Play solo or as a team of four.</p><a class="go" href="./wireless/range.html">Open Yavir</a></div></article>
-<article class="course tactical" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./tactical/badge.png?v=dub" alt="" data-cut="90"><canvas></canvas></div><div class="txt"><h2>Dub Tactical</h2><p class="level">Intermediate level, seven decisions</p><p>Communications at a field hospital: interference, sensors, satellite positioning. Every answer comes with an explanation.</p><a class="go" href="./tactical/">Open Dub Tactical</a></div></article>
-<article class="course smereka" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./smereka/smereka.svg" alt=""><canvas></canvas></div><div class="txt"><h2>Smereka</h2><p class="level">Advanced level, 17 modules</p><p>Artificial intelligence in <span>Wi-Fi</span> security: train an attack detector and run the night shift at a fictional hospital.</p><a class="go" href="./smereka/">Open Smereka</a></div></article>
+<article class="course yavir" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./wireless/yavir.svg" alt="" data-own="#bd4107 #d9561a"><canvas></canvas></div><div class="txt"><h2>Yavir</h2><p class="level" data-l="1">Beginner level, 12 turns</p><p>A duty shift at a communications site. Check events and decide when to step in. Play solo or as a team of four.</p><a class="go" href="./wireless/range.html">Open Yavir</a></div></article>
+<article class="course tactical" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./tactical/badge.png?v=dub" alt="" data-cut="90" data-own="#233010 #2f4117"><canvas></canvas></div><div class="txt"><h2>Dub Tactical</h2><p class="level" data-l="2">Intermediate level, seven decisions</p><p>Communications at a field hospital: interference, sensors, satellite positioning. Every answer comes with an explanation.</p><a class="go" href="./tactical/">Open Dub Tactical</a></div></article>
+<article class="course smereka" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./smereka/smereka.svg" alt="" data-own="#00785e #17b98c #11284e #4a7ce0"><canvas></canvas></div><div class="txt"><h2>Smereka</h2><p class="level" data-l="3">Advanced level, 17 modules</p><p>Artificial intelligence in <span>Wi-Fi</span> security: train an attack detector and run the night shift at a fictional hospital.</p><a class="go" href="./smereka/">Open Smereka</a></div></article>
 </section>
 <section class="ai" id="ai" aria-labelledby="ai-title">
  <div>
@@ -164,6 +166,6 @@ h2{font-size:clamp(23px,2.15vw,34px);line-height:1.15;font-weight:600}
  </div>
 </section>
 </main>
-<script src="./shared/waterfall.js?v=1"></script>
+<script src="./shared/waterfall.js?v=2"></script>
 </body>
 </html>

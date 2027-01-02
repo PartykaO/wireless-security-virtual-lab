@@ -16,9 +16,12 @@ const FIX={
  'index.html':[
    ['rel="canonical" href="https://partykao.github.io/cyber-range/"','rel="canonical" href="https://partykao.github.io/cyber-range/en/"'],
    ['property="og:url" content="https://partykao.github.io/cyber-range/"','property="og:url" content="https://partykao.github.io/cyber-range/en/"'],
-   ['content="https://partykao.github.io/cyber-range/share.png?v=dub"','content="https://partykao.github.io/cyber-range/en/share.png?v=dub"'],
+   ['content="https://partykao.github.io/cyber-range/share.png?v=2"','content="https://partykao.github.io/cyber-range/en/share.png?v=2"'],
    ['content="uk_UA"','content="en_US"']
  ],
+ 'wireless/labs.html':[['content="https://partykao.github.io/cyber-range/share.png?v=2"','content="https://partykao.github.io/cyber-range/en/share.png?v=2"']],
+ 'wireless/desktop.html':[['content="https://partykao.github.io/cyber-range/share.png?v=2"','content="https://partykao.github.io/cyber-range/en/share.png?v=2"']],
+ 'wireless/range.html':[['content="https://partykao.github.io/cyber-range/share.png?v=2"','content="https://partykao.github.io/cyber-range/en/share.png?v=2"']],
  'ranges/index.html':[
    ['rel="canonical" href="https://partykao.github.io/cyber-range/"','rel="canonical" href="https://partykao.github.io/cyber-range/en/"'],
    ['content="https://partykao.github.io/cyber-range/share.png"','content="https://partykao.github.io/cyber-range/en/share.png"']
@@ -43,7 +46,7 @@ const FIX={
  'smereka/js/ui.js':[["const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c;","return Math.abs(n) === 1 ? a : c;"],["num(100 * x, d) + '\\u00a0%'","num(100 * x, d) + '%'"],["s.slice(0, o).includes(',')","s.slice(0, o).includes('.')"]],
  'smereka/js/posts/p01.js':[["3) + '\\u00a0%'","3) + '%'",2]],
  'smereka/js/posts/p13.js':[["+ '\\u00a0%'","+ '%'",2]],
- 'sw.js':[["'ranges-3'","'ranges-en-3'"],["x.startsWith('ranges-')&&!x.startsWith('ranges-en-')","x.startsWith('ranges-en-')"]]
+ 'sw.js':[["'ranges-4'","'ranges-en-4'"],["x.startsWith('ranges-')&&!x.startsWith('ranges-en-')","x.startsWith('ranges-en-')"]]
 };
 /* назва курсу: англійському читачеві TBZZ, LR і robota нічого не кажуть, тож файли звуться Wireless_Lab06_… замість TBZZ_LR06_…
    Поле type усередині файлів JSON спільне для обох мов: за ним панель викладача й редактор звітів упізнають роботу. */

@@ -1,4 +1,9 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><script src="../shared/lang.js?v=3"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Навчання на вузлі «Явір» · ТБЗЗ</title>
+<meta name="description" content="Кіберполігон початкового рівня: 12 ходів на вузлі зв’язку проти активного супротивника, самостійно або вчотирьох.">
+<meta property="og:title" content="Кіберполігон «Явір»">
+<meta property="og:description" content="Кіберполігон початкового рівня: 12 ходів на вузлі зв’язку проти активного супротивника, самостійно або вчотирьох.">
+<meta property="og:image" content="https://partykao.github.io/cyber-range/share.png?v=2">
+
 <link rel="stylesheet" href="./design-system.css?v=140">
 <style>
 main{padding-top:18px;padding-bottom:48px}h1{font-size:clamp(23px,3vw,32px);margin:2px 0 6px;line-height:1.2}h2{font-size:18px;margin:0 0 9px}h3{font-size:15px;margin:14px 0 6px}
@@ -34,14 +39,14 @@ ol.how{padding-left:20px;margin:8px 0;max-width:80ch}ol.how li{margin:5px 0}
 #app .bar div{border-color:#72cfc8}
 #app .bar .low{border-color:#ffb089}
 @media(max-width:600px){#app .strip{gap:3px}#app .strip span{font-size:11px}#app .row button{min-height:42px}#app .g{grid-template-columns:minmax(0,1fr)}#app .sc{overflow:auto}}
-</style><link rel="icon" type="image/svg+xml" href="./yavir.svg"><link rel="stylesheet" href="./stand/skin.css?v=423"><link rel="stylesheet" href="../shared/path.css?v=4"><style>
+</style><link rel="icon" type="image/svg+xml" href="./yavir.svg"><link rel="stylesheet" href="./stand/skin.css?v=423"><link rel="stylesheet" href="../shared/path.css?v=5"><style>
 /* «Явір»: темно-синій і кленовий, як на головній сторінці сайту */
 @font-face{font-family:"Unbounded";src:url(../shared/fonts/unbounded-uk.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0400-052F,U+2116}
 @font-face{font-family:"Unbounded";src:url(../shared/fonts/unbounded-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-024F,U+2000-2115}
 @media screen{
 html{background:#0a1238}
 html body.yavir:not(.ws-legacy){--bg:#0a1238;--panel:#121c50;--line:#2b3a86;--text:#f2f5ff;--muted:#bcc8ee;--accent:#ff9d2e;--surface:#1a2768;background:#0a1238;color:#f2f5ff}
-html body.yavir .ws-top{background:#0a1238!important;border-bottom:1px solid #2b3a86!important}
+html body.yavir .ws-brand::before{width:38px;height:38px;background-image:url(./yavir.svg)}html body.yavir .ws-top{background:#0a1238!important;border-bottom:1px solid #2b3a86!important}
 html body.yavir .ws-top .ws-links a[aria-current]{border-bottom-color:#ff9d2e!important}
 html body.yavir main h1{font:600 clamp(23px,2.7vw,38px)/1.18 Unbounded,Golos,sans-serif!important}
 html body.yavir main h2{font:600 18px/1.3 Unbounded,Golos,sans-serif;margin-bottom:12px}
@@ -61,7 +66,7 @@ html body.yavir #app .ev :is(.note,button){margin-right:10px}
 html body.yavir:not(.ws-legacy) #app th{background:#1f2f80;color:#dfe6ff}html body.yavir #app :is(td,th,.act,.log li){border-color:#2b3a86}
 html body.yavir #app .eyebrow{color:#ff9d2e;font:600 15px/1.4 Golos,sans-serif;letter-spacing:0;text-transform:none}
 html body.yavir #app code{background:#0a1238;border-color:#2b3a86}
-html body.yavir:not(.ws-legacy) a{color:#aebfff}html body.yavir:not(.ws-legacy) .range-path a{color:inherit}html body.yavir .tlang a{color:#fff}
+html body.yavir:not(.ws-legacy) a{color:#aebfff}html body.yavir:not(.ws-legacy) .range-path a:not([aria-current]){color:inherit}html body.yavir:not(.ws-legacy) .range-path a[aria-current]{color:#fff}html body.yavir .tlang a{color:#fff}
 html body.yavir :focus-visible{outline-color:#ffd60a}
 html body.yavir:not(.ws-legacy) #app #vf{margin-bottom:16px!important}
 html body.yavir:not(.ws-legacy) #app .shiftHead{padding-right:min(34%,330px);background:#121c50 url(./yavir.svg) no-repeat right clamp(20px,4vw,56px) center/min(23%,210px)!important}
@@ -70,7 +75,7 @@ html body.yavir:not(.ws-legacy) #app .shiftHead{padding-right:min(34%,330px);bac
 footer.range-foot{color:#bcc8ee;padding-block:24px 36px;font-size:14px;line-height:1.6;border-color:#2b3a86}
 footer.range-foot h2{color:#fff}html body.yavir:not(.ws-legacy) footer.range-foot a{color:#ffd60a}
 footer.range-foot .tft-r{display:block;margin-top:4px}
-</style></head><body class="yavir"><div class="range-path"><div><a href="../">Усі курси</a></div></div><div class="ws-top"><div class="ws-top-inner"><a class="ws-brand" href="./labs.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#273954" stroke="#596e91"/><path d="M18 7l9 4v7c0 5.5-4 9-9 11-5-2-9-5.5-9-11v-7z" fill="none" stroke="#b3c2ff" stroke-width="1.7"/><path d="M12 16h3l2-5 3 13 2-8h3" fill="none" stroke="#7edbdc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Лабораторія бездротової безпеки<small>Львівська політехніка · ТБЗЗ</small></span></a><div class="ws-links" role="navigation" aria-label="Основна навігація"><a href="./labs.html">Кабінет</a><a href="./desktop.html">Робочий стіл</a><a href="./cyber-defense.html">Кіберзахист</a><a href="./report-studio.html">Звіти</a><a href="./guide.html">Інструкція</a></div></div></div>
+</style></head><body class="yavir"><nav class="range-path" aria-label="Курси й полігони"><div><a href="../">Усі курси</a><a href="./labs.html">ТБЗЗ</a><a href="./desktop.html">Робочий стіл</a><a href="./range.html" aria-current="page">Явір</a><a href="../tactical/">Дуб Tactical</a><a href="../smereka/">Смерека</a></div></nav><div class="ws-top"><div class="ws-top-inner"><a class="ws-brand" href="./range.html"><span>Явір</span></a><div class="ws-links" role="navigation" aria-label="Основна навігація"><a href="./cyber-defense.html">Кіберзахист</a><a href="./report-studio.html">Звіти</a><a href="./guide.html">Інструкція</a></div></div></div>
 <main><div id="app"></div></main>
 <footer class="range-foot"><div class="wrap"><p class="authorship"><strong>Ольга Партика — авторка ідей та навчальних вправ.</strong></p><p><a href="../#ai" target="_blank" rel="noopener">Авторство та використання ШІ</a></p><p>Львівська політехніка</p></div></footer>
 <script src="./range-model.js?v=2"></script>
@@ -106,7 +111,7 @@ function reviewShift(r){
 let list=r.out.slice(0,st.log.length);
 return shiftBar(r)+'<section class="guideR"><div class="eyebrow">Розбір зміни · варіант '+st.v+'</div><h2>Як змінювалася доступність служб</h2><p>На початку першого ходу: '+list[0].service+' %. Після останнього рішення: '+Math.max(0,r.st.service)+' %.</p><div class="sc"><table><thead><tr><th>Хід</th><th>На початку</th><th>Витрачено часу</th><th>Перевірок</th><th>Рішення та наслідки</th></tr></thead><tbody>'+list.map(o=>'<tr><td>'+R.clock(o.turn)+'</td><td>'+o.service+' %</td><td>'+o.spent+' / '+R.POINTS+'</td><td>'+o.results.filter(([d])=>d.startsWith("chk:")).length+'</td><td>'+(o.results.length?'<details><summary>Дії: '+o.results.length+'</summary>'+o.results.map(([a,msg])=>'<p>'+esc(a.startsWith('chk:')?'Перевірка':R.ACT[a]?.t||a)+' · '+esc(msg)+'</p>').join('')+'</details>':'Без дій')+'</td></tr>').join('')+'</tbody></table></div><p class="note">Між початками ходів на служби могли вплинути і ваші рішення, і нові події. Виберіть один хід і поясніть, що доводить журнал.</p>'+(st.done?'<a href="./report-studio.html?lab=10&v='+st.v+'">Оформити звіт ЛР 10 →</a>':'')+'</section>'}
 function start(){
- return '<section class="shiftHead"><div class="eyebrow">ТБЗЗ · ЛР 10 · Кіберполігон</div><h1>Чергова зміна «Явір»</h1><p style="max-width:78ch">Ваша команда захищає вузол зв’язку протягом однієї модельної години. Проти вас діє керований правилами супротивник. Він має мету, пробує різні шляхи й змінює план, якщо шлях закрито. Звичайні події часто виглядають так само, як ворожі, тож розрізнити їх допомагає перевірка.</p><div class="row"><button class="primary" data-go>Почати зміну · варіант '+st.v+'</button><span>12 ходів · 4 ролі · 3 одиниці часу на хід</span></div></section>'+
+ return '<section class="shiftHead"><div class="eyebrow">Кіберполігон початкового рівня, до ЛР 10</div><h1>Чергова зміна «Явір»</h1><p style="max-width:78ch">Ваша команда захищає вузол зв’язку протягом однієї модельної години. Проти вас діє керований правилами супротивник. Він має мету, пробує різні шляхи й змінює план, якщо шлях закрито. Звичайні події часто виглядають так само, як ворожі, тож розрізнити їх допомагає перевірка.</p><div class="row"><button class="primary" data-go>Почати зміну · варіант '+st.v+'</button><span>12 ходів · 4 ролі · 3 одиниці часу на хід</span></div></section>'+
  '<section class="box"><h2>Правила</h2><ol class="how"><li>Зміна триває 12 ходів по 5 хвилин. На кожен хід є три одиниці часу на всю команду.</li><li>У стрічці з’являються події. Перевірка події коштує одиницю й показує, що стоїть за повідомленням.</li><li>Захід, застосований без підтвердженого доказу, теж працює, але частина служб перервається.</li><li>Щоб забрати пристрій супротивника, радіопост має знайти джерело, а керівник – надіслати туди наряд.</li><li>Про інцидент повідомляють тоді, коли є підтверджений доказ.</li></ol><p class="note">Вузол, події й адреси вигадані. Навчання показує дії захисту й не містить інструкцій для нападу.</p></section>'+
  '<section class="box"><h2>Як грати</h2><p><b>Один екран.</b> Усі чотири ролі в одному вікні. Підходить для самостійної роботи й показу на проєкторі.</p><p><b>Команда з чотирьох.</b> Кожен відкриває цей самий варіант і вибирає свою роль. Він бачить лише свої журнали й заходи. Вікна на одному комп’ютері оновлюються самі. '+(online?'На різних комп’ютерах відкрийте спільну зміну нижче.':'На різних комп’ютерах рішення вводить керівник, а решта вставляє код зміни.')+'</p><div class="row"><button class="primary" data-go>Почати зміну, варіант '+st.v+'</button></div></section>'+(online?shared():'');
 }

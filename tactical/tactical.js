@@ -27,12 +27,10 @@ const cases=[
 ['Передавання зміни',['Резервний канал доступний.','Причина завад невідома.','Дані GNSS досі потребують перевірки.'],'Який підсумок передати наступній команді?',['Усі системи в нормі, бо доступний резерв.','Передати стан каналів, невизначеність, час подій і відповідальних за перевірку.','Повідомити про підтверджену координовану атаку.'],'Робочий резерв підтримує зв’язок. Наступній команді потрібні окремі факти, відкриті питання й чітка відповідальність за наступну перевірку.'],
 ['Shift handover',['The backup link is available.','The cause of interference remains unknown.','GNSS data still need verification.'],'What should the next team receive?',['All systems normal because the backup works.','Link status, uncertainties, event times and assigned follow-up checks.','A report of a confirmed coordinated attack.'],'The backup keeps communications available. The next team needs facts, open questions and named responsibilities for verification.']]
 ];
-$('.range-path a:first-child').textContent=t('Усі курси','All courses');
 $('footer .wrap').innerHTML=`<p class="authorship"><strong>${t('Ольга Партика — авторка ідей та навчальних вправ.','Olha Partyka developed the original concepts and authored the exercises.')}</strong></p><p><a href="../#ai" target="_blank" rel="noopener">${t('Авторство та використання ШІ','Authorship and use of AI')}</a></p>`;
 const title=t('Польовий шпиталь','Field hospital');
 document.title=title+' · '+t('Дуб Tactical','Dub Tactical');
-$('#intro').innerHTML='<div class="tag">'+t('Навчальна зміна / 01','Training shift / 01')+'</div><h1>'+title+'</h1><p>'+t('Ви відповідаєте за зв’язок у польовому шпиталі. Ухваліть сім рішень за даними чергової зміни. Після кожного вибору ви отримаєте пояснення.','You are responsible for communications at a field hospital. Make seven decisions using the duty log. Each choice comes with an explanation.')+'</p><small>'+t('Синтетичні дані · Самоперевірка без оцінки за курс','Synthetic data · Ungraded practice')+'</small>';
-$('#back').textContent=t('← До цивільного полігону','← Return to the civilian range');
+$('#intro').innerHTML='<div class="tag">'+t('Кіберполігон середнього рівня','Intermediate cyber range')+'</div><h1>'+title+'</h1><p>'+t('Ви відповідаєте за зв’язок у польовому шпиталі. Ухваліть сім рішень за даними чергової зміни. Після кожного вибору ви отримаєте пояснення.','You are responsible for communications at a field hospital. Make seven decisions using the duty log. Each choice comes with an explanation.')+'</p><small>'+t('Синтетичні дані · Самоперевірка без оцінки за курс','Synthetic data · Ungraded practice')+'</small>';
 const box=$('#task'), answers=[];
 const record=i=>cases[i][en?3:2];
 function render(){
