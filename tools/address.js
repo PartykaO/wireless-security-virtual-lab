@@ -31,7 +31,7 @@ const way=(up,to,t,en,og)=>`<!doctype html>
 `;
 const title=f=>(rd(f).match(/<title>([^<]*)<\/title>/)||[,'Wireless Labs'])[1];
 const list=[...pages.map(f=>[f,'wireless/'+f]),['ai-range/index.html','smereka/'],['ai-range/tactical.html','tactical/']],copies=['sensor.py','illustrated-guide.pdf'];
-const HOOK=/\n?<script>\/\* розділи практичного курсу[^\n]*<\/script>/,KEYS='channel|mod|measure|guide|wifi|sdrLab|frames|flightlog|signatures|perimeter|threat|security5|gnss|course|resilience|audit|pr[1-5]';
+const HOOK=/\n?<script>\/\* розділи практичного курсу[^\n]*?<\/script>/,KEYS='channel|mod|measure|guide|wifi|sdrLab|frames|flightlog|signatures|perimeter|threat|security5|gnss|course|resilience|audit|pr[1-5]';
 for(const en of ['','en/']){
  for(const [from,to] of list){const f=en+from;const page=en+(to.endsWith('/')?to+'index.html':to);if(name===OLD)wr(f,way('../'.repeat(from.split('/').length-1),to,title(page),en,card(page)));else if(fs.existsSync(R+f)&&rd(f).includes(MARK))fs.unlinkSync(R+f)}
  /* ці файли завантажують і поза браузером, тож на старій адресі лежать копії */
