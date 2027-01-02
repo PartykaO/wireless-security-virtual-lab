@@ -15,6 +15,7 @@ const skip=f=>s=>(KEEP[f]||[]).some(r=>r.test(s));
 const FIX={
  'index.html':[
    ['rel="canonical" href="https://partykao.github.io/cyber-range/"','rel="canonical" href="https://partykao.github.io/cyber-range/en/"'],
+   ['/blob/main/AI.md"','/blob/main/AI.md#authorship-and-use-of-ai-development-history"'],
    ['property="og:url" content="https://partykao.github.io/cyber-range/"','property="og:url" content="https://partykao.github.io/cyber-range/en/"'],
    ['content="https://partykao.github.io/cyber-range/share.png?v=2"','content="https://partykao.github.io/cyber-range/en/share.png?v=2"'],
    ['content="uk_UA"','content="en_US"']
