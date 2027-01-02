@@ -10648,5 +10648,21 @@
 "<1></1> <2><span>Курс ТБЗЗ</span><3></3></2>":"<1></1> <2><span>Wireless Labs</span><3></3></2>",
 "Якщо у програмі вже є ваша робота з іншим варіантом, вона не зміниться без вашої згоди. У додаткових тренажерах ЛР 10 діють 30 варіантів. Після 30 нумерація повторюється.":"If an app already contains your work for another variant, it will not change without your consent. The extra trainers for Lab 10 use 30 variants. After 30, the numbering repeats.",
 "<1>Усі курси й полігони</1><2>Робочий стіл</2>":"<1>All courses and ranges</1><2>Desktop</2>",
-"До курсу ТБЗЗ":"Back to the Wireless Labs course"
+"До курсу ТБЗЗ":"Back to the Wireless Labs course",
+"<span>Львівська політехніка<i>, кафедра захисту інформації</i></span><1>Декларація про ШІ</1>":"<span>Lviv Polytechnic<i> National University, Department of Information Protection</i></span><1>AI disclosure</1>",
+"Оновлено 2 січня 2027 року":"Updated 2 January 2027",
+"Завантажити PDF":"Download PDF",
+"Друкувати":"Print",
+"Історія розроблення":"Development history",
+"Курс ТБЗЗ та кіберполігони «Явір», Tactical і «Смерека»":"Wireless Labs and the Yavir, Tactical and Smereka cyber ranges",
+"Авторка ідеї, концепції та навчальних вправ — Ольга Партика.":"Olha Partyka conceived the project, developed its educational concept and wrote the exercises.",
+"Авторка визначила навчальні цілі й методику та відповідає за зміст матеріалів і їх використання в навчанні.":"The author defined the learning objectives and teaching methods. She is responsible for the materials and their use in teaching.",
+"Технології генеративного штучного інтелекту використано для реалізації авторського задуму, програмування, візуалізації та мовного опрацювання матеріалів. У запитах описували навчальну мету, умови сценарію й вимоги до інтерфейсу. Результати уточнювали за відгуками про роботу тренажерів. Інструменти застосовували у грудні 2026 року та січні 2027 року.":"Generative AI tools helped bring the author’s concept to life through programming, visualisation and language editing. The prompts specified the learning objectives, scenario conditions and interface requirements. Feedback on the simulations guided further revisions. The tools were used in December 2026 and January 2027.",
+"Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.":"Help with programming, texts, graphics, translation and testing.",
+"Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.":"Help with programming, texts, graphics, translation and testing.",
+"Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.":"Help with programming, texts, graphics, translation and testing.",
+"За задумом авторки «Явір» призначено для студентів молодших курсів. Під час доопрацювання завдання зі стійкості зв’язку в польовому шпиталі виокремлено в самостійну вправу.":"The author designed Yavir for students in the early years of their degree. During revision, the field hospital scenario became a separate exercise on communications resilience.",
+"В обох мовних версіях перевірено запуск зміни в «Яворі», розрахунки для п’яти порогів детектора в «Смереці» та підрахунок балів у Tactical за правильних і хибних відповідей. Також перевірено чотири завдання на віртуальному робочому столі.":"Tests in both languages covered starting a shift in Yavir, calculations for five detection thresholds in Smereka and scoring for correct and incorrect answers in Tactical. The four tasks on the virtual desktop were also checked.",
+"Результати вправ слугують для самоперевірки. Оцінку за навчальну роботу визначає викладач.":"Exercise results support self-assessment. The instructor determines the academic grade.",
+"<span>Ольга Партика · Кафедра захисту інформації<br>Національний університет «Львівська політехніка»</span><1>Wireless Security Ranges</1>":"<span>Olha Partyka · Department of Information Protection<br>Lviv Polytechnic National University</span><1>Wireless Security Ranges</1>"
 }

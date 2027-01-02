@@ -63,12 +63,65 @@ h2{font-size:clamp(23px,2.15vw,34px);line-height:1.15;font-weight:600}
 .tft{margin:0!important;border:0!important;opacity:1!important;background:#eef2ff;color:#434d7c}
 @media(max-width:1080px){h1{font-size:clamp(38px,5.6vw,54px)}.ai{grid-template-columns:minmax(0,1fr)}.courses{grid-template-columns:1fr 1fr}.course:nth-child(3){border-left:0}.course:nth-child(3) .txt{padding-left:var(--side)}.sky{height:230px}.hero{grid-template-columns:1fr;align-items:start}}
 @media(max-width:640px){h1{font-size:clamp(25px,8.2vw,44px)}.top i{display:none}.top .wrap{gap:6px 14px}.hero{padding-top:20px}.hero p{font-size:17px}.courses{grid-template-columns:1fr}.course+.course{border-left:0}.course .txt,.course:first-child .txt{padding:18px var(--side) 34px}.txt p:not(.level){margin-bottom:18px}h2{font-size:27px}.sky{height:186px}.ai p{font-size:17px}}
-@page{size:A4;margin:20mm}
-@media print{.top,.hero,.courses,.tft-r,.tft-h{display:none!important}body,.ai,.tft{background:#fff;color:#000;padding:0}.ai{display:block}.ai h2{font-size:19pt;margin-bottom:12pt}.ai p{font-size:12pt;max-width:none}.ai a{color:#000}.tft{margin-top:18pt!important}}
+.ai-jump{margin-left:auto;flex:none;font-weight:550;color:#fff;text-decoration-color:#8297df}
+.ai-jump:hover{color:#ffd60a}
+.top .ai-jump+.tlang{margin-left:0}
+.ai{scroll-margin-top:0;align-items:start}
+.ai .label{font-size:13px;line-height:1.4;letter-spacing:.09em;font-weight:650;text-transform:uppercase;margin-bottom:16px;color:#40518a}
+.ai h2{max-width:25ch;font-size:clamp(24px,2.2vw,34px)}
+.ai .date{font-size:15px;color:#505f89;margin-top:14px}
+.ai .actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
+.ai .actions>*{padding:10px 19px;min-height:46px;border-radius:30px;border:1px solid #354b93;background:none;font:600 15px/1.4 Golos,system-ui,sans-serif;color:#202f65;cursor:pointer;text-decoration:none}
+.ai .actions a{background:#192863;color:white;border-color:#192863}
+.ai .actions>*:hover{background:#31499b;border-color:#31499b;color:white}
+.ai :focus-visible{outline-color:#1c36b4}
+.ai .history{font-size:15px;display:inline-block;padding:8px 0}
+.ai .statement{max-width:74ch;min-width:0}
+.ai .scope{font-weight:650;font-size:18px}
+.ai .authorship{border-left:4px solid #314fae;background:#fff;padding:13px 18px;font-size:18px}
+.ai dl{margin:24px 0 28px;border-bottom:1px solid #bdc8e8}
+.ai dl>div{display:grid;grid-template-columns:9rem 1fr;gap:16px;padding:17px 0;border-top:1px solid #bdc8e8}
+.ai dt small{display:block;font-size:14px;color:#53648b;margin-top:3px}
+.ai dd{margin:0;line-height:1.55}
+.ai h3{font-size:20px;line-height:1.3;margin:0 0 10px}
+.ai .sources{margin-top:24px;background:#dfe7fb;padding:19px 22px}
+.ai .sources p{font-size:15px}
+.ai .sources p+p{margin-top:7px}
+.ai .sources h3{font-size:16px}
+.ai .paper{display:none}
+@media(max-width:1080px){.ai h2{max-width:36ch}.ai .statement{max-width:unset}.ai .actions{margin:14px 0 5px}.ai .label{margin-bottom:8px}}
+@media(max-width:760px){.top i{display:none}.top .wrap{flex-wrap:wrap;gap:0 16px}}
+@media(max-width:580px){.ai dl>div{grid-template-columns:1fr;gap:7px}.ai dt small{display:inline;margin-left:4px}.ai .authorship{padding:12px 15px}.ai .sources{padding:16px}.top .wrap{font-size:14px;gap:2px 10px}}
+@media(max-width:410px){.top .wrap{font-size:13px}.top .wrap>span:first-child{flex:1;min-width:0}.ai-jump{font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ .top,.hero,.courses,.tft,.ai .actions,.ai .history{display:none!important}
+ html,body,.ai{background:white;color:#10213a;padding:0;font:10.4pt/1.37 Golos,Arial,sans-serif}
+ .ai{display:block;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .ai .statement,.ai p,.ai h2{max-width:none}
+ .ai .label{font-size:9pt;padding-bottom:6pt;margin-bottom:9pt;border-bottom:1.5pt solid #1b3156}
+ .ai h2{font:700 19pt/1.12 Golos,Arial,sans-serif}
+ .ai .date{font-size:9pt;margin:4pt 0 10pt}
+ .ai .scope{font-size:11pt}
+ .ai p,.ai dd{font-size:10.3pt;line-height:1.38}
+ .ai p+p{margin-top:5pt}
+ .ai .authorship{font-size:11pt;background:#eef3fc;padding:7pt 10pt}
+ .ai dl{margin:9pt 0}
+ .ai dl>div{grid-template-columns:85pt 1fr;gap:9pt;padding:7pt 0}
+ .ai dt small{font-size:9pt;margin-top:1pt}
+ .ai a{color:#173c69;text-decoration:underline;text-underline-offset:1.5pt}
+ .ai h3{font-size:11pt;margin:0 0 4pt}
+ .ai .sources{margin-top:9pt;padding:7pt 10pt;background:#f0f4fc}
+ .ai .sources h3{font-size:10pt}
+ .ai .sources p{font-size:9pt;line-height:1.35}
+ .ai .sources p+p{margin-top:3pt}
+ .ai .paper{display:flex;align-items:center;justify-content:space-between;gap:8pt;font-size:8.5pt;padding-top:7pt;margin-top:10pt;border-top:1px solid #ccd5ec}
+}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><span>Львівська політехніка<i>, кафедра захисту інформації</i></span></div></header>
+<header class="top"><div class="wrap"><span>Львівська політехніка<i>, кафедра захисту інформації</i></span><a class="ai-jump" href="#ai">Декларація про ШІ</a></div></header>
 <main>
 <section class="hero"><h1>Полігони з бездротової безпеки</h1><div><p>Десять лабораторних і три кіберполігони в браузері. Реєстрація не потрібна, усі дані синтетичні.</p><a class="try" href="./smereka/#demo">Спробувати демо на хвилину</a></div></section>
 <section class="courses" aria-label="Курси й вправи">
@@ -77,9 +130,39 @@ h2{font-size:clamp(23px,2.15vw,34px);line-height:1.15;font-weight:600}
 <article class="course tactical" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./tactical/badge.png" alt="" data-cut="90"><canvas></canvas></div><div class="txt"><h2>Tactical</h2><p class="level">Середній рівень, сім рішень</p><p>Зв’язок у польовому шпиталі: завади, сенсори, супутникові координати. Пояснення після кожної відповіді.</p><a class="go" href="./tactical/">Відкрити Tactical</a></div></article>
 <article class="course smereka" data-sign="emblem"><div class="sky" aria-hidden="true"><img src="./smereka/smereka.svg" alt=""><canvas></canvas></div><div class="txt"><h2>Смерека</h2><p class="level">Поглиблений рівень, 17 модулів</p><p>Штучний інтелект у безпеці <span>Wi-Fi</span>: навчіть детектор атак і проведіть нічну зміну у вигаданій лікарні.</p><a class="go" href="./smereka/">Відкрити «Смереку»</a></div></article>
 </section>
-<section class="ai" id="ai"><h2>Авторство та використання ШІ</h2>
-<div><p>Ольга Партика — авторка ідей та навчальних вправ платформи. Вона визначила навчальну концепцію, методичні вимоги й педагогічні рішення та відповідає за зміст матеріалів і їх застосування в освітньому процесі.</p>
-<p>Утілити цей задум допомогли інструменти генеративного ШІ Claude (Anthropic), ChatGPT і Codex (OpenAI). Їх використано для програмування, підготовки матеріалів, оформлення, перекладу й тестування. <a href="https://github.com/PartykaO/cyber-range/blob/main/AI.md">Історія розроблення</a></p></div></section>
+<section class="ai" id="ai" aria-labelledby="ai-title">
+ <div>
+  <p class="label">Академічна доброчесність</p>
+  <h2 id="ai-title">Декларація про використання штучного інтелекту</h2>
+  <p class="date">Оновлено 2 січня 2027 року</p>
+  <div class="actions">
+   <a href="./AI_Declaration.pdf" download>Завантажити PDF</a>
+   <button type="button" onclick="window.print()">Друкувати</button>
+  </div>
+  <a class="history" href="https://github.com/PartykaO/cyber-range/blob/main/AI.md">Історія розроблення</a>
+ </div>
+ <div class="statement">
+    <p class="scope">Курс ТБЗЗ та кіберполігони «Явір», Tactical і «Смерека»</p>
+    <p class="authorship"><strong>Авторка ідеї, концепції та навчальних вправ — Ольга Партика.</strong></p>
+    <p>Авторка визначила навчальні цілі й методику та відповідає за зміст матеріалів і їх використання в навчанні.</p>
+    <p class="purpose">Технології генеративного штучного інтелекту використано для реалізації авторського задуму, програмування, візуалізації та мовного опрацювання матеріалів. У запитах описували навчальну мету, умови сценарію й вимоги до інтерфейсу. Результати уточнювали за відгуками про роботу тренажерів. Інструменти застосовували у грудні 2026 року та січні 2027 року.</p>
+    <dl>
+     <div><dt><a href="https://claude.ai/">Claude</a> <small>Anthropic</small></dt><dd>Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.</dd></div>
+     <div><dt><a href="https://chatgpt.com/">ChatGPT</a> <small>OpenAI</small></dt><dd>Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.</dd></div>
+     <div><dt><a href="https://openai.com/codex/">Codex</a> <small>OpenAI</small></dt><dd>Допомога з програмуванням, текстами, графікою, перекладом і тестуванням.</dd></div>
+    </dl>
+    <h3>Доопрацювання й перевірка</h3>
+    <p>За задумом авторки «Явір» призначено для студентів молодших курсів. Під час доопрацювання завдання зі стійкості зв’язку в польовому шпиталі виокремлено в самостійну вправу.</p>
+    <p>В обох мовних версіях перевірено запуск зміни в «Яворі», розрахунки для п’яти порогів детектора в «Смереці» та підрахунок балів у Tactical за правильних і хибних відповідей. Також перевірено чотири завдання на віртуальному робочому столі.</p>
+    <p>Результати вправ слугують для самоперевірки. Оцінку за навчальну роботу визначає викладач.</p>
+    <div class="sources">
+     <h3>Нормативні джерела</h3>
+     <p><a href="https://lpnu.ua/polozhennia-pro-vykorystannia-shtuchnoho-intelektu">Положення Львівської політехніки про використання ШІ</a>, п. 3.8 і 3.9.1, наказ № 493-1-10 від 03.07.2026.</p>
+     <p><a href="https://zakon.rada.gov.ua/laws/show/4742-20#Text">Закон України «Про академічну доброчесність»</a>, ч. 4 ст. 8.</p>
+    </div>
+  <div class="paper"><span>Ольга Партика · Кафедра захисту інформації<br>Національний університет «Львівська політехніка»</span><a href="./#ai">Wireless Security Ranges</a></div>
+ </div>
+</section>
 </main>
 <script src="./shared/waterfall.js?v=1"></script>
 </body>
