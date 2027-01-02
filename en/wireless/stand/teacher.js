@@ -31,7 +31,7 @@ async function take(files){
  files=[...files];if(!files.length)return;$('#msg').textContent='Checking…';const bad=[];let add=0,skip=0;
  for(const f of files){let items=[];try{if(/\.zip$/i.test(f.name))items=await unzip(await f.arrayBuffer());else if(/\.(json|txt|html?)$/i.test(f.name)&&f.size<5e6)items=[[f.webkitRelativePath||f.name,text(new Uint8Array(await f.arrayBuffer()))]];else skip++}catch(e){bad.push(f.name+': '+e.message);continue}
   for(const [p,t] of items){const r=await one(p,t);if(list.some(x=>x.who===r.who&&x.file===r.file&&x.src===t))continue;r.src=t;list.push(r);add++}}
- marks();draw();$('#msg').textContent=[add?'Submissions added: '+add+'.':list.length?'There are no new submissions.':'No reports found. TXT files or a ZIP archive from the VNS are needed.',skip?'Other files skipped: '+skip+'.':'',...bad].filter(Boolean).join(' ')}
+ marks();draw();$('#msg').textContent=[add?'Submissions added: '+add+'.':list.length?'There are no new submissions.':'No reports found. TXT files or a ZIP archive from Moodle are needed.',skip?'Other files skipped: '+skip+'.':'',...bad].filter(Boolean).join(' ')}
 
 
 const grams=s=>{const w=s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[],g=new Set();for(let i=0;i+2<w.length;i++)g.add(w.slice(i,i+3).join(' '));return g};

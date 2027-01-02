@@ -16,10 +16,10 @@ const addr=(p,n)=>{if(!v)return p;const [a,b]=p.split('#'),[f,q]=a.split('?'),u=
 function paint(){
  $$('a[data-p]').forEach(a=>a.setAttribute('href',addr(a.dataset.p,+a.dataset.n)));
  R.forEach(r=>{const e=$('#lab'+r.L.n);e.classList.toggle('next',r.L.n===nx);e.classList.toggle('full',r.p===1);[...$('.ph',e).children].forEach((i,k)=>i.className=r.steps[k]?'on':r.p>0&&r.p<1&&r.step===CAT.PH[k][0]?'now':'');
-  $('.st b',e).textContent=r.sent?'submitted to the VNS':r.p===1?(r.saved?'report saved':'completed'):r.p>0?Math.round(r.p*100)+'%, '+r.min+' min':'30 min';$('.ln .btn',e).textContent=r.p>0&&r.p<1?'Continue':'Open';$('[data-sent]',e).checked=r.sent});
+  $('.st b',e).textContent=r.sent?'submitted in Moodle':r.p===1?(r.saved?'report saved':'completed'):r.p>0?Math.round(r.p*100)+'%, '+r.min+' min':'30 min';$('.ln .btn',e).textContent=r.p>0&&r.p<1?'Continue':'Open';$('[data-sent]',e).checked=r.sent});
  $('#skills').replaceChildren(...R.map(r=>h('tr',h('th',{scope:'row'},h('a',{href:addr('./stand.html?lab='+r.L.n,r.L.n)},h('span',String(r.L.n)),h('i.l',r.L.t),h('i.s',SHORT[r.L.n-1]))),...Object.keys(CAT.SK).map(k=>{const [a,b]=r.sk[k];return h('td',a?String(a):h('small',String(a)),h('small',' of '+b),h('i',{style:'--p:'+100*a/b+'%'}))}))));
  const ok=R.reduce((a,r)=>a+r.ok,0),all=R.reduce((a,r)=>a+r.all,0),m=R.reduce((a,r)=>a+r.min,0),full=R.filter(r=>r.p===1).length;
- $('#totals').replaceChildren(...[['Labs completed',full+' of 10'],['Items completed',ok+' of '+all],['Time at the bench',m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'],['Submitted to the VNS',R.filter(r=>r.sent).length+' of 10']].map(([a,b])=>h('div',h('dt',a),h('dd',b))));
+ $('#totals').replaceChildren(...[['Labs completed',full+' of 10'],['Items completed',ok+' of '+all],['Time at the bench',m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'],['Submitted in Moodle',R.filter(r=>r.sent).length+' of 10']].map(([a,b])=>h('div',h('dt',a),h('dd',b))));
  $('#variant').textContent=v?'Variant '+v:'Enter your variant';if(rig){rig.refresh();rig.redraw()}search()}
 
 
@@ -72,7 +72,7 @@ function dlg(title,...kids){const D=h('dialog',{'aria-label':title},h('div.dlg',
 function variantDialog(go){
  const i=h('input',{type:'text',inputmode:'numeric',id:'vv',value:v?String(v):'',autocomplete:'off',placeholder:'1–99'}),m=h('p.fb.no',{role:'alert',hidden:true});
  const set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.hidden=false;m.textContent='Enter a number from 1 to 99.';i.focus();return}CAT.setVariant(x);D.close();load();if(go)open(go)};
- const D=dlg('Your variant',h('p','Your instructor gives you the number. It is the same for all ten labs: your data are generated from it.'),h('div.q',h('label',{for:'vv'},'Variant from 1 to 99'),h('div.in',i,h('button.btn',{type:'button',onclick:set},go?'Open Lab '+go:'Save')),m));i.onkeydown=e=>{if(e.key==='Enter')set()};i.focus();i.select()}
+ const D=dlg('Your variant',h('p','Your instructor gives you the number. It is the same for all ten labs: your data are generated from it. Just exploring? Any number from 1 to 99 will do.'),h('div.q',h('label',{for:'vv'},'Variant from 1 to 99'),h('div.in',i,h('button.btn',{type:'button',onclick:set},go?'Open Lab '+go:'Save')),m));i.onkeydown=e=>{if(e.key==='Enter')set()};i.focus();i.select()}
 $('#variant').onclick=()=>variantDialog();
 const th=$('#theme'),icon=()=>th.replaceChildren(K.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon'));icon();th.onclick=()=>{CAT.setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');icon()};
 

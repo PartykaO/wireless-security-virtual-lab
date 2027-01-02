@@ -14,7 +14,7 @@ const vb=t&&t.vars?h('button.v',{type:'button',onclick:()=>ask()},v?'Variant '+v
 const bar=h('header.bar',h('a.home',{href:'./labs.html#practice','aria-label':'To the home page'},K.svg('0 0 68 60','<path d="M3 48h11l5-9 5 9h6l9-41 10 41h5l4-13 5 13h3" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 57h62" stroke="#6c7882" stroke-width="3"/>')),h('div.which',wb,pop),h('div.side',vb,th));
 function ask(){
  const i=h('input',{type:'text',inputmode:'numeric',id:'vv',value:v?String(v):'',autocomplete:'off',placeholder:'1–99'}),m=h('p.fb.no',{role:'alert',hidden:true}),set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.hidden=false;m.textContent='Enter a number from 1 to 99.';i.focus();return}CAT.setVariant(x);location.href='./tasks.html?t='+t.id+'&v='+x};
- const D=h('dialog',{'aria-label':'Your variant'},h('div.dlg',h('button.x',{type:'button','aria-label':'Close',onclick:()=>D.close()},K.icon('no')),h('h2','Your variant'),h('p','Your instructor gives you the number. It is the same for the labs and the tasks.'),h('div.q',h('label',{for:'vv'},'Variant from 1 to 99'),h('div.in',i,h('button.btn',{type:'button',onclick:set},'Save')),m)));
+ const D=h('dialog',{'aria-label':'Your variant'},h('div.dlg',h('button.x',{type:'button','aria-label':'Close',onclick:()=>D.close()},K.icon('no')),h('h2','Your variant'),h('p','Your instructor gives you the number. It is the same for the labs and the tasks. Just exploring? Any number from 1 to 99 will do.'),h('div.q',h('label',{for:'vv'},'Variant from 1 to 99'),h('div.in',i,h('button.btn',{type:'button',onclick:set},'Save')),m)));
  D.addEventListener('close',()=>D.remove());D.addEventListener('click',e=>{if(e.target===D)D.close()});document.body.append(D);D.showModal();i.onkeydown=e=>{if(e.key==='Enter')set()};i.focus();i.select()}
 
 const app=$('#app');
@@ -49,7 +49,7 @@ if(!t){
   let own=false;for(const L of live){const x=L.lines();if(x.length)o.push(...x,'');own=own||L.own}
   if(!own)ask1.forEach(([k,q],i)=>o.push((i+1)+'. '+q,'  '+(String(c.get(k)).trim().replace(/\n/g,'\r\n  ')||'–'),''));
   o.push('The data are for training. Answers with explanations are checked by the instructor.','');save();c.file('Wireless_'+t.id+(t.vars?'_V'+V:'')+'.txt',o.join('\r\n'),'text/plain');
-  note.textContent=a===b?'The report is saved. Submit the file to the VNS if your instructor asks for it.':'The report is saved, but there are empty fields: '+(b-a)+'.'}
+  note.textContent=a===b?'The report is saved. Submit the file in Moodle if your instructor asks for it.':'The report is saved, but there are empty fields: '+(b-a)+'.'}
  const wipe=()=>{const D=h('dialog',{'aria-label':'Clear the answers'},h('div.dlg',h('h2','Clear the answers?'),h('p','The answers to this task will disappear from the browser. Saved report files will stay.'),h('div.acts',h('button.btn',{type:'button',onclick:()=>{try{localStorage.removeItem(key)}catch{}location.reload()}},'Clear'),h('button.btn.alt',{type:'button',onclick:()=>D.close()},'Cancel'))));D.addEventListener('close',()=>D.remove());document.body.append(D);D.showModal()};
  const more=()=>h('p.more',h('a',{href:url('guide','lab='+t.lab)+'#prep'},'Theory for Lab '+t.lab),h('a',{href:url('tasks')},'All tasks'),h('button.txt',{type:'button',onclick:wipe},'Clear the answers'));
  const dl=()=>h('button.btn.dl',{type:'button',onclick:proto},'Download the report'),top=dl();top.append(sm);
