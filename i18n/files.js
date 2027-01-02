@@ -1,7 +1,7 @@
 /* Які файли входять до англійської версії, що лишається як є і які правки коду потрібні для англійської. */
 'use strict';
 const path=require('path'),fs=require('fs'),root=path.join(__dirname,'..');
-const OUT=/^(en|i18n|server|tools|\.git|node_modules)(\/|$)|^(README\.md|AI\.md|TEST_REPORT\.md|\.gitignore|\.nojekyll|404\.html)$|(^|\/)(README\.(md|txt)|test\.js)$/;
+const OUT=/^(en|i18n|server|tools|\.git|node_modules)(\/|$)|^(README\.md|AI\.md|TEST_REPORT\.md|\.gitignore|\.nojekyll|404\.html)$|(^|\/)(README\.(md|txt)|test\.js)$|^(?!index\.html$)[\w.-]+\.(html|py|pdf)$|^ai-range(\/|$)/;
 const walk=(d='',o=[])=>{for(const e of fs.readdirSync(path.join(root,d),{withFileTypes:true})){const f=d?d+'/'+e.name:e.name;if(OUT.test(f))continue;e.isDirectory()?walk(f,o):o.push(f)}return o};
 const files=()=>walk().sort();
 /* файли без перекладу: однакові в обох версіях */

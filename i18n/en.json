@@ -10643,5 +10643,10 @@
 "Номер дає викладач. Він однаковий для всіх десяти робіт: за ним створюються ваші дані. Для знайомства із сайтом підійде будь-яке число від 1 до 99.":"Your instructor gives you the number. It is the same for all ten labs: your data are generated from it. Just exploring? Any number from 1 to 99 will do.",
 "Номер дає викладач, він однаковий для всіх десяти робіт. За номером створюються ваші дані. Для знайомства із сайтом підійде будь-яке число від 1 до 99.":"Your instructor gives you the number; it is the same for all ten labs. Your data are generated from it. Just exploring? Any number from 1 to 99 will do.",
 "Номер дає викладач. Він однаковий для всіх десяти робіт. Для знайомства із сайтом підійде будь-яке число від 1 до 99.":"Your instructor gives you the number. It is the same for all ten labs. Just exploring? Any number from 1 to 99 will do.",
-"Номер дає викладач. Він однаковий для лабораторних і завдань. Для знайомства із сайтом підійде будь-яке число від 1 до 99.":"Your instructor gives you the number. It is the same for the labs and the tasks. Just exploring? Any number from 1 to 99 will do."
+"Номер дає викладач. Він однаковий для лабораторних і завдань. Для знайомства із сайтом підійде будь-яке число від 1 до 99.":"Your instructor gives you the number. It is the same for the labs and the tasks. Just exploring? Any number from 1 to 99 will do.",
+"Вийти до курсу ТБЗЗ":"Back to the Wireless Labs course",
+"<1></1> <2><span>Курс ТБЗЗ</span><3></3></2>":"<1></1> <2><span>Wireless Labs</span><3></3></2>",
+"Якщо у програмі вже є ваша робота з іншим варіантом, вона не зміниться без вашої згоди. У додаткових тренажерах ЛР 10 діють 30 варіантів. Після 30 нумерація повторюється.":"If an app already contains your work for another variant, it will not change without your consent. The extra trainers for Lab 10 use 30 variants. After 30, the numbering repeats.",
+"<1>Усі курси й полігони</1><2>Робочий стіл</2>":"<1>All courses and ranges</1><2>Desktop</2>",
+"До курсу ТБЗЗ":"Back to the Wireless Labs course"
 }

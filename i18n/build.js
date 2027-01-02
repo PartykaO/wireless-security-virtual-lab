@@ -20,7 +20,7 @@ for(const f of C.files()){
 /* позначки версій у файлах «Смереки»: перші вісім знаків SHA-256 */
 for(const d of[C.root,EN]){const p=path.join(d,'smereka/index.html'),a=fs.readFileSync(p,'utf8'),b=a.replace(/"((?:js|css)\/[\w\/.-]+)\?h=[0-9a-f]+"/g,(_,f)=>'"'+f+'?h='+require('crypto').createHash('sha256').update(fs.readFileSync(path.join(d,'smereka',f))).digest('hex').slice(0,8)+'"');if(a!==b)fs.writeFileSync(p,b)}
 /* зайві файли попередніх складань */
-const rm=(d='')=>{for(const e of fs.readdirSync(path.join(EN,d),{withFileTypes:true})){const f=d?d+'/'+e.name:e.name;if(e.isDirectory()){rm(f);if(!fs.readdirSync(path.join(EN,f)).length)fs.rmdirSync(path.join(EN,f))}else if(!seen.has(f)){fs.unlinkSync(path.join(EN,f));console.log('вилучено',f)}}};rm();
+const rm=(d='')=>{for(const e of fs.readdirSync(path.join(EN,d),{withFileTypes:true})){const f=d?d+'/'+e.name:e.name;if(e.isDirectory()){rm(f);if(!fs.readdirSync(path.join(EN,f)).length)fs.rmdirSync(path.join(EN,f))}else if(!seen.has(f)&&!fs.existsSync(path.join(C.root,f))/* переходи зі старих адрес створює tools/address.js */){fs.unlinkSync(path.join(EN,f));console.log('вилучено',f)}}};rm();
 const by={};for(const[f]of miss)by[f]=(by[f]||0)+1;
 console.log('складено',n,'файлів; словник',D.size,'; не перекладено',miss.length);if(miss.length)console.log(Object.entries(by).map(([f,k])=>f+' '+k).join(', '));
 if(process.argv.includes('-v')){for(const w of warn)console.log('увага',w.join(' | ').slice(0,200));if(!miss.length||process.argv.includes('-l'))for(const l of left)console.log('кирилиця',l.join(': '))}

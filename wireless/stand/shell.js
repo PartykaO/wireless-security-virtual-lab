@@ -3,6 +3,9 @@
 'use strict';
 const K=root.K,h=K.h,$=K.$,CAT=root.CAT,CORE=root.CORE;
 const Q=new URLSearchParams(location.search),n=K.clamp(parseInt(Q.get('lab'),10)||1,1,10),C=CAT.L[n-1];
+/* стенд може працювати у вікні віртуального ПК: номер варіанта тоді змінює робочий стіл, а в згорнутому вікні час не йде */
+const hiddenWin=()=>!!window.frameElement?.closest('.window:not(.live),.window[hidden]');
+const inDesk=x=>{if(window.parent===window||!window.frameElement?.closest('#windows'))return false;window.parent.postMessage({type:'tbzz:variant',value:x},location.origin);document.querySelector('dialog[open]')?.close();return true};
 let v=parseInt(Q.get('v'),10);if(!(v>=1&&v<=99))v=CAT.variant();
 const L=root.LABS[n];
 let d,S,rig,it=[],api,demo=false;
@@ -25,7 +28,7 @@ function bar(){
  el.v=h('button.v',{type:'button',title:'Змінити варіант',onclick:variantDialog});
  el.th=h('button.th',{type:'button','aria-label':'Змінити тему: світла або темна',onclick:()=>{CAT.setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');theme()}});
  const theme=()=>el.th.replaceChildren(K.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon'));theme();
- return h('header.bar',h('a.home',{href:'./labs.html','aria-label':'До кабінету'},K.svg('0 0 68 60','<path d="M3 48h11l5-9 5 9h6l9-41 10 41h5l4-13 5 13h3" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 57h62" stroke="#6c7882" stroke-width="3"/>')),
+ return h('header.bar',h('a.home',{href:'./labs.html#lab'+n,'aria-label':'До курсу ТБЗЗ',title:'До курсу ТБЗЗ'},K.svg('0 0 68 60','<path d="M3 48h11l5-9 5 9h6l9-41 10 41h5l4-13 5 13h3" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 57h62" stroke="#6c7882" stroke-width="3"/>')),
   h('div.which',el.whichB,el.pop),el.phases,h('div.side',el.time,el.v,el.th,h('button',{type:'button','aria-label':'Довідка',onclick:help},K.icon('help'))))}
 function pop(open){el.pop.hidden=!open;el.whichB.setAttribute('aria-expanded',open);
  if(open){el.pop.replaceChildren(...CAT.L.map(x=>{const s=v?CAT.read(x.n,v):null;let p='';if(s&&root.LABS[x.n])try{const t=CORE.total(CORE.items(x.n,v,s));p=Math.round(100*t.ok/t.all)+' %'}catch{}else if(s)p='розпочато';return h('a',{href:'?lab='+x.n+(v?'&v='+v:''),...(x.n===n?{'aria-current':'page'}:{})},h('span.num',String(x.n)),h('span',x.t),h('span',p))}));$('a[aria-current]',el.pop).focus()}}
@@ -106,7 +109,7 @@ function meter(){const t=CORE.total(it),p=Math.round(100*t.ok/t.all);el.pct.text
 
 /* ---------- час роботи ---------- */
 let lastTouch=Date.now();const touch=()=>{lastTouch=Date.now()};for(const e of['pointerdown','keydown'])addEventListener(e,touch,{passive:true});
-setInterval(()=>{if(!S||demo)return;if(!document.hidden&&Date.now()-lastTouch<120000&&!S.t1)S.spent+=5;clock();save()},5000);
+setInterval(()=>{if(!S||demo||hiddenWin())return;if(!document.hidden&&Date.now()-lastTouch<120000&&!S.t1)S.spent+=5;clock();save()},5000);
 const clock=()=>{el.time.textContent=Math.floor((S.spent||0)/60)+' / 30 хв'};
 
 /* ---------- вікна ---------- */
@@ -125,14 +128,14 @@ function printout(){
  for(const x of p.P){E.append(h('h2',x.name===x.title?x.name:x.name+'. '+x.title));if(x.id==='measure'){if(p.rows.length)E.append(h('table',h('tr',h('th','№'),h('th','Умови'),h('th','Показ')),p.rows.map((r,i)=>h('tr',h('td',String(i+1)),h('td',r.t),h('td',r.d)))));if(shot)E.append(h('img',{src:shot,alt:'Екран приладу'}))}for(const y of x.q)E.append(h('p',h('b',y.q+(/[?!.:]$/.test(y.q)?' ':': ')),y.a))}
  E.append(h('p','Дані синтетичні. Для ВНС подайте файл TXT: лише його читає панель викладача.'));document.body.append(E);const im=$('img',E);const go=()=>{const t=document.title;document.title='TBZZ-LR'+n+'-V'+v;print();document.title=t;setTimeout(()=>E.remove(),1500)};im?im.decode().then(go,go):go()}
 function variantDialog(){const i=h('input',{type:'text',inputmode:'numeric',id:'vv',value:v&&!demo?String(v):'',autocomplete:'off'}),m=h('p',{role:'status'});
- const set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.textContent='Введіть число від 1 до 99.';i.focus();return}CAT.setVariant(x);location.search='?lab='+n+'&v='+x};
+ const set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.textContent='Введіть число від 1 до 99.';i.focus();return}if(inDesk(x))return;CAT.setVariant(x);location.search='?lab='+n+'&v='+x};
  const D=dlg('Ваш варіант',h('p','Номер дає викладач, він однаковий для всіх десяти робіт. За номером створюються ваші дані. Для знайомства із сайтом підійде будь-яке число від 1 до 99.'),h('div.q',h('label',{for:'vv'},'Варіант від 1 до 99'),h('div.in',i,h('button.btn',{type:'button',onclick:set},'Відкрити'))),m,...(v&&!demo&&(S.rows.length||Object.keys(S.ans).length)?[h('h3','Почати роботу спочатку'),h('p','Відповіді й журнал варіанта '+v+' у цьому браузері буде вилучено. Збережених файлів це не стосується.'),h('button.btn.alt',{type:'button',onclick:()=>{if(confirm('Вилучити відповіді й журнал ЛР '+n+', варіант '+v+'?')){S=fresh();save();D.close();location.reload()}}},'Очистити цю роботу')]:[]));
- i.onkeydown=e=>{if(e.key==='Enter')set()};i.focus();i.select()}
+ i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();set()}};i.focus();i.select()}
 function help(){
  const [op,oh]=C.old.split('#'),ov=n===10?(v-1)%30+1:v,old=op+'?'+(op==='index.html'?'case=':'v=')+ov+(oh?'#'+oh:'');const link=(p,t)=>h('li',h('a',{href:'./'+p},t));
  const D=dlg('Довідка до ЛР '+n,h('p',C.full+'. '+C.lec+'.'),h('h3','Що треба знати'),h('ul',L.know.map(x=>h('li',{html:x}))),
   h('h3','Як працювати з приладом'),h('ul',h('li','Клавіша праворуч від екрана вибирає параметр, жовта смужка показує активний. Ручка, кнопки «−» і «+» або стрілки на клавіатурі змінюють його значення.'),h('li','Значення можна ввести числом просто в полі біля ручки.'),h('li',n===10?'«Перевірити» або клавіша R проводить перевірку й заносить доказ у журнал. Переписувати його вручну не треба.':'«Записати» або клавіша R заносить показ у журнал. Переписувати числа вручну не треба.')),h('div.acts',h('button.btn.alt',{type:'button',onclick:()=>{D.close();coach()}},'Показати на приладі')),
-  h('h3','Вигляд'),h('p',h('button.btn.alt',{type:'button',onclick:()=>{CAT.setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');el.th.replaceChildren(K.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon'))}},'Світла або темна тема')),h('h3','Для поглиблення'),h('ul',link('guide.html?lab='+n+(demo?'':'&v='+v)+'#how','Покрокова інструкція зі знімками'),link('guide.html?lab='+n+(demo?'':'&v='+v)+'#prep','Теорія й розв’язані приклади'),link(old,'Додатковий тренажер до цієї роботи'),link('devices.html','Робота з приладами кафедри')))}
+  h('h3','Вигляд'),h('p',h('button.btn.alt',{type:'button',onclick:()=>{CAT.setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');el.th.replaceChildren(K.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon'))}},'Світла або темна тема')),h('h3','Для поглиблення'),h('ul',link('guide.html?lab='+n+(demo?'':'&v='+v)+'#how','Покрокова інструкція зі знімками'),link('guide.html?lab='+n+(demo?'':'&v='+v)+'#prep','Теорія й розв’язані приклади'),link(old,'Додатковий тренажер до цієї роботи'),link('devices.html'+(demo?'':'?v='+v),'Робота з приладами кафедри')));}
 
 /* ---------- показ приладу ---------- */
 function coach(){
@@ -142,12 +145,12 @@ function coach(){
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}};
  const show=()=>{const [f,t,x]=P[i],e=f();e.scrollIntoView({block:innerWidth<=860?'center':'nearest'});const r=e.getBoundingClientRect(),pad=6,top=Math.max(4,r.top-pad),bot=Math.min(innerHeight-4,r.bottom+pad),left=Math.max(4,r.left-pad),right=Math.min(innerWidth-4,r.right+pad);Object.assign(spot.style,{left:left+'px',top:top+'px',width:right-left+'px',height:bot-top+'px'});
   box.replaceChildren(h('b',t),h('div',x),h('div.acts',h('button.txt',{type:'button',onclick:end},'Пропустити'),h('button.btn',{type:'button',onclick:()=>{if(++i<P.length)show();else end()}},i<P.length-1?'Далі':'Почати')));
-  const w=box.offsetWidth,H=box.offsetHeight;let bx=right+14,by=top;if(bx+w>innerWidth-10)bx=left-w-14;if(bx<10){bx=K.clamp((left+right)/2-w/2,10,innerWidth-w-10);by=bot+14;if(by+H>innerHeight-10)by=top-H-14;if(by<10)by=innerHeight-H-12}box.style.left=bx+'px';box.style.top=K.clamp(by,10,Math.max(10,innerHeight-H-10))+'px';$('.btn',box).focus({preventScroll:true})};
+  const w=box.offsetWidth,H=box.offsetHeight;let bx=right+14,by=top;if(bx+w>innerWidth-10)bx=left-w-14;if(bx<10){bx=K.clamp((left+right)/2-w/2,10,innerWidth-w-10);by=bot+14;if(by+H>innerHeight-10)by=top-H-14;if(by<10)by=innerHeight-H-12}box.style.left=bx+'px';box.style.top=K.clamp(by,10,Math.max(10,innerHeight-H-10))+'px';if(!hiddenWin())$('.btn',box).focus({preventScroll:true})};
  addEventListener('keydown',key,true);addEventListener('resize',show);show()}
 
 /* ---------- запуск ---------- */
 function start(){
- demo=!v;if(demo)v=99;d=L.make(v);const old=demo?null:CAT.read(n,v);S=old&&Array.isArray(old.rows)?CORE.loc(L,d,{...fresh(),...old}):fresh();calc();
+ demo=!v;if(demo)v=99;else if(window===window.top)CAT.setVariant(v);d=L.make(v);const old=demo?null:CAT.read(n,v);S=old&&Array.isArray(old.rows)?CORE.loc(L,d,{...fresh(),...old}):fresh();calc();
  document.title='ЛР '+n+'. '+C.t+' · ТБЗЗ';
  el.brief=h('div.brief');el.work=h('div.work');el.task=h('section.task',{'aria-label':'Завдання'},el.brief,el.work);
  el.rows=h('div.rows');el.cnt=h('span');el.empty=h('p.empty',n===10?'Поки порожньо. Натисніть «Перевірити», і доказ з’явиться тут.':'Поки порожньо. Натисніть «Записати», і показ з’явиться тут разом із налаштуваннями приладу.');
@@ -157,9 +160,9 @@ function start(){
  api={n,v,d,get S(){return S},get rows(){return S.rows},get ans(){return S.ans},get step(){return S.step},add,go,host,toast:t=>rig.toast(t),refresh:()=>{calc();state()},demo};
  rig=api.rig=L.mount(api);
  el.v.textContent=demo?'Варіант?':'Варіант '+v;clock();
- if(demo){rig.title(null,'Демонстрація. Вкажіть свій варіант');const i=h('input',{type:'text',inputmode:'numeric',id:'v0',autocomplete:'off',placeholder:'1–99'}),m=h('p.fb.no',{hidden:true}),set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.hidden=false;m.textContent='Введіть число від 1 до 99.';i.focus();return}CAT.setVariant(x);location.search='?lab='+n+'&v='+x};i.onkeydown=e=>{if(e.key==='Enter')set()};
+ if(demo){rig.title(null,'Демонстрація. Вкажіть свій варіант');const i=h('input',{type:'text',inputmode:'numeric',id:'v0',autocomplete:'off',placeholder:'1–99'}),m=h('p.fb.no',{hidden:true}),set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.hidden=false;m.textContent='Введіть число від 1 до 99.';i.focus();return}if(inDesk(x))return;CAT.setVariant(x);location.search='?lab='+n+'&v='+x};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();set()}};
   paintPhases();el.brief.replaceChildren(h('h1',C.q));el.brief.insertAdjacentHTML('beforeend','<p>'+K.esc(C.full)+'.</p>');el.work.replaceChildren(h('div.q',h('label',{for:'v0'},'Ваш варіант'),h('p.note','Номер дає викладач. Він однаковий для всіх десяти робіт. Для знайомства із сайтом підійде будь-яке число від 1 до 99.'),h('div.in',i,h('button.btn',{type:'button',onclick:set},'Почати')),m));el.phases.style.visibility='hidden';rig.lock('Спершу вкажіть варіант');rows();meter();el.fin.textContent='Вказати варіант';el.time.textContent='30 хв'}
- else{paint();if(L.enter)L.enter(S.step,api);save();let seen=null;try{seen=localStorage.getItem('tbzz.stand.tour')}catch{}if(!seen&&!S.rows.length&&Q.get('tour')!=='0')setTimeout(coach,500)}
+ else{paint();if(L.enter)L.enter(S.step,api);save();let seen=null;try{seen=localStorage.getItem('tbzz.stand.tour')}catch{}if(!seen&&!S.rows.length&&Q.get('tour')!=='0')setTimeout(()=>{if(!hiddenWin()&&!document.querySelector('dialog[open]')&&!el.whichB.matches('[aria-expanded=true]')&&!document.querySelector('.coach'))coach()},500)}
  root.STAND=api;document.documentElement.dataset.ready='1'}
 start();
 })(window);

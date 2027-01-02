@@ -70,7 +70,7 @@ const lab={n:9,make,thr,best,
   function draw(c,w,h){
    let lw=0,top0=0;
    const small=w<520,m=small?10:16,z=d.T[st.t],big=small?25:32,q=thr(d,st.T),it=def()?[['Поріг',K.fmt(st.T)+' м','#fff'],['Хибних тривог',String(q.fa),q.fa?C.bad:C.ch4],['Затримка',q.dl==null?'не виявлено':q.dl+' с',q.dl==null?C.bad:C.ch1]]:[...(small?[]:[['Час',st.t+' с','#fff']]),['ГНСС',K.fmt(z.g)+' м',C.ch1],['Одометр',K.fmt(z.o)+' м',C.ch2],['Середній C/N₀',K.fmt(z.cn),C.ch4],['АРП',K.fmt(z.agc)+' дБ',C.ch3]];let x=m;for(const [l,s,col] of it){const a=K.text(c,l,x,19,{size:15,color:C.dim}),b=K.text(c,s,x,19+big,{size:big,w:700,color:col});x+=Math.max(a,b)+(small?14:26)}
-   const top=small?60:68,H1=Math.round((h-top)*(small?.36:.38)),R=Math.min(H1/2-16,w*(small?.2:.21)),cx=m+R+(small?8:14),cy=top+H1/2;
+   const top=small?60:68,H1=Math.round((h-top)*(small?.36:.38)),R=Math.max(0,Math.min(H1/2-16,w*(small?.2:.21))),cx=m+R+(small?8:14),cy=top+H1/2;
    /* карта неба */
    for(const e of[0,30,60]){c.beginPath();c.arc(cx,cy,R*(90-e)/90,0,7);c.strokeStyle=C.grid2;c.lineWidth=1;c.stroke()}K.line(c,cx-R,cy,cx+R,cy,C.grid);K.line(c,cx,cy-R,cx,cy+R,C.grid);[['Пн',0,-1],['Сх',1,0],['Пд',0,1],['Зх',-1,0]].forEach(([l,a,b])=>K.text(c,l,cx+a*(R+(small?9:11)),cy+b*(R+10)+5,{align:'center',size:14,color:C.dim}));
    const pts=d.S.map((s,i)=>{const a=s.a*Math.PI/180,rr=R*(90-s.e)/90,X=cx+rr*Math.sin(a),Y=cy-rr*Math.cos(a),lv=K.clamp((z.c[i]-20)/30,0,1);c.beginPath();c.arc(X,Y,small?10:12,0,7);c.fillStyle=K.heat(.22+.72*lv);c.fill();c.lineWidth=i===st.sat?3:1;c.strokeStyle=i===st.sat?'#fff':'#000';c.stroke();K.text(c,s.id.slice(1),X,Y+5,{align:'center',size:14,w:700,color:lv>.4?'#000':'#fff'});return[X,Y]});

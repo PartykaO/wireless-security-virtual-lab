@@ -6,7 +6,7 @@ if(window.top!==window)return;
 const src=document.currentScript.src,home=new URL('../',src).href,en=/\/en\/$/.test(home),uk=en?new URL('../',home).href:home,KEY='tbzz.lang';
 const other=()=>{const[a,b]=location.href.split(/(?=[?#])/,2),p=a.slice(home.length);return(en?uk:uk+'en/')+p+location.href.slice(a.length)};
 let want=null;try{want=localStorage.getItem(KEY)}catch{}
-if(!en&&want==='en'&&location.href.startsWith(home))return location.replace(other());
+if(!en&&want==='en'&&location.href.startsWith(home)&&!document.referrer.startsWith(uk))return location.replace(other());
 const go=e=>{try{localStorage.setItem(KEY,en?'uk':'en')}catch{}e.currentTarget.href=other()};
 const css='.tlang{display:inline-flex;align-items:center;gap:2px;font:600 17px/1 Sofia,"Arial Narrow",sans-serif;white-space:nowrap}.tlang a,.tlang b{display:grid;place-items:center;min-width:34px;min-height:44px;padding:0 5px;color:inherit;text-decoration:none;font-weight:600;border-radius:4px}.tlang b{opacity:1;box-shadow:inset 0 -3px #ffd60a}.tlang a{opacity:.82}.tlang a:hover{opacity:1;background:#ffffff1f}.tlang a:focus-visible{outline:3px solid #ffd60a;outline-offset:1px;opacity:1}'
  +'header:not(.bar):not(.top):not(#bar)>.tlang{position:absolute;top:10px;right:max(14px,calc((100vw - 1200px)/2));color:#fff}header.tl{position:relative}.ws-top-inner>.tlang{margin-left:auto;color:#fff}header nav>.tlang{margin-left:auto}@media(max-width:700px){.tlang b{display:none}.tlang a{min-width:40px}}@media print{.tlang{display:none}}'

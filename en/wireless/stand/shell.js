@@ -3,6 +3,9 @@
 'use strict';
 const K=root.K,h=K.h,$=K.$,CAT=root.CAT,CORE=root.CORE;
 const Q=new URLSearchParams(location.search),n=K.clamp(parseInt(Q.get('lab'),10)||1,1,10),C=CAT.L[n-1];
+
+const hiddenWin=()=>!!window.frameElement?.closest('.window:not(.live),.window[hidden]');
+const inDesk=x=>{if(window.parent===window||!window.frameElement?.closest('#windows'))return false;window.parent.postMessage({type:'tbzz:variant',value:x},location.origin);document.querySelector('dialog[open]')?.close();return true};
 let v=parseInt(Q.get('v'),10);if(!(v>=1&&v<=99))v=CAT.variant();
 const L=root.LABS[n];
 let d,S,rig,it=[],api,demo=false;
@@ -25,7 +28,7 @@ function bar(){
  el.v=h('button.v',{type:'button',title:'Change variant',onclick:variantDialog});
  el.th=h('button.th',{type:'button','aria-label':'Change theme: light or dark',onclick:()=>{CAT.setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');theme()}});
  const theme=()=>el.th.replaceChildren(K.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon'));theme();
- return h('header.bar',h('a.home',{href:'./labs.html','aria-label':'To the home page'},K.svg('0 0 68 60','<path d="M3 48h11l5-9 5 9h6l9-41 10 41h5l4-13 5 13h3" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 57h62" stroke="#6c7882" stroke-width="3"/>')),
+ return h('header.bar',h('a.home',{href:'./labs.html#lab'+n,'aria-label':'Back to the Wireless Labs course',title:'Back to the Wireless Labs course'},K.svg('0 0 68 60','<path d="M3 48h11l5-9 5 9h6l9-41 10 41h5l4-13 5 13h3" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 57h62" stroke="#6c7882" stroke-width="3"/>')),
   h('div.which',el.whichB,el.pop),el.phases,h('div.side',el.time,el.v,el.th,h('button',{type:'button','aria-label':'Help',onclick:help},K.icon('help'))))}
 function pop(open){el.pop.hidden=!open;el.whichB.setAttribute('aria-expanded',open);
  if(open){el.pop.replaceChildren(...CAT.L.map(x=>{const s=v?CAT.read(x.n,v):null;let p='';if(s&&root.LABS[x.n])try{const t=CORE.total(CORE.items(x.n,v,s));p=Math.round(100*t.ok/t.all)+'%'}catch{}else if(s)p='started';return h('a',{href:'?lab='+x.n+(v?'&v='+v:''),...(x.n===n?{'aria-current':'page'}:{})},h('span.num',String(x.n)),h('span',x.t),h('span',p))}));$('a[aria-current]',el.pop).focus()}}
@@ -106,7 +109,7 @@ function meter(){const t=CORE.total(it),p=Math.round(100*t.ok/t.all);el.pct.text
 
 
 let lastTouch=Date.now();const touch=()=>{lastTouch=Date.now()};for(const e of['pointerdown','keydown'])addEventListener(e,touch,{passive:true});
-setInterval(()=>{if(!S||demo)return;if(!document.hidden&&Date.now()-lastTouch<120000&&!S.t1)S.spent+=5;clock();save()},5000);
+setInterval(()=>{if(!S||demo||hiddenWin())return;if(!document.hidden&&Date.now()-lastTouch<120000&&!S.t1)S.spent+=5;clock();save()},5000);
 const clock=()=>{el.time.textContent=Math.floor((S.spent||0)/60)+' / 30 min'};
 
 
@@ -125,14 +128,14 @@ function printout(){
  for(const x of p.P){E.append(h('h2',x.name===x.title?x.name:x.name+'. '+x.title));if(x.id==='measure'){if(p.rows.length)E.append(h('table',h('tr',h('th','No.'),h('th','Conditions'),h('th','Reading')),p.rows.map((r,i)=>h('tr',h('td',String(i+1)),h('td',r.t),h('td',r.d)))));if(shot)E.append(h('img',{src:shot,alt:'Instrument screen'}))}for(const y of x.q)E.append(h('p',h('b',y.q+(/[?!.:]$/.test(y.q)?' ':': ')),y.a))}
  E.append(h('p','The data are synthetic. Submit the TXT file in Moodle: it is the only one the instructor panel reads.'));document.body.append(E);const im=$('img',E);const go=()=>{const t=document.title;document.title='Wireless-Lab'+n+'-V'+v;print();document.title=t;setTimeout(()=>E.remove(),1500)};im?im.decode().then(go,go):go()}
 function variantDialog(){const i=h('input',{type:'text',inputmode:'numeric',id:'vv',value:v&&!demo?String(v):'',autocomplete:'off'}),m=h('p',{role:'status'});
- const set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.textContent='Enter a number from 1 to 99.';i.focus();return}CAT.setVariant(x);location.search='?lab='+n+'&v='+x};
+ const set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.textContent='Enter a number from 1 to 99.';i.focus();return}if(inDesk(x))return;CAT.setVariant(x);location.search='?lab='+n+'&v='+x};
  const D=dlg('Your variant',h('p','Your instructor gives you the number; it is the same for all ten labs. Your data are generated from it. Just exploring? Any number from 1 to 99 will do.'),h('div.q',h('label',{for:'vv'},'Variant from 1 to 99'),h('div.in',i,h('button.btn',{type:'button',onclick:set},'Open'))),m,...(v&&!demo&&(S.rows.length||Object.keys(S.ans).length)?[h('h3','Start the lab over'),h('p','The answers and the log of variant '+v+' in this browser will be deleted. Files you have saved are not affected.'),h('button.btn.alt',{type:'button',onclick:()=>{if(confirm('Delete the answers and the log of Lab '+n+', variant '+v+'?')){S=fresh();save();D.close();location.reload()}}},'Clear this lab')]:[]));
- i.onkeydown=e=>{if(e.key==='Enter')set()};i.focus();i.select()}
+ i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();set()}};i.focus();i.select()}
 function help(){
  const [op,oh]=C.old.split('#'),ov=n===10?(v-1)%30+1:v,old=op+'?'+(op==='index.html'?'case=':'v=')+ov+(oh?'#'+oh:'');const link=(p,t)=>h('li',h('a',{href:'./'+p},t));
  const D=dlg('Help for Lab '+n,h('p',C.full+'. '+C.lec+'.'),h('h3','What you need to know'),h('ul',L.know.map(x=>h('li',{html:x}))),
   h('h3','How to use the instrument'),h('ul',h('li','A key to the right of the screen selects a parameter; the yellow strip marks the active one. The knob, the “−” and “+” buttons or the arrow keys change its value.'),h('li','You can also type the value into the field next to the knob.'),h('li',n===10?'“Check” or the R key runs a check and puts the evidence into the log. You do not need to copy it by hand.':'“Record” or the R key puts the reading into the log. You do not need to copy numbers by hand.')),h('div.acts',h('button.btn.alt',{type:'button',onclick:()=>{D.close();coach()}},'Show on the instrument')),
-  h('h3','View'),h('p',h('button.btn.alt',{type:'button',onclick:()=>{CAT.setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');el.th.replaceChildren(K.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon'))}},'Light or dark theme')),h('h3','To go deeper'),h('ul',link('guide.html?lab='+n+(demo?'':'&v='+v)+'#how','Step-by-step instructions with screenshots'),link('guide.html?lab='+n+(demo?'':'&v='+v)+'#prep','Theory and worked examples'),link(old,'Extra trainer for this lab'),link('devices.html','Working with the department’s devices')))}
+  h('h3','View'),h('p',h('button.btn.alt',{type:'button',onclick:()=>{CAT.setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');el.th.replaceChildren(K.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon'))}},'Light or dark theme')),h('h3','To go deeper'),h('ul',link('guide.html?lab='+n+(demo?'':'&v='+v)+'#how','Step-by-step instructions with screenshots'),link('guide.html?lab='+n+(demo?'':'&v='+v)+'#prep','Theory and worked examples'),link(old,'Extra trainer for this lab'),link('devices.html'+(demo?'':'?v='+v),'Working with the department’s devices')));}
 
 
 function coach(){
@@ -142,12 +145,12 @@ function coach(){
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}};
  const show=()=>{const [f,t,x]=P[i],e=f();e.scrollIntoView({block:innerWidth<=860?'center':'nearest'});const r=e.getBoundingClientRect(),pad=6,top=Math.max(4,r.top-pad),bot=Math.min(innerHeight-4,r.bottom+pad),left=Math.max(4,r.left-pad),right=Math.min(innerWidth-4,r.right+pad);Object.assign(spot.style,{left:left+'px',top:top+'px',width:right-left+'px',height:bot-top+'px'});
   box.replaceChildren(h('b',t),h('div',x),h('div.acts',h('button.txt',{type:'button',onclick:end},'Skip'),h('button.btn',{type:'button',onclick:()=>{if(++i<P.length)show();else end()}},i<P.length-1?'Next':'Start')));
-  const w=box.offsetWidth,H=box.offsetHeight;let bx=right+14,by=top;if(bx+w>innerWidth-10)bx=left-w-14;if(bx<10){bx=K.clamp((left+right)/2-w/2,10,innerWidth-w-10);by=bot+14;if(by+H>innerHeight-10)by=top-H-14;if(by<10)by=innerHeight-H-12}box.style.left=bx+'px';box.style.top=K.clamp(by,10,Math.max(10,innerHeight-H-10))+'px';$('.btn',box).focus({preventScroll:true})};
+  const w=box.offsetWidth,H=box.offsetHeight;let bx=right+14,by=top;if(bx+w>innerWidth-10)bx=left-w-14;if(bx<10){bx=K.clamp((left+right)/2-w/2,10,innerWidth-w-10);by=bot+14;if(by+H>innerHeight-10)by=top-H-14;if(by<10)by=innerHeight-H-12}box.style.left=bx+'px';box.style.top=K.clamp(by,10,Math.max(10,innerHeight-H-10))+'px';if(!hiddenWin())$('.btn',box).focus({preventScroll:true})};
  addEventListener('keydown',key,true);addEventListener('resize',show);show()}
 
 
 function start(){
- demo=!v;if(demo)v=99;d=L.make(v);const old=demo?null:CAT.read(n,v);S=old&&Array.isArray(old.rows)?CORE.loc(L,d,{...fresh(),...old}):fresh();calc();
+ demo=!v;if(demo)v=99;else if(window===window.top)CAT.setVariant(v);d=L.make(v);const old=demo?null:CAT.read(n,v);S=old&&Array.isArray(old.rows)?CORE.loc(L,d,{...fresh(),...old}):fresh();calc();
  document.title='Lab '+n+'. '+C.t+' · Wireless Labs';
  el.brief=h('div.brief');el.work=h('div.work');el.task=h('section.task',{'aria-label':'Task'},el.brief,el.work);
  el.rows=h('div.rows');el.cnt=h('span');el.empty=h('p.empty',n===10?'Empty for now. Press “Check” and the evidence will appear here.':'Empty for now. Press “Record” and the reading will appear here together with the instrument settings.');
@@ -157,9 +160,9 @@ function start(){
  api={n,v,d,get S(){return S},get rows(){return S.rows},get ans(){return S.ans},get step(){return S.step},add,go,host,toast:t=>rig.toast(t),refresh:()=>{calc();state()},demo};
  rig=api.rig=L.mount(api);
  el.v.textContent=demo?'Variant?':'Variant '+v;clock();
- if(demo){rig.title(null,'Demonstration. Enter your variant');const i=h('input',{type:'text',inputmode:'numeric',id:'v0',autocomplete:'off',placeholder:'1–99'}),m=h('p.fb.no',{hidden:true}),set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.hidden=false;m.textContent='Enter a number from 1 to 99.';i.focus();return}CAT.setVariant(x);location.search='?lab='+n+'&v='+x};i.onkeydown=e=>{if(e.key==='Enter')set()};
+ if(demo){rig.title(null,'Demonstration. Enter your variant');const i=h('input',{type:'text',inputmode:'numeric',id:'v0',autocomplete:'off',placeholder:'1–99'}),m=h('p.fb.no',{hidden:true}),set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.hidden=false;m.textContent='Enter a number from 1 to 99.';i.focus();return}if(inDesk(x))return;CAT.setVariant(x);location.search='?lab='+n+'&v='+x};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();set()}};
   paintPhases();el.brief.replaceChildren(h('h1',C.q));el.brief.insertAdjacentHTML('beforeend','<p>'+K.esc(C.full)+'.</p>');el.work.replaceChildren(h('div.q',h('label',{for:'v0'},'Your variant'),h('p.note','Your instructor gives you the number. It is the same for all ten labs. Just exploring? Any number from 1 to 99 will do.'),h('div.in',i,h('button.btn',{type:'button',onclick:set},'Start')),m));el.phases.style.visibility='hidden';rig.lock('Enter your variant first');rows();meter();el.fin.textContent='Enter your variant';el.time.textContent='30 min'}
- else{paint();if(L.enter)L.enter(S.step,api);save();let seen=null;try{seen=localStorage.getItem('tbzz.stand.tour')}catch{}if(!seen&&!S.rows.length&&Q.get('tour')!=='0')setTimeout(coach,500)}
+ else{paint();if(L.enter)L.enter(S.step,api);save();let seen=null;try{seen=localStorage.getItem('tbzz.stand.tour')}catch{}if(!seen&&!S.rows.length&&Q.get('tour')!=='0')setTimeout(()=>{if(!hiddenWin()&&!document.querySelector('dialog[open]')&&!el.whichB.matches('[aria-expanded=true]')&&!document.querySelector('.coach'))coach()},500)}
  root.STAND=api;document.documentElement.dataset.ready='1'}
 start();
 })(window);

@@ -72,7 +72,7 @@ function dlg(title,...kids){const D=h('dialog',{'aria-label':title},h('div.dlg',
 function variantDialog(go){
  const i=h('input',{type:'text',inputmode:'numeric',id:'vv',value:v?String(v):'',autocomplete:'off',placeholder:'1–99'}),m=h('p.fb.no',{role:'alert',hidden:true});
  const set=()=>{const x=+i.value.trim();if(!(Number.isInteger(x)&&x>=1&&x<=99)){m.hidden=false;m.textContent='Введіть число від 1 до 99.';i.focus();return}CAT.setVariant(x);D.close();load();if(go)open(go)};
- const D=dlg('Ваш варіант',h('p','Номер дає викладач. Він однаковий для всіх десяти робіт: за ним створюються ваші дані. Для знайомства із сайтом підійде будь-яке число від 1 до 99.'),h('div.q',h('label',{for:'vv'},'Варіант від 1 до 99'),h('div.in',i,h('button.btn',{type:'button',onclick:set},go?'Відкрити ЛР '+go:'Зберегти')),m));i.onkeydown=e=>{if(e.key==='Enter')set()};i.focus();i.select()}
+ const D=dlg('Ваш варіант',h('p','Номер дає викладач. Він однаковий для всіх десяти робіт: за ним створюються ваші дані. Для знайомства із сайтом підійде будь-яке число від 1 до 99.'),h('div.q',h('label',{for:'vv'},'Варіант від 1 до 99'),h('div.in',i,h('button.btn',{type:'button',onclick:set},go?'Відкрити ЛР '+go:'Зберегти')),m));i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();set()}};i.focus();i.select()}
 $('#variant').onclick=()=>variantDialog();
 const th=$('#theme'),icon=()=>th.replaceChildren(K.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon'));icon();th.onclick=()=>{CAT.setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');icon()};
 

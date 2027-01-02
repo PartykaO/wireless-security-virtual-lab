@@ -107,3 +107,22 @@ summary{cursor:pointer;font-weight:600;line-height:1.4;padding:6px 0}
  .sk th,.sk td{padding-right:3px}
 }
 @media print{.bar,.hero,#practice,.find,.mo,.ln .btn,.sum .acts,.ft{display:none!important}.sec{padding:0 0 10pt}}
+
+@media(max-width:490px){
+ .bar .nav{justify-content:space-between;gap:0;flex-wrap:wrap;overflow:visible}
+ .bar .nav a{padding:10px 3px 8px;font-size:clamp(12px,3.35vw,15px);line-height:1.35}
+ .bar a.home b{font-size:23px}
+ .bar a.home{gap:5px}
+ .bar a.home svg{width:27px}
+ .bar .side{gap:0}
+ .bar .side #variant{font-size:16px;padding-inline:4px}
+}
+@media(max-width:350px){
+ .bar .nav a{font-size:11.5px;padding-inline:1px}
+ .bar a.home b{font-size:20px}
+ .bar{padding-inline:9px}
+ .bar .nav{width:calc(100% + 18px);margin-inline:-9px}
+ .bar .side #variant{font-size:15px}
+ .bar .side .tlang a{min-width:32px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -14,7 +14,7 @@
 
 Курси не залежать один від одного. Спільне лежить у теці `shared`: шрифти, `lang.js` (перемикач мов, підпис авторки, посилання «Усі курси»), `path.css` (смуга над вправами) і `waterfall.js` (малюнок спектра на головній). Англійську версію всіх трьох курсів складає програма в теку `en`. `tools` робить знімки й PDF для інструкцій, `server` потрібен лише для командних змін на власному сервері.
 
-Перша версія сайту: [https://partykao.github.io/wireless-security-virtual-lab/](https://partykao.github.io/wireless-security-virtual-lab/). Вона працює окремо, історію змін перенесено звідти.
+Той самий сайт відкривають обидві адреси: [cyber-range](https://partykao.github.io/cyber-range/) і перша, [wireless-security-virtual-lab](https://partykao.github.io/wireless-security-virtual-lab/). Зміни роблять у сховищі `cyber-range`, а для першої адреси файли готує `node tools/address.js wireless-security-virtual-lab`: міняє повні адреси й створює переходи зі старих сторінок (`labs.html`, `stand.html`, `ai-range/`), посилання на які вже мають студенти.
 
 # ТБЗЗ: лабораторні роботи
 Версія 4.2. Шляхи в цьому розділі подано від теки `wireless`.
