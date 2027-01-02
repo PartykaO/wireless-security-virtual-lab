@@ -15,6 +15,7 @@ const skip=f=>s=>(KEEP[f]||[]).some(r=>r.test(s));
 const FIX={
  'index.html':[
    ['rel="canonical" href="https://partykao.github.io/wireless-security-virtual-lab/"','rel="canonical" href="https://partykao.github.io/wireless-security-virtual-lab/en/"'],
+   ['/blob/main/AI.md"','/blob/main/AI.md#authorship-and-use-of-ai-development-history"'],
    ['property="og:url" content="https://partykao.github.io/wireless-security-virtual-lab/"','property="og:url" content="https://partykao.github.io/wireless-security-virtual-lab/en/"'],
    ['content="https://partykao.github.io/wireless-security-virtual-lab/share.png?v=2"','content="https://partykao.github.io/wireless-security-virtual-lab/en/share.png?v=2"'],
    ['content="uk_UA"','content="en_US"']
