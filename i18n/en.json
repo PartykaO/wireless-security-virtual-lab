@@ -10692,5 +10692,7 @@
 "Кіберполігон «Дуб Tactical»":"Dub Tactical Cyber Range",
 "Монітор каналу, аналізатор кадрів Wi-Fi, спектр 2,4 ГГц, монітор GNSS і термінал у браузері. Чотири завдання на синтетичних даних.":"A channel monitor, a Wi-Fi frame analyzer, a 2.4 GHz spectrum view, a GNSS monitor and a terminal in your browser. Four tasks with synthetic data.",
 "Кіберполігон початкового рівня: 12 ходів на вузлі зв’язку проти активного супротивника, самостійно або вчотирьох.":"Beginner cyber range: 12 turns at a communications site against an active adversary, solo or in a team of four.",
-"Кіберполігон «Явір»":"Yavir Cyber Range"
+"Кіберполігон «Явір»":"Yavir Cyber Range",
+"Утілити цей задум допомогли інструменти генеративного ШІ Claude, ChatGPT і Codex. Їх використано для програмування, підготовки текстів і графіки, перекладу англійською й тестування. У запитах описували навчальну мету, умови сценарію й вимоги до інтерфейсу. Результати уточнювали за відгуками про роботу тренажерів.":"The generative AI tools Claude, ChatGPT and Codex helped bring this concept to life. They were used for programming, preparing texts and graphics, English translation and testing. The prompts specified the learning objectives, scenario conditions and interface requirements. Feedback on the simulations guided further revisions.",
+"Апробація відбудеться у весняному семестрі 2027 року.":"The course will be piloted in the spring semester of 2027."
 }
