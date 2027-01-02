@@ -16,7 +16,7 @@ const FIX={
  'index.html':[
    ['rel="canonical" href="https://partykao.github.io/cyber-range/"','rel="canonical" href="https://partykao.github.io/cyber-range/en/"'],
    ['property="og:url" content="https://partykao.github.io/cyber-range/"','property="og:url" content="https://partykao.github.io/cyber-range/en/"'],
-   ['content="https://partykao.github.io/cyber-range/share.png"','content="https://partykao.github.io/cyber-range/en/share.png"'],
+   ['content="https://partykao.github.io/cyber-range/share.png?v=dub"','content="https://partykao.github.io/cyber-range/en/share.png?v=dub"'],
    ['content="uk_UA"','content="en_US"']
  ],
  'ranges/index.html':[
