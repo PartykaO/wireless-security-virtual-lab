@@ -43,7 +43,7 @@ const FIX={
  'smereka/js/ui.js':[["const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c;","return Math.abs(n) === 1 ? a : c;"],["num(100 * x, d) + '\\u00a0%'","num(100 * x, d) + '%'"],["s.slice(0, o).includes(',')","s.slice(0, o).includes('.')"]],
  'smereka/js/posts/p01.js':[["3) + '\\u00a0%'","3) + '%'",2]],
  'smereka/js/posts/p13.js':[["+ '\\u00a0%'","+ '%'",2]],
- 'sw.js':[["'ranges-2'","'ranges-en-2'"],["x.startsWith('ranges-')&&!x.startsWith('ranges-en-')","x.startsWith('ranges-en-')"]]
+ 'sw.js':[["'ranges-3'","'ranges-en-3'"],["x.startsWith('ranges-')&&!x.startsWith('ranges-en-')","x.startsWith('ranges-en-')"]]
 };
 /* назва курсу: англійському читачеві TBZZ, LR і robota нічого не кажуть, тож файли звуться Wireless_Lab06_… замість TBZZ_LR06_…
    Поле type усередині файлів JSON спільне для обох мов: за ним панель викладача й редактор звітів упізнають роботу. */
